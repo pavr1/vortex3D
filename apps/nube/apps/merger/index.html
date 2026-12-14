@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,label.btn:focus-wi
 #marq{position:absolute;z-index:3;display:none;border:2px dashed var(--slate);background:color-mix(in srgb,var(--slate) 16%,transparent);border-radius:4px;pointer-events:none}
 #marq.on{display:block}
 .seg button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
+.arcList{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.arcList:empty{display:none}.arcList button{flex:1 1 auto}.arcList button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
 .colors{display:flex;flex-direction:column;gap:6px;margin:10px 0}
 .color{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px;border-radius:8px;border:2px solid transparent;background:var(--bg);cursor:pointer}
 .color[aria-selected=true]{border-color:var(--ink)}
@@ -179,11 +180,10 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
         <p class="small">Toque un color para pintar con él. "Base" marca el color del cuerpo principal: las demás zonas se separan de él.</p>
       </div>
       <div id="jointPanel" class="hidden">
-        <p class="small">Toque el arco curvo donde dos piezas se van a unir con movimiento (tipo bisagra o rótula). Se corta en las dos bases del arco y se agregan broches a presión (tipo poste con cabeza): entran con un clic al empujar las piezas y después no se pueden volver a sacar. Si la pieza tiene varios arcos, toque cada uno por separado antes de cortar.</p>
+        <p class="small">Para piezas que van una dentro de otra (por ejemplo un brazo que pasa por un aro). Toque la pieza que tiene el arco: busco sus arcos y los marco en naranja. Elija uno, en la lista o tocándolo, y toque "Articular pieza": el arco sale como pieza aparte, usted mete la otra pieza dentro y lo pega con super glue. Las líneas amarillas son los cortes: arrástrelas a lo largo del arco para moverlos.</p>
+        <div id="arcList" class="arcList" role="group" aria-label="Arcos encontrados"></div>
         <button id="jointClear" disabled style="width:100%">Quitar selección</button>
-        <label class="f">Tamaño del broche (mm)<input id="jointSize" type="number" min="1.5" max="6" step="0.5" value="3"></label>
-        <label class="f">Cantidad de broches<input id="jointCount" type="number" min="1" max="6" step="1" value="3"></label>
-        <button id="jointCut" class="primary" disabled style="width:100%;margin-top:4px">Cortar</button>
+        <button id="jointCut" class="primary" disabled style="width:100%;margin-top:4px">Articular pieza</button>
       </div>
       <div id="hookPanel" class="hidden">
         <p class="small">Toque en la vista 3D el punto donde va el gancho del llavero. Queda pegado a esa pieza y se imprime con ella, del mismo color.</p>
@@ -1055,63 +1055,334 @@ function smallestEigen(C) {
   return norm([v[0][m], v[1][m], v[2][m]]);
 }
 
-// ---------- articular: corte liso + broches a presión (entran con un clic, no se pueden volver a sacar) ----------
-// job: { joint:true, pos, idx, triColor (triángulos del objeto a cortar, ya compactados a índices locales),
-//        lines: [{loop:Float32Array (lazo cerrado, N*3), axis:[x,y,z] unitario, center:[x,y,z]}, ...] (una por
-//        cada base del arco, en cualquier orden: se reordenan aquí por su posición a lo largo del eje),
-//        size (radio base del broche en mm), count (broches por costura) }
-export function cutJoint(W, job) {
-  const { pos, idx, triColor, size, count } = job;
-  const lines = job.lines.slice().sort((a, b) => loopAxialT(a) - loopAxialT(b));
-  const nt = idx.length / 3;
+// ---------- articular: arcos que encierran a otra pieza, y corte del arco como gancho aparte ----------
+// Un "arco" es un puente delgado cuyas dos puntas se unen al mismo cuerpo (un asa): al quitarlo, el resto
+// sigue siendo una sola pieza. Un cuello (cabeza-cuerpo) o una cola no cuentan.
+// Los cortes de sección son locales (rejilla de triángulos), así que buscar arcos es rápido aunque el
+// modelo sea grande.
+function arcMesh(pos, idx) {
+  const nt = idx.length / 3, tv = new Float32Array(nt * 9);
+  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  let area = 0;
+  for (let t = 0; t < nt; t++) {
+    for (let k = 0; k < 3; k++) {
+      const v = idx[t * 3 + k] * 3;
+      for (let a = 0; a < 3; a++) { const x = pos[v + a]; tv[t * 9 + k * 3 + a] = x; if (x < mn[a]) mn[a] = x; if (x > mx[a]) mx[a] = x; }
+    }
+    const o = t * 9, u = [tv[o + 3] - tv[o], tv[o + 4] - tv[o + 1], tv[o + 5] - tv[o + 2]], w = [tv[o + 6] - tv[o], tv[o + 7] - tv[o + 1], tv[o + 8] - tv[o + 2]];
+    area += len(cross(u, w)) / 2;
+  }
+  const diag = len(sub(mx, mn)) || 1;
+  const h = Math.max(diag / 160, Math.sqrt(area / Math.max(1, nt)) * 2, 0.05);
+  const nx = Math.max(1, Math.ceil((mx[0] - mn[0]) / h) + 1), ny = Math.max(1, Math.ceil((mx[1] - mn[1]) / h) + 1), nz = Math.max(1, Math.ceil((mx[2] - mn[2]) / h) + 1);
+  const cell = new Map();
+  const ci = (x, a, n) => Math.min(n - 1, Math.max(0, Math.floor((x - mn[a]) / h)));
+  for (let t = 0; t < nt; t++) {
+    const o = t * 9;
+    const x0 = ci(Math.min(tv[o], tv[o + 3], tv[o + 6]), 0, nx), x1 = ci(Math.max(tv[o], tv[o + 3], tv[o + 6]), 0, nx);
+    const y0 = ci(Math.min(tv[o + 1], tv[o + 4], tv[o + 7]), 1, ny), y1 = ci(Math.max(tv[o + 1], tv[o + 4], tv[o + 7]), 1, ny);
+    const z0 = ci(Math.min(tv[o + 2], tv[o + 5], tv[o + 8]), 2, nz), z1 = ci(Math.max(tv[o + 2], tv[o + 5], tv[o + 8]), 2, nz);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) {
+      const k = (z * ny + y) * nx + x; let l = cell.get(k); if (!l) cell.set(k, l = []); l.push(t);
+    }
+  }
+  return { pos, idx, nt, tv, mn, mx, diag, area, h, nx, ny, nz, cell, stamp: new Int32Array(nt), q: 0, bvh: null };
+}
+function arcFrame(n) {
+  const z = norm(n), tmp = Math.abs(z[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+  const x = norm(cross(tmp, z)), y = cross(z, x);
+  return { x, y, z };
+}
+function polyArea2(pg) { let a = 0, cx = 0, cy = 0; for (let i = 0; i < pg.length; i++) { const p = pg[i], q = pg[(i + 1) % pg.length], w = p[0] * q[1] - q[0] * p[1]; a += w; cx += (p[0] + q[0]) * w; cy += (p[1] + q[1]) * w; } return Math.abs(a) < 1e-12 ? { area: 0, cx: pg[0][0], cy: pg[0][1] } : { area: Math.abs(a) / 2, cx: cx / (3 * a), cy: cy / (3 * a) }; }
+function pointInPoly(pg, x, y) { let c = false; for (let i = 0, j = pg.length - 1; i < pg.length; j = i++) { const a = pg[i], b = pg[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+function segDist2D(pg, x, y, closed) {
+  let best = Infinity; const n = pg.length;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const a = pg[i], b = pg[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+    let t = L > 0 ? ((x - a[0]) * dx + (y - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t));
+    const d = Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y); if (d < best) best = d;
+  }
+  return best;
+}
+// Sección del sólido en el plano (c, n), mirando solo dentro de un cubo de lado 2R alrededor de c.
+// Devuelve el contorno cerrado que contiene a c (o el más cercano a menos de tol), o {open:true} si ese
+// contorno se sale del cubo (la sección es más grande que R: ahí ya es el cuerpo, no el arco).
+function arcSection(G, c, n, R, tol) {
+  const { tv, idx, h, mn, nx, ny, nz, cell, stamp } = G, f = arcFrame(n), z = f.z;
+  const q = ++G.q;
+  const ci = (x, a, nn) => Math.min(nn - 1, Math.max(0, Math.floor((x - mn[a]) / h)));
+  const x0 = ci(c[0] - R, 0, nx), x1 = ci(c[0] + R, 0, nx), y0 = ci(c[1] - R, 1, ny), y1 = ci(c[1] + R, 1, ny), z0 = ci(c[2] - R, 2, nz), z1 = ci(c[2] + R, 2, nz);
+  const segs = [], d0 = dot(z, c);
+  for (let xx = x0; xx <= x1; xx++) for (let yy = y0; yy <= y1; yy++) for (let zz = z0; zz <= z1; zz++) {
+    const l = cell.get((zz * ny + yy) * nx + xx); if (!l) continue;
+    for (const t of l) {
+      if (stamp[t] === q) continue; stamp[t] = q;
+      const o = t * 9, s = [0, 1, 2].map(k => z[0] * tv[o + k * 3] + z[1] * tv[o + k * 3 + 1] + z[2] * tv[o + k * 3 + 2] - d0);
+      const pos = s.map(v => v >= 0);
+      if (pos[0] === pos[1] && pos[1] === pos[2]) continue;
+      const pts = [];
+      for (let k = 0; k < 3; k++) {
+        const k2 = (k + 1) % 3; if (pos[k] === pos[k2]) continue;
+        const fr = s[k] / (s[k] - s[k2]), a = o + k * 3, b = o + k2 * 3;
+        const va = idx[t * 3 + k], vb = idx[t * 3 + k2];
+        pts.push({ key: va < vb ? va + '_' + vb : vb + '_' + va, p: [tv[a] + fr * (tv[b] - tv[a]), tv[a + 1] + fr * (tv[b + 1] - tv[a + 1]), tv[a + 2] + fr * (tv[b + 2] - tv[a + 2])] });
+      }
+      if (pts.length === 2) segs.push(pts);
+    }
+  }
+  if (segs.length < 3) return null;
+  const ends = new Map();
+  segs.forEach((s, i) => { for (const e of [0, 1]) { let l = ends.get(s[e].key); if (!l) ends.set(s[e].key, l = []); l.push({ i, e }); } });
+  const used = new Uint8Array(segs.length), chains = [];
+  const walk = (i, e) => { // from segment i, leaving through end e
+    const out = []; let cur = i, ce = e;
+    for (let guard = 0; guard < segs.length + 2; guard++) {
+      used[cur] = 1; out.push(segs[cur][ce].p);
+      const l = ends.get(segs[cur][ce].key), nx2 = l && l.find(x => !used[x.i]);
+      if (!nx2) return { pts: out, endKey: segs[cur][ce].key };
+      cur = nx2.i; ce = 1 - nx2.e;
+    }
+    return { pts: out, endKey: null };
+  };
+  for (let i = 0; i < segs.length; i++) {
+    if (used[i]) continue;
+    const startKey = segs[i][0].key;
+    const fw = walk(i, 1);
+    const closed = fw.endKey === startKey;
+    let pts = [segs[i][0].p].concat(fw.pts);
+    if (!closed) { // extend backwards from the start too
+      const l = ends.get(startKey), back = l && l.find(x => !used[x.i]);
+      if (back) { const bw = walk(back.i, 1 - back.e); pts = bw.pts.reverse().concat(pts); }
+    } else pts.pop();
+    chains.push({ pts, closed });
+  }
+  const to2 = p => { const d = sub(p, c); return [dot(d, f.x), dot(d, f.y)]; };
+  let pick = null, pa = -1, openNear = false;
+  for (const ch of chains) {
+    if (ch.pts.length < 3) continue;
+    const pg = ch.pts.map(to2);
+    if (!ch.closed) { if (pointInPoly(pg, 0, 0) || segDist2D(pg, 0, 0, false) <= tol) openNear = true; continue; }
+    if (!pointInPoly(pg, 0, 0)) continue;
+    const inf = polyArea2(pg); if (inf.area > pa) { pa = inf.area; pick = { ch, pg, inf }; }
+  }
+  if (!pick) {
+    let bd = tol;
+    for (const ch of chains) { if (!ch.closed || ch.pts.length < 3) continue; const pg = ch.pts.map(to2), d = segDist2D(pg, 0, 0, true); if (d <= bd) { bd = d; pick = { ch, pg, inf: polyArea2(pg) }; } }
+  }
+  if (!pick) return openNear ? { open: true } : null;
+  if (openNear) { // an open chain around c that is bigger than this loop: c is inside the body, not the arc
+    for (const ch of chains) if (!ch.closed && ch.pts.length >= 3 && pointInPoly(ch.pts.map(to2), pick.inf.cx, pick.inf.cy)) return { open: true };
+  }
+  const { pg, inf } = pick;
+  const cen = add(c, add(mul(f.x, inf.cx), mul(f.y, inf.cy)));
+  let r = 0; for (const p of pg) r = Math.max(r, Math.hypot(p[0] - inf.cx, p[1] - inf.cy));
+  const step = Math.max(1, Math.ceil(pick.ch.pts.length / 64)), ring = [];
+  for (let i = 0; i < pick.ch.pts.length; i += step) ring.push(pick.ch.pts[i]);
+  return { c: cen, n: z, area: inf.area, r, ring };
+}
+const arcMedian = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+// Desde un punto de la superficie (P, normal hacia afuera N, grosor local th) recorre el arco hacia los dos lados.
+function arcProbe(G, P, N, th) {
+  const Ns = norm(N), f = arcFrame(Ns);
+  const Pin = sub(P, mul(Ns, Math.max(0.05, th / 2)));
+  const R0 = Math.max(th * 3 + 1, 2);
+  let start = null;
+  for (let k = 0; k < 12; k++) {
+    const a = k * Math.PI / 12, t = add(mul(f.x, Math.cos(a)), mul(f.y, Math.sin(a)));
+    const s = arcSection(G, Pin, t, R0, Math.max(0.2, th * 0.3));
+    if (s && !s.open && s.area > 1e-3 && (!start || s.area < start.area)) start = s;
+  }
+  if (!start) return { error: 'No encontré un arco en ese punto.' };
+  start = (() => { const s = arcSection(G, start.c, start.n, Math.max(start.r * 2.5, 1.5), start.r); return s && !s.open ? s : start; })();
+  const sides = []; let closed = false;
+  const visited = [start];
+  for (const sg of [1, -1]) {
+    let c = start.c, d = mul(start.n, sg); const areas = [start.area], rs = [start.r], list = []; let base = false;
+    for (let k = 0; k < 400; k++) {
+      const ref = arcMedian(areas), rr = arcMedian(rs), step = Math.min(3, Math.max(0.25, 0.3 * Math.sqrt(ref)));
+      const R = Math.max(rr * 2.2, Math.sqrt(ref) * 2, 1);
+      const g = add(c, mul(d, step));
+      const s = arcSection(G, g, d, R, Math.sqrt(ref));
+      if (!s) break; // the arch ends in the air
+      if (s.open || s.area > 2.2 * ref) { base = true; break; } // it widens: here it joins the body
+      const mv = sub(s.c, c), ml = len(mv);
+      if (ml < 1e-6) break;
+      const nd = norm(add(mul(d, 0.4), mul(norm(mv), 0.6)));
+      if (dot(nd, d) < 0.2) break;
+      const s2r = arcSection(G, s.c, nd, R, Math.sqrt(ref)), s2 = s2r || s;
+      if (s2.open || s2.area > 2.2 * ref) { base = true; break; }
+      list.push(s2); visited.push(s2); areas.push(s2.area); rs.push(s2.r); c = s2.c; d = nd;
+      if (k > 6 && len(sub(c, start.c)) < step * 1.5) { closed = true; break; }
+    }
+    sides.push({ list, base });
+    if (closed) break;
+  }
+  const out = { visited };
+  if (closed) return Object.assign(out, { error: 'Ese arco da la vuelta completa sin unirse a la pieza.' });
+  const path = sides[1].list.slice().reverse().concat([start], sides[0].list);
+  if (path.length < 3) return Object.assign(out, { error: 'El arco es muy corto.' });
+  if (!sides[0].base || !sides[1].base) return Object.assign(out, { error: 'Ahí no hay un arco unido a la pieza por las dos puntas.' });
+  const med = arcMedian(path.map(s => s.area));
+  let i0 = 0, i1 = path.length - 1;
+  while (i0 < i1 - 2 && path[i0].area > 1.3 * med) i0++;
+  while (i1 > i0 + 2 && path[i1].area > 1.3 * med) i1--;
+  return Object.assign(out, { path, i0, i1 });
+}
+// Triángulos del arco entre los cortes i0 e i1, y prueba de que sea un asa: sin esos triángulos, el resto
+// de la pieza sigue de una sola pieza (un cuello la partiría en dos).
+function arcTris(G, path, i0, i1) {
+  const { tv, nt, idx } = G, inA = new Uint8Array(nt);
+  const in0 = norm(sub(path[Math.min(i0 + 1, path.length - 1)].c, path[i0].c)), in1 = norm(sub(path[Math.max(i1 - 1, 0)].c, path[i1].c));
+  let rmax = 0; for (let j = i0; j <= i1; j++) rmax = Math.max(rmax, path[j].r);
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let j = i0; j <= i1; j++) for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], path[j].c[a] - rmax * 1.5); hi[a] = Math.max(hi[a], path[j].c[a] + rmax * 1.5); }
+  const list = [];
+  for (let t = 0; t < nt; t++) {
+    const o = t * 9, p = [(tv[o] + tv[o + 3] + tv[o + 6]) / 3, (tv[o + 1] + tv[o + 4] + tv[o + 7]) / 3, (tv[o + 2] + tv[o + 5] + tv[o + 8]) / 3];
+    if (p[0] < lo[0] || p[1] < lo[1] || p[2] < lo[2] || p[0] > hi[0] || p[1] > hi[1] || p[2] > hi[2]) continue;
+    if (dot(sub(p, path[i0].c), in0) <= 0 || dot(sub(p, path[i1].c), in1) <= 0) continue;
+    let bj = -1, bd = Infinity;
+    for (let j = i0; j <= i1; j++) { const d = len(sub(p, path[j].c)); if (d < bd) { bd = d; bj = j; } }
+    if (bd <= path[bj].r * 1.35 + 0.3) { inA[t] = 1; list.push(t); }
+  }
+  // connectivity of the rest
+  const nv = G.pos.length / 3, par = new Int32Array(nv); for (let i = 0; i < nv; i++) par[i] = i;
+  const find = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+  const touched = new Uint8Array(nv);
+  for (let t = 0; t < nt; t++) {
+    if (inA[t]) continue;
+    const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2]; touched[a] = touched[b] = touched[c] = 1;
+    const ra = find(a), rb = find(b); if (ra !== rb) par[rb] = ra; const rc = find(c), ra2 = find(a); if (rc !== ra2) par[rc] = ra2;
+  }
+  const comp = new Map();
+  for (let t = 0; t < nt; t++) if (!inA[t]) { const r = find(idx[t * 3]); comp.set(r, (comp.get(r) || 0) + 1); }
+  const big = [...comp.values()].filter(v => v >= 8).length;
+  return { tris: list, handle: big === 1 && list.length >= 8 && list.length < nt * 0.6 };
+}
+function arcResult(G, pr) {
+  const at = arcTris(G, pr.path, pr.i0, pr.i1);
+  if (!at.handle) return null;
+  const mid = pr.path[Math.round((pr.i0 + pr.i1) / 2)];
+  const width = 2 * Math.sqrt(arcMedian(pr.path.slice(pr.i0, pr.i1 + 1).map(s => s.area)) / Math.PI);
+  return { path: pr.path.map(s => ({ c: s.c, n: s.n, r: s.r, area: s.area, ring: s.ring })), i0: pr.i0, i1: pr.i1, mid: mid.c, width, tris: Int32Array.from(at.tris) };
+}
+// job: { pos, idx, P?, N? }. Sin P: busca todos los arcos de la pieza. Con P (un punto tocado): solo el de ahí.
+export function findArcs(job) {
+  const t0 = Date.now();
+  const G = arcMesh(job.pos, job.idx), { tv, nt } = G;
+  G.bvh = buildBVH(tv);
+  const thickAt = (p, n) => { const h = rayHits(G.bvh, sub(p, mul(n, 1e-3)), mul(n, -1)); return h.length ? h[0] : 0; };
+  if (job.P) {
+    const P = job.P, N = norm(job.N), th = thickAt(P, N) || G.diag * 0.05;
+    const pr = arcProbe(G, P, N, th);
+    if (pr.error) return { arcs: [], error: pr.error };
+    const a = arcResult(G, pr);
+    return a ? { arcs: [a] } : { arcs: [], error: 'Ahí hay una parte delgada, pero no es un arco: si se corta, la pieza se parte en dos (por ejemplo un cuello).' };
+  }
+  // semillas: triángulos repartidos por área, del más delgado al más grueso
+  const cum = new Float64Array(nt); let acc = 0;
+  for (let t = 0; t < nt; t++) { const o = t * 9; acc += len(cross([tv[o + 3] - tv[o], tv[o + 4] - tv[o + 1], tv[o + 5] - tv[o + 2]], [tv[o + 6] - tv[o], tv[o + 7] - tv[o + 1], tv[o + 8] - tv[o + 2]])) / 2; cum[t] = acc; }
+  const NS = Math.min(600, nt), seeds = [];
+  let t = 0;
+  for (let k = 0; k < NS; k++) {
+    const target = (k + 0.5) / NS * acc; while (t < nt - 1 && cum[t] < target) t++;
+    const o = t * 9, p = [(tv[o] + tv[o + 3] + tv[o + 6]) / 3, (tv[o + 1] + tv[o + 4] + tv[o + 7]) / 3, (tv[o + 2] + tv[o + 5] + tv[o + 8]) / 3];
+    const n = norm(cross([tv[o + 3] - tv[o], tv[o + 4] - tv[o + 1], tv[o + 5] - tv[o + 2]], [tv[o + 6] - tv[o], tv[o + 7] - tv[o + 1], tv[o + 8] - tv[o + 2]]));
+    const th = thickAt(p, n);
+    if (th > 0) seeds.push({ p, n, th });
+  }
+  seeds.sort((a, b) => a.th - b.th);
+  const medTh = seeds.length ? seeds[Math.floor(seeds.length / 2)].th : 0;
+  const arcs = [], seen = [];
+  const near = p => seen.some(s => len(sub(p, s.c)) < s.r * 1.3 + 0.3);
+  let walks = 0;
+  for (const s of seeds) {
+    if (walks >= 40 || Date.now() - t0 > 12000) break;
+    if (s.th > medTh * 1.2 && arcs.length) break; // lo grueso ya es cuerpo
+    const pin = sub(s.p, mul(s.n, s.th / 2));
+    if (near(pin)) continue;
+    walks++;
+    const pr = arcProbe(G, s.p, s.n, s.th);
+    if (pr.visited) for (const v of pr.visited) seen.push({ c: v.c, r: v.r });
+    if (pr.error) continue;
+    const a = arcResult(G, pr);
+    if (!a) continue;
+    // el mismo arco encontrado dos veces (o solo un tramo de él): se queda el más largo
+    const same = b => { for (let i = a.i0; i <= a.i1; i++) for (let j = b.i0; j <= b.i1; j++) if (len(sub(a.path[i].c, b.path[j].c)) < Math.max(a.path[i].r, b.path[j].r) * 1.2) return true; return false; };
+    const k = arcs.findIndex(same);
+    if (k >= 0) { if (a.tris.length > arcs[k].tris.length) arcs[k] = a; continue; }
+    arcs.push(a);
+    if (arcs.length >= 12) break;
+  }
+  arcs.sort((p, q) => q.mid[2] - p.mid[2] || p.mid[0] - q.mid[0]);
+  return { arcs };
+}
+// Perfil 2D del corte, en el plano (u: ancho de la sección, v: a lo largo del arco, hacia el arco).
+// Rest2D: lo que se queda la parte de abajo (la base) — cara plana más un diente centrado que sube hacia el arco.
+// El diente sale `clear` mm más chico por cada lado que su hueco en el arco (regla de Pablo: 1 mm en total).
+function arcBlade2D(W, Lw, toothH, b, a, clear, K) {
+  const CS = W.CrossSection;
+  const all = new CS([[[-Lw, -Lw], [Lw, -Lw], [Lw, K / 2], [-Lw, K / 2]]], 'Positive');
+  const lower = new CS([[[-Lw, -Lw], [Lw, -Lw], [Lw, -K / 2], [-Lw, -K / 2]]], 'Positive');
+  if (!toothH) return all.subtract(lower);
+  const tooth = new CS([[[-b, -1.2], [b, -1.2], [b, 0], [a, toothH], [-a, toothH], [-b, 0]]], 'Positive');
+  const rest = lower.add(tooth.offset(-clear, 'Miter', 2));
+  return all.add(tooth).subtract(rest);
+}
+// job: { pos, idx, triColor?, cuts:[{c, n, r, ring}, {...}], mid, clear }
+export function cutArc(W, job) {
+  const { pos, idx, triColor } = job, nt = idx.length / 3, clear = job.clear ?? 0.5, K = 0.1;
   const mesh = new W.Mesh({ numProp: 3, vertProperties: new Float32Array(pos), triVerts: new Uint32Array(idx) });
   mesh.merge();
   let M;
-  try { M = new W.Manifold(mesh); } catch (e) {
-    throw new Error('La pieza seleccionada no es una malla cerrada; repárela en Creality Print (Reparar modelo) antes de usar Articular.');
+  try { M = new W.Manifold(mesh); } catch (e) { throw new Error('Esta pieza no es una malla cerrada; repárela en Creality Print (Reparar modelo) antes de articularla.'); }
+  if (M.isEmpty()) throw new Error('La pieza está vacía.');
+  const tv = new Float32Array(nt * 9);
+  for (let t = 0; t < nt; t++) for (let k = 0; k < 3; k++) { const v = idx[t * 3 + k] * 3; tv[t * 9 + k * 3] = pos[v]; tv[t * 9 + k * 3 + 1] = pos[v + 1]; tv[t * 9 + k * 3 + 2] = pos[v + 2]; }
+  const origBVH = buildBVH(tv), warnings = [];
+  let teeth = 0, cur = M;
+  for (const ct of job.cuts) {
+    const n0 = norm(ct.n), s = dot(sub(job.mid, ct.c), n0) >= 0 ? 1 : -1, z = mul(n0, s);
+    // eje u = lado largo de la sección (para que el diente sea lo más ancho posible)
+    const f = arcFrame(z); let cxx = 0, cxy = 0, cyy = 0;
+    for (const p of ct.ring) { const d = sub(p, ct.c), x = dot(d, f.x), y = dot(d, f.y); cxx += x * x; cxy += x * y; cyy += y * y; }
+    const ang = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+    const u = norm(add(mul(f.x, Math.cos(ang)), mul(f.y, Math.sin(ang)))), w = cross(z, u);
+    let uMin = Infinity, uMax = -Infinity, wMin = Infinity, wMax = -Infinity;
+    for (const p of ct.ring) { const d = sub(p, ct.c), x = dot(d, u), y = dot(d, w); uMin = Math.min(uMin, x); uMax = Math.max(uMax, x); wMin = Math.min(wMin, y); wMax = Math.max(wMax, y); }
+    const Du = uMax - uMin, Dw = wMax - wMin, uc = (uMin + uMax) / 2, wc = (wMin + wMax) / 2;
+    const center = add(ct.c, add(mul(u, uc), mul(w, wc)));
+    // diente: base 60% del ancho, punta 30%, alto 35% del grosor (1.5 a 3 mm). Solo si el arco mide 6 mm o más:
+    // con la holgura de 1 mm, en algo más delgado el diente queda de nada.
+    const b = Du * 0.3, a = Math.max(Du * 0.15, 0.9), toothH = Math.min(3, Math.max(1.5, Math.min(Du, Dw) * 0.35));
+    const fits = Math.min(Du, Dw) >= 6 && a < b;
+    if (fits) teeth++;
+    const Lw = Math.max(Du, Dw) / 2 + 1.5;
+    const blade2 = arcBlade2D(W, Lw, fits ? toothH : 0, b, a, clear, K);
+    // 2D (x→u, y→z) y extrusión a lo largo de w
+    const H = 2 * Lw, blade = blade2.extrude(H).translate([0, 0, -H / 2]);
+    const T = [u[0], u[1], u[2], 0, z[0], z[1], z[2], 0, -w[0], -w[1], -w[2], 0, center[0], center[1], center[2], 1];
+    const limit = cylinderBetween(W, sub(center, mul(z, Lw + 1)), add(center, mul(z, (fits ? toothH : 0) + 1)), Math.max(Du, Dw) / 2 + 0.8, Math.max(Du, Dw) / 2 + 0.8, 64);
+    cur = cur.subtract(blade.transform(T).intersect(limit));
   }
-  if (M.isEmpty()) throw new Error('La pieza seleccionada está vacía.');
-  // BVH sobre los triángulos ORIGINALES (con su color) para poder recolorear las caras nuevas del corte
-  const origTV = new Float32Array(nt * 9);
-  for (let t = 0; t < nt; t++) for (let k = 0; k < 3; k++) { const v = idx[t * 3 + k] * 3; origTV[t * 9 + k * 3] = pos[v]; origTV[t * 9 + k * 3 + 1] = pos[v + 1]; origTV[t * 9 + k * 3 + 2] = pos[v + 2]; }
-  const origBVH = buildBVH(origTV);
-  let cur = M;
-  for (const line of lines) cur = cur.subtract(buildFlatBlade(W, line));
-  let parts = cur.decompose().filter(p => p.volume() > 0.02);
-  if (parts.length < 2) throw new Error('El corte no separó la pieza en partes. Elija un arco más largo e intente de nuevo.');
-  // ordenar las partes resultantes a lo largo del mismo eje para emparejarlas con la costura (línea) que las separa
-  const axis = norm(lines[0].axis), center = lines[0].center;
-  const axialProj = part => {
-    const m = part.getMesh(), np = m.numProp, nv = m.vertProperties.length / np;
-    let s = 0;
-    for (let i = 0; i < nv; i++) { const o = i * np; s += (m.vertProperties[o] - center[0]) * axis[0] + (m.vertProperties[o + 1] - center[1]) * axis[1] + (m.vertProperties[o + 2] - center[2]) * axis[2]; }
-    return s / nv;
-  };
-  parts = parts.map(p => ({ p, t: axialProj(p) })).sort((a, b) => a.t - b.t).map(x => x.p);
-  const nGaps = Math.min(parts.length - 1, lines.length);
-  try {
-    for (let i = 0; i < nGaps; i++) {
-      const [a, b] = addBroches(W, parts[i], parts[i + 1], lines[i], size || 3, count || 3);
-      parts[i] = a; parts[i + 1] = b;
-    }
-  } catch (e) {
-    throw new Error('No se pudieron generar los broches en esa posición; achique el tamaño del broche, use menos broches, o elija un arco más ancho.');
-  }
-  const out = parts.map(part => {
-    const m = part.getMesh();
-    const nv = m.vertProperties.length / m.numProp;
-    const ppos = new Float32Array(nv * 3);
+  const comps = cur.decompose().filter(p => p.volume() >= 0.05);
+  if (comps.length < 2) throw new Error('Los cortes no alcanzan a separar el arco. Mueva las líneas amarillas un poco hacia el arco.');
+  let ci = comps.findIndex(p => inside(bvhOf(p), job.mid));
+  if (ci < 0) { let bv = Infinity; comps.forEach((p, k) => { if (p.volume() < bv) { bv = p.volume(); ci = k; } }); }
+  const arc = comps[ci], others = comps.filter((_, k) => k !== ci);
+  if (others.length > 1) warnings.push(`El corte dejó ${others.length + 1} pedazos en vez de 2. Revise que las líneas amarillas estén en las bases del arco.`);
+  if (teeth < job.cuts.length) warnings.push(teeth ? 'Un corte quedó liso porque ahí el arco es muy delgado para el diente.' : 'Los cortes quedaron lisos (sin diente) porque el arco mide menos de 6 mm de grueso.');
+  const pack = (man, isArc) => {
+    const m = man.getMesh(), nv = m.vertProperties.length / m.numProp, ppos = new Float32Array(nv * 3);
     for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) ppos[i * 3 + k] = m.vertProperties[i * m.numProp + k];
-    const pidx = new Uint32Array(m.triVerts);
-    const ptn = pidx.length / 3, ptc = new Int32Array(ptn);
-    for (let t = 0; t < ptn; t++) {
-      const a = pidx[t * 3] * 3, b = pidx[t * 3 + 1] * 3, c = pidx[t * 3 + 2] * 3;
-      const cx = (ppos[a] + ppos[b] + ppos[c]) / 3, cy = (ppos[a + 1] + ppos[b + 1] + ppos[c + 1]) / 3, cz = (ppos[a + 2] + ppos[b + 2] + ppos[c + 2]) / 3;
-      ptc[t] = nearestTriColor(origBVH, triColor, [cx, cy, cz]);
+    const pidx = new Uint32Array(m.triVerts), ptn = pidx.length / 3, ptc = new Int32Array(ptn);
+    if (triColor) for (let t = 0; t < ptn; t++) {
+      const i0 = pidx[t * 3] * 3, i1 = pidx[t * 3 + 1] * 3, i2 = pidx[t * 3 + 2] * 3;
+      ptc[t] = nearestTriColor(origBVH, triColor, [(ppos[i0] + ppos[i1] + ppos[i2]) / 3, (ppos[i0 + 1] + ppos[i1 + 1] + ppos[i2 + 1]) / 3, (ppos[i0 + 2] + ppos[i1 + 2] + ppos[i2 + 2]) / 3]);
     }
-    return { pos: ppos, idx: pidx, triColor: ptc, vol: part.volume() };
-  });
-  return { parts: out };
+    return { pos: ppos, idx: pidx, triColor: ptc, vol: man.volume(), arc: isArc };
+  };
+  return { parts: others.map(p => pack(p, false)).concat([pack(arc, true)]), teeth, warnings };
 }
 // ---------- gancho para llavero ----------
 // Toro en el plano XY (eje Z): radio mayor R (al centro del tubo), radio del tubo r.
@@ -1186,107 +1457,6 @@ function nearestTriColor(bvh, triColor, p) {
   }
   return triColor[bestTri];
 }
-// Proyección axial promedio del lazo de una línea de corte (para ordenar varias líneas a lo largo del eje
-// sin depender de que el cliente mande ese orden).
-function loopAxialT(line) {
-  const axis = norm(line.axis), center = line.center, flat = line.loop, n = flat.length / 3;
-  let s = 0;
-  for (let i = 0; i < n; i++) { const dx = flat[i * 3] - center[0], dy = flat[i * 3 + 1] - center[1], dz = flat[i * 3 + 2] - center[2]; s += dx * axis[0] + dy * axis[1] + dz * axis[2]; }
-  return s / n;
-}
-// Construye una "cuchilla" sólida delgada y PLANA (sin onda) para subtract(). El lazo de corte, al venir de
-// sliceObjectAtPlane, ya ES el contorno 2D exacto de la sección transversal del sólido en ese plano; se agranda
-// un poco (offset) para no dejar bordes sin cortar y se extruye con Manifold en un disco delgado (grosor EPS).
-function buildFlatBlade(W, line) {
-  const { poly, u, v, axis, center } = loopLocal2D(line);
-  const pad = 3;
-  let cs;
-  try { cs = new W.CrossSection([poly], 'Positive').offset(pad, 'Round'); }
-  catch (e) { throw new Error('No se pudo generar el corte en esa posición; toque un punto más centrado en la superficie curva del arco.'); }
-  const EPS = 0.4;
-  let blade = cs.extrude(EPS, 0, 0, [1, 1], true);
-  const M = [u[0], u[1], u[2], 0, v[0], v[1], v[2], 0, axis[0], axis[1], axis[2], 0, center[0], center[1], center[2], 1];
-  return blade.transform(M);
-}
-// Proyecta el lazo de corte (3D) a coordenadas locales (u,v) perpendiculares al eje de la unión. El centro
-// usado es el centroide PROPIO del lazo (no el `line.center` que manda el cliente, que es el centro
-// compartido de todo el arco y puede no caer en este plano exacto) para que el disco quede exactamente
-// sobre el plano real del corte y no desplazado hacia el centro del arco.
-function loopLocal2D(line) {
-  const flat = line.loop, n = flat.length / 3;
-  const axis = norm(line.axis);
-  let ccx = 0, ccy = 0, ccz = 0;
-  for (let i = 0; i < n; i++) { ccx += flat[i * 3]; ccy += flat[i * 3 + 1]; ccz += flat[i * 3 + 2]; }
-  const center = [ccx / n, ccy / n, ccz / n];
-  const tmp = Math.abs(axis[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-  const u = norm(cross(tmp, axis)), v = cross(axis, u);
-  const poly = [];
-  for (let i = 0; i < n; i++) { const p = [flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]]; const d = sub(p, center); poly.push([dot(d, u), dot(d, v)]); }
-  return { poly, u, v, axis, center };
-}
-// Perno del broche (macho): perfil 2D (radio, altura) revoleado alrededor del eje Z local — vástago liso,
-// luego una "cabeza" (bulbo) que entra fácil por una rampa suave y, al pasar, queda atrapada detrás de un
-// escalón empinado (la cara que de verdad traba: tirar para afuera la golpea casi de frente). El tramo
-// `Lemb` queda enterrado en la pieza "macho" para que el `add()` se fusione bien, sin una unión al ras.
-function buildBrochePeg(W, size) {
-  const shaftR = 0.5 * size, beadR = 0.78 * size, tipBaseR = 0.3 * size;
-  const Lemb = 0.6 * size, Lshaft = 0.9 * size, ramp = 0.5 * size, flat = 0.12 * size, drop = 0.1 * size, tip = 0.4 * size;
-  const z0 = -Lemb, z1 = 0, z2 = Lshaft, z3 = z2 + ramp, z4 = z3 + flat, z5 = z4 + drop, z6 = z5 + tip;
-  const poly = [[shaftR, z0], [shaftR, z1], [shaftR, z2], [beadR, z3], [beadR, z4], [tipBaseR, z5], [0, z6], [0, z0]];
-  return new W.CrossSection([poly], 'Positive').revolve(20, 360);
-}
-// Agujero del broche (hembra): un cilindro recto, apenas más ancho que el vástago pero más angosto que la
-// cabeza — ahí está la interferencia que al empujar hace "clic" y después ya no se puede sacar.
-function buildBrocheHole(W, size) {
-  const shaftR = 0.5 * size, holeR = shaftR + 0.15;
-  const Lshaft = 0.9 * size, ramp = 0.5 * size, flat = 0.12 * size, drop = 0.1 * size, tip = 0.4 * size;
-  const depth = Lshaft + ramp + flat + drop + tip + 0.6;
-  const z0 = -0.5;
-  const poly = [[holeR, z0], [holeR, depth], [0, depth], [0, z0]];
-  return new W.CrossSection([poly], 'Positive').revolve(20, 360);
-}
-// Ubica un sólido construido a lo largo del eje Z local en el punto `wp`, con su eje Z apuntando a `dir`.
-function placeBroche(solid, wp, dir) {
-  const d = norm(dir);
-  const tmp = Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-  const u = norm(cross(tmp, d)), v = cross(d, u);
-  const M = [u[0], u[1], u[2], 0, v[0], v[1], v[2], 0, d[0], d[1], d[2], 0, wp[0], wp[1], wp[2], 1];
-  return solid.transform(M);
-}
-// Distancia desde (cx,cy) hasta el borde del polígono `poly`, en la dirección `ang` (radianes).
-function radiusAt(poly, cx, cy, ang) {
-  const dx = Math.cos(ang), dy = Math.sin(ang);
-  let best = Infinity;
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i], b = poly[(i + 1) % poly.length];
-    const ex = b[0] - a[0], ey = b[1] - a[1];
-    const denom = dx * ey - dy * ex;
-    if (Math.abs(denom) < 1e-9) continue;
-    const t = ((a[0] - cx) * ey - (a[1] - cy) * ex) / denom;
-    const s = ((a[0] - cx) * dy - (a[1] - cy) * dx) / denom;
-    if (t >= 0 && s >= 0 && s <= 1 && t < best) best = t;
-  }
-  return isFinite(best) ? best : 0;
-}
-// Agrega `count` broches repartidos alrededor de la costura `line`, entre la parte de abajo (`partLo`, recibe
-// los pernos) y la de arriba (`partHi`, recibe los agujeros). Ambos quedan como UN solo sólido (add/subtract
-// bien fusionados), listos para imprimirse por separado y encajarse a presión al ensamblar.
-function addBroches(W, partLo, partHi, line, size, count) {
-  const { poly, u, v, axis, center } = loopLocal2D(line);
-  let cx = 0, cy = 0; for (const p of poly) { cx += p[0]; cy += p[1]; } cx /= poly.length; cy /= poly.length;
-  const n = Math.max(1, count | 0);
-  let a = partLo, b = partHi;
-  for (let k = 0; k < n; k++) {
-    const ang = (k / n) * Math.PI * 2 + 0.37; // desfase para no caer siempre en el mismo punto del lazo
-    const r = radiusAt(poly, cx, cy, ang) * 0.55; // 55% hacia adentro desde el centro: deja pared alrededor
-    const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
-    const wp = [center[0] + px * u[0] + py * v[0], center[1] + px * u[1] + py * v[1], center[2] + px * u[2] + py * v[2]];
-    a = a.add(placeBroche(buildBrochePeg(W, size), wp, axis));
-    b = b.subtract(placeBroche(buildBrocheHole(W, size), wp, axis));
-  }
-  return [a, b];
-}
-
 </script>
 
 <script type="module">
@@ -1308,7 +1478,7 @@ let selPieces = new Set(); // selected pieces (after cutting)
 let result = null;       // {pieces, warnings}
 let pieceGroups = [], nextGroupId = 1; // group id por índice de pieza (-1 = sin grupo); un grupo se exporta como un solo "solid" en el STL
 let hookPick = null, hookMesh = null, hookKind = 'aro'; // Gancho para llavero: punto elegido, vista previa y tipo ('aro' | 'tunel')
-let joint = null, jointPreviewTris = null; // Articular: arco elegido (con sus 2 cortes ya calculados en joint.cuts) y parche resaltado
+let arcState = null, arcViz = [], arcDrag = null, arcBusy = 0; // Articular: pieza revisada, sus arcos, el elegido y la vista previa
 
 // ---------- 3D view ----------
 const cv = $('#cv');
@@ -1381,7 +1551,6 @@ function paintAll() {
   for (let t = 0; t < tc.length; t++) {
     let c = rgb[tc[t]] || [1, 0, 1], r = c[0], g = c[1], b = c[2];
     if (sel >= 0 && selSet.has(objId[t])) { r = r * 0.25 + 0.75; g = g * 0.25 + 0.64; b = b * 0.25 + 0.06; }
-    if (jointPreviewTris && jointPreviewTris.has(t)) { r = r * 0.4 + 0.6; g = g * 0.4 + 0.24; b = b * 0.4; }
     const o = t * 9; arr[o] = arr[o + 3] = arr[o + 6] = r; arr[o + 1] = arr[o + 4] = arr[o + 7] = g; arr[o + 2] = arr[o + 5] = arr[o + 8] = b;
   }
   col.needsUpdate = true;
@@ -1740,10 +1909,11 @@ function setTool(t) {
   $('#jointPanel').classList.toggle('hidden', t !== 'joint'); $('#hookPanel').classList.toggle('hidden', t !== 'hook'); $('#paintPanel').classList.toggle('hidden', t === 'joint' || t === 'hook');
   $('#sColorsTitle').textContent = t === 'joint' ? 'Articular' : t === 'hook' ? 'Gancho para llavero' : 'Pintar';
   if (t !== 'hook' && hookPick && gPrevTool !== 'hook') clearHook(); // con G sostenida (girar) el punto se conserva
+  if (t !== 'joint' && arcState && gPrevTool !== 'joint') clearJoint();
   controls.enableRotate = t === 'move';
-  $('#hint').textContent = t === 'pick' ? 'Toque una pieza y arrástrela · arrastre en vacío para seleccionar con un recuadro · Shift o Ctrl suma a la selección' : t === 'move' ? (gPrevTool !== null ? 'Mueva el mouse para girar · suelte G para volver' : 'Arrastre para girar · rueda o pellizco para acercar · toque una pieza para seleccionarla · mantenga G para girar desde cualquier modo') : t === 'brush' ? 'Arrastre sobre el modelo para pintar · cambie a Girar para mover la vista' : t === 'joint' ? (joint ? 'Toque "Cortar" para poner los broches, o toque otro arco si la pieza tiene varios · cambie a Girar para mover la vista' : 'Toque el arco curvo de la unión (la superficie donde las piezas se van a articular)') : t === 'hook' ? (hookPick ? 'Toque "Agregar gancho", o toque otro punto para moverlo · mantenga G para girar la vista' : 'Toque el punto de la pieza donde va el gancho del llavero · mantenga G para girar la vista') : 'Toque una zona: se pinta hasta los bordes marcados';
+  $('#hint').textContent = t === 'pick' ? 'Toque una pieza y arrástrela · arrastre en vacío para seleccionar con un recuadro · Shift o Ctrl suma a la selección' : t === 'move' ? (gPrevTool !== null ? 'Mueva el mouse para girar · suelte G para volver' : 'Arrastre para girar · rueda o pellizco para acercar · toque una pieza para seleccionarla · mantenga G para girar desde cualquier modo') : t === 'brush' ? 'Arrastre sobre el modelo para pintar · cambie a Girar para mover la vista' : t === 'joint' ? (arcState && arcState.sel >= 0 ? 'Toque "Articular pieza" · arrastre las líneas amarillas para mover los cortes · toque otro arco para cambiarlo · mantenga G para girar' : arcState && arcState.arcs.length ? 'Elija un arco en la lista o tóquelo en la vista · mantenga G para girar' : 'Toque la pieza que tiene el arco: se buscan sus arcos · mantenga G para girar') : t === 'hook' ? (hookPick ? 'Toque "Agregar gancho", o toque otro punto para moverlo · mantenga G para girar la vista' : 'Toque el punto de la pieza donde va el gancho del llavero · mantenga G para girar la vista') : 'Toque una zona: se pinta hasta los bordes marcados';
 }
-document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { setTool(b.dataset.tool); if (b.dataset.tool === 'joint') autoArcs(); }));
 document.querySelectorAll('[data-paintmode]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.paintmode)));
 $('#pegsOn').addEventListener('change', e => $('#pegOpts').classList.toggle('hidden', !e.target.checked));
 
@@ -1795,127 +1965,194 @@ function fillAt(h) {
   paintAll(); renderColors();
 }
 
-// ---------- articular (broches a presión para uniones con movimiento) ----------
+// ---------- articular: el arco que encierra a otra pieza sale como pieza aparte (gancho) ----------
+// arcState: { target: {mode:'model', obj, glob (Int32Array tri local→global)} | {mode:'piece', i},
+//             pos, idx, triColor (copia local de la pieza), arcs: [{path, i0, i1, mid, width, tris, set}], sel }
+function arcParent() { return !arcState ? null : arcState.target.mode === 'model' ? modelMesh : pieceMeshes[arcState.target.i]; }
+function clearArcViz() {
+  for (const o of arcViz) { o.parent && o.parent.remove(o); o.geometry.dispose(); o.material.dispose(); }
+  arcViz = [];
+}
 function clearJoint() {
-  joint = null; jointPreviewTris = null;
-  const c = $('#jointCut'), x = $('#jointClear');
-  if (c) c.disabled = true; if (x) x.disabled = true;
+  arcState = null; arcDrag = null; arcBusy = 0;
+  clearArcViz();
+  const c = $('#jointCut'), x = $('#jointClear'), l = $('#arcList');
+  if (c) c.disabled = true; if (x) x.disabled = true; if (l) l.innerHTML = '';
 }
-function jacobiEigenDesc(C) { // autovalores/autovectores de una 3x3 simétrica, de mayor a menor autovalor
-  const a = C.map(r => r.slice()); const v = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-  for (let it = 0; it < 60; it++) {
-    let p = 0, q = 1;
-    if (Math.abs(a[0][2]) > Math.abs(a[p][q])) { p = 0; q = 2; }
-    if (Math.abs(a[1][2]) > Math.abs(a[p][q])) { p = 1; q = 2; }
-    if (Math.abs(a[p][q]) < 1e-12) break;
-    const th = (a[q][q] - a[p][p]) / (2 * a[p][q]);
-    const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1));
-    const c = 1 / Math.sqrt(t * t + 1), s = t * c;
-    for (let k = 0; k < 3; k++) { const akp = a[k][p], akq = a[k][q]; a[k][p] = c * akp - s * akq; a[k][q] = s * akp + c * akq; }
-    for (let k = 0; k < 3; k++) { const apk = a[p][k], aqk = a[q][k]; a[p][k] = c * apk - s * aqk; a[q][k] = s * apk + c * aqk; }
-    for (let k = 0; k < 3; k++) { const vkp = v[k][p], vkq = v[k][q]; v[k][p] = c * vkp - s * vkq; v[k][q] = s * vkp + c * vkq; }
-  }
-  const order = [0, 1, 2].sort((i, j) => a[j][j] - a[i][i]);
-  return order.map(i => ({ val: a[i][i], vec: [v[0][i], v[1][i], v[2][i]] }));
-}
-// Detecta el "arco" tocado: parche suave (sin bordes filosos) del mismo objeto que contiene el triángulo
-// tocado, y el eje de la bisagra = dirección de mayor elongación del parche (autovector de mayor autovalor
-// de la covarianza de sus vértices). Decisión de diseño: en una superficie sin bordes filosos (ej. una
-// esfera completa) el parche puede terminar siendo casi todo el objeto; el corte en zigzag sigue
-// funcionando igual, solo que el "eje" detectado no representa un gozne real.
-function pickArc(h) {
-  prepTopo();
-  const { pos, idx } = model;
-  const t0 = h.faceIndex, obj = objId[t0];
-  const lim = Math.cos(30 * Math.PI / 180);
-  const seen = new Set([t0]), q = [t0];
-  for (let i = 0; i < q.length && q.length < 60000; i++) {
-    const t = q[i];
-    for (const u of adj[t]) {
-      if (seen.has(u) || objId[u] !== obj) continue;
-      const d = tnrm[t * 3] * tnrm[u * 3] + tnrm[t * 3 + 1] * tnrm[u * 3 + 1] + tnrm[t * 3 + 2] * tnrm[u * 3 + 2];
-      if (d >= lim) { seen.add(u); q.push(u); }
+function arcRingPts(s) { return s.ring.map(p => new THREE.Vector3(p[0], p[1], p[2])); }
+function drawArcs() {
+  clearArcViz();
+  const par = arcParent(); if (!par || !arcState) return;
+  const { pos, idx } = arcState;
+  arcState.arcs.forEach((a, k) => {
+    const on = k === arcState.sel, p = new Float32Array(a.tris.length * 9);
+    a.tris.forEach((t, j) => { for (let q = 0; q < 3; q++) { const v = idx[t * 3 + q] * 3; p[j * 9 + q * 3] = pos[v]; p[j * 9 + q * 3 + 1] = pos[v + 1]; p[j * 9 + q * 3 + 2] = pos[v + 2]; } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: on ? 0xff7a00 : 0xffb066, transparent: true, opacity: on ? 0.75 : 0.45, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }));
+    m.renderOrder = 2; m.userData.arc = k; par.add(m); arcViz.push(m);
+    if (!on) return;
+    for (const which of ['i0', 'i1']) { // líneas de corte: anchas y amarillas, se ven a través del modelo y se pueden arrastrar
+      const s = a.path[a[which]], pts = arcRingPts(s);
+      const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), Math.max(24, pts.length * 2), Math.max(0.18, a.width * 0.07), 6, true);
+      const lm = new THREE.Mesh(tube, new THREE.MeshBasicMaterial({ color: 0xffd400, depthTest: false, transparent: true, opacity: 0.95 }));
+      lm.renderOrder = 4; lm.userData.cut = which; par.add(lm); arcViz.push(lm);
     }
-  }
-  if (q.length < 6) return null;
-  let cx = 0, cy = 0, cz = 0, n = 0;
-  for (const t of q) for (let k = 0; k < 3; k++) { const v = idx[t * 3 + k] * 3; cx += pos[v]; cy += pos[v + 1]; cz += pos[v + 2]; n++; }
-  cx /= n; cy /= n; cz /= n;
-  const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-  for (const t of q) for (let k = 0; k < 3; k++) {
-    const v = idx[t * 3 + k] * 3, dx = pos[v] - cx, dy = pos[v + 1] - cy, dz = pos[v + 2] - cz;
-    C[0][0] += dx * dx; C[0][1] += dx * dy; C[0][2] += dx * dz;
-    C[1][0] += dy * dx; C[1][1] += dy * dy; C[1][2] += dy * dz;
-    C[2][0] += dz * dx; C[2][1] += dz * dy; C[2][2] += dz * dz;
-  }
-  const axis = jacobiEigenDesc(C)[0].vec;
-  const al = Math.hypot(axis[0], axis[1], axis[2]) || 1; axis[0] /= al; axis[1] /= al; axis[2] /= al;
-  let tMin = Infinity, tMax = -Infinity;
-  for (const t of q) for (let k = 0; k < 3; k++) {
-    const v = idx[t * 3 + k] * 3, dx = pos[v] - cx, dy = pos[v + 1] - cy, dz = pos[v + 2] - cz;
-    const proj = dx * axis[0] + dy * axis[1] + dz * axis[2];
-    if (proj < tMin) tMin = proj; if (proj > tMax) tMax = proj;
-  }
-  if (!(tMax - tMin > 0.8)) return null;
-  return { obj, axis, center: [cx, cy, cz], tMin, tMax, tris: q };
+  });
 }
-// Corta el objeto `obj` con el plano perpendicular a `axis` que pasa por `center + axis*t`, y encadena
-// los segmentos borde-plano de cada triángulo en el lazo cerrado más largo (contorno de corte).
-function sliceObjectAtPlane(obj, center, axis, t) {
-  const { pos, idx } = model, nt = idx.length / 3;
-  const segs = [];
-  const sgn = v => { const o = v * 3; return (pos[o] - center[0]) * axis[0] + (pos[o + 1] - center[1]) * axis[1] + (pos[o + 2] - center[2]) * axis[2] - t; };
-  for (let tr = 0; tr < nt; tr++) {
-    if (objId[tr] !== obj) continue;
-    const ia = idx[tr * 3], ib = idx[tr * 3 + 1], ic = idx[tr * 3 + 2];
-    const sa = sgn(ia), sb = sgn(ib), sc = sgn(ic);
-    const p = [];
-    const edge = (i, j, si, sj) => { if ((si < 0) !== (sj < 0)) { const f = si / (si - sj), vi = i * 3, vj = j * 3;
-      p.push([pos[vi] + f * (pos[vj] - pos[vi]), pos[vi + 1] + f * (pos[vj + 1] - pos[vi + 1]), pos[vi + 2] + f * (pos[vj + 2] - pos[vi + 2])]); } };
-    edge(ia, ib, sa, sb); edge(ib, ic, sb, sc); edge(ic, ia, sc, sa);
-    if (p.length === 2) segs.push(p);
+function renderArcList() {
+  const l = $('#arcList'); if (!l) return;
+  if (!arcState || !arcState.arcs.length) { l.innerHTML = ''; return; }
+  l.innerHTML = arcState.arcs.map((a, k) => `<button data-arc="${k}" aria-pressed="${k === arcState.sel}">Arco ${k + 1} · ${a.width.toFixed(1)} mm</button>`).join('');
+  $('#jointCut').disabled = arcState.sel < 0 || !!arcBusy;
+  $('#jointClear').disabled = false;
+}
+function selectArc(k) {
+  if (!arcState) return;
+  arcState.sel = k; drawArcs(); renderArcList();
+  if (k >= 0) status(`Arco ${k + 1} elegido (en naranja). Las líneas amarillas son los cortes: arrástrelas por el arco si quiere moverlos. Toque "Articular pieza".`);
+  setTool('joint');
+}
+// Copia local de la pieza u objeto tocado, para mandarla al motor.
+function arcTargetMesh(target) {
+  if (target.mode === 'piece') { const p = result.pieces[target.i]; return { pos: p.pos, idx: p.idx, triColor: new Int32Array(p.idx.length / 3).fill(p.color) }; }
+  const nt0 = model.idx.length / 3, map = new Map(), pos = [], idx = [], tc = [], glob = [];
+  for (let t = 0; t < nt0; t++) if (objId[t] === target.obj) {
+    for (let k = 0; k < 3; k++) { const v = model.idx[t * 3 + k]; let m = map.get(v); if (m === undefined) { m = map.size; map.set(v, m); pos.push(model.pos[v * 3], model.pos[v * 3 + 1], model.pos[v * 3 + 2]); } idx.push(m); }
+    tc.push(model.triColor[t]); glob.push(t);
   }
-  if (segs.length < 3) return null;
-  const key = p => Math.round(p[0] * 200) + ',' + Math.round(p[1] * 200) + ',' + Math.round(p[2] * 200);
-  const ends = new Map();
-  segs.forEach((s, i) => { for (const e of [0, 1]) { const k = key(s[e]); let l = ends.get(k); if (!l) ends.set(k, l = []); l.push({ i, e }); } });
-  const used = new Uint8Array(segs.length);
-  let best = null, bestLen = -1;
-  for (let i0 = 0; i0 < segs.length; i0++) {
-    if (used[i0]) continue;
-    const loop = [segs[i0][0], segs[i0][1]]; used[i0] = 1;
-    let curKey = key(segs[i0][1]), guard = 0;
-    while (guard++ < segs.length + 5) {
-      const l = ends.get(curKey); if (!l) break;
-      const nxt = l.find(e => !used[e.i]); if (!nxt) break;
-      used[nxt.i] = 1;
-      const seg = segs[nxt.i], add2 = nxt.e === 0 ? seg[1] : seg[0];
-      loop.push(add2); curKey = key(add2);
-      if (curKey === key(loop[0])) break;
+  target.glob = Int32Array.from(glob);
+  return { pos: Float32Array.from(pos), idx: Uint32Array.from(idx), triColor: Int32Array.from(tc) };
+}
+function sameTarget(a, b) { return a && b && a.mode === b.mode && (a.mode === 'piece' ? a.i === b.i : a.obj === b.obj); }
+function arcFind(target, P, N) {
+  const fresh = !sameTarget(arcState && arcState.target, target);
+  if (fresh) { clearJoint(); const mm = arcTargetMesh(target); arcState = Object.assign({ target, arcs: [], sel: -1 }, mm); }
+  const st = arcState, my = ++arcBusy;
+  const job = { arcFind: true, pos: st.pos.slice(), idx: st.idx.slice() };
+  if (P) { job.P = P; job.N = N; }
+  showWait(P ? 'Buscando el arco' : 'Buscando arcos en la pieza');
+  const w = getWorker();
+  w.onmessage = e => {
+    const d = e.data;
+    if (d.type === 'arcError') { hideWait(); if (arcBusy === my) arcBusy = 0; logErr('articular (buscar arcos)', { message: d.message, stack: d.stack }); status(d.message, true); renderArcList(); return; }
+    if (d.type !== 'arcFound') return;
+    hideWait();
+    if (arcState !== st || arcBusy !== my) return; // se cambió de pieza mientras buscaba
+    arcBusy = 0;
+    const found = d.res.arcs; found.forEach(a => { a.set = new Set(a.tris); });
+    if (P) {
+      if (!found.length) { status(d.res.error || 'Ahí no encontré un arco.', true); renderArcList(); return; }
+      const a = found[0], k = st.arcs.findIndex(b => b.path.some(s => Math.hypot(s.c[0] - a.mid[0], s.c[1] - a.mid[1], s.c[2] - a.mid[2]) < Math.max(s.r, a.width / 2) * 1.2));
+      if (k >= 0) { selectArc(k); return; }
+      st.arcs.push(a); selectArc(st.arcs.length - 1); return;
     }
-    let plen = 0; for (let k = 1; k < loop.length; k++) plen += Math.hypot(loop[k][0] - loop[k - 1][0], loop[k][1] - loop[k - 1][1], loop[k][2] - loop[k - 1][2]);
-    const closed = loop.length > 3 && key(loop[loop.length - 1]) === key(loop[0]);
-    if (closed && plen > bestLen) { bestLen = plen; best = loop.slice(0, -1); }
+    st.arcs = found; st.sel = found.length === 1 ? 0 : -1;
+    drawArcs(); renderArcList(); setTool('joint');
+    status(!found.length ? 'No encontré arcos en esta pieza. Si tiene uno, tóquelo directamente sobre el arco.' : found.length === 1 ? 'Encontré 1 arco (en naranja). Las líneas amarillas son los cortes: puede arrastrarlas. Toque "Articular pieza".' : `Encontré ${found.length} arcos. Elija uno en la lista o tocándolo en la vista.`, !found.length);
+  };
+  w.onerror = e => { hideWait(); arcBusy = 0; logErr('motor 3D (articular)', e.message || 'error al iniciar'); status('Falló el motor 3D: ' + (e.message || 'error al iniciar'), true); };
+  w.postMessage(job, [job.pos.buffer, job.idx.buffer]);
+  renderArcList();
+}
+// Al entrar a Articular con una pieza ya seleccionada, se buscan sus arcos sin tener que tocarla otra vez.
+function autoArcs() {
+  if (!model || arcState || arcBusy) return;
+  if (result) { if (selPieces.size === 1) arcFind({ mode: 'piece', i: [...selPieces][0] }); }
+  else if (selObj >= 0 && objId) arcFind({ mode: 'model', obj: selObj });
+}
+function arcPointerHit(e) { // {target, local point, local normal, localTri}
+  if (result) {
+    const r = cv.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    const h = ray.intersectObjects(pieceMeshes.filter(m => m.visible), false)[0]; if (!h) return null;
+    const n = h.face.normal.clone().normalize(); if (n.dot(ray.ray.direction) > 0) n.negate(); // las piezas solo se trasladan: la dirección vale igual
+    return { target: { mode: 'piece', i: h.object.userData.i }, p: h.object.worldToLocal(h.point.clone()), n, tri: h.faceIndex };
+  }
+  const h = hit(e); if (!h) return null;
+  const n = h.face.normal.clone().normalize(); if (n.dot(ray.ray.direction) > 0) n.negate();
+  const target = { mode: 'model', obj: objId[h.faceIndex] };
+  let tri = -1;
+  if (sameTarget(arcState && arcState.target, target)) { const g = arcState.target.glob; let lo = 0, hi = g.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (g[m] < h.faceIndex) lo = m + 1; else if (g[m] > h.faceIndex) hi = m - 1; else { tri = m; break; } } }
+  return { target, p: modelMesh.worldToLocal(h.point.clone()), n, tri };
+}
+function arcCutNear(e) { // ¿el toque cae sobre una de las líneas amarillas?
+  if (!arcState || arcState.sel < 0) return null;
+  const par = arcParent(), a = arcState.arcs[arcState.sel], r = cv.getBoundingClientRect();
+  let best = null, bd = 28;
+  for (const which of ['i0', 'i1']) for (const p of a.path[a[which]].ring) {
+    const s = toScreen(par.localToWorld(new THREE.Vector3(p[0], p[1], p[2])), r);
+    const d = Math.hypot(s.x - e.clientX, s.y - e.clientY); if (d < bd) { bd = d; best = which; }
   }
   return best;
 }
-$('#jointClear').addEventListener('click', () => { clearJoint(); paintAll(); setTool('joint'); status('Selección quitada. Toque el arco de la unión para empezar de nuevo.'); });
+$('#jointClear').addEventListener('click', () => { clearJoint(); setTool('joint'); status('Selección quitada. Toque una pieza para buscar sus arcos.'); });
+$('#arcList').addEventListener('click', e => { const b = e.target.closest('[data-arc]'); if (b) selectArc(+b.dataset.arc); });
 cv.addEventListener('pointerdown', e => {
-  if (tool !== 'joint' || !model || result) return;
-  const h = hit(e); if (!h) return;
-  const picked = pickArc(h);
-  if (!picked) { status('No reconocí un arco curvo claro en ese punto; toque más al centro de la superficie curva de la unión.', true); return; }
-  const range = picked.tMax - picked.tMin;
-  const margin = Math.min(range * 0.45, Math.max(0.5, range * 0.04)); // broches pegados a las dos bases del arco, no al medio
-  const t1 = picked.tMin + margin, t2 = picked.tMax - margin;
-  if (t2 <= t1) { status('Ese arco es muy corto para los broches; elija una unión más larga.', true); return; }
-  const loop1 = sliceObjectAtPlane(picked.obj, picked.center, picked.axis, t1);
-  const loop2 = sliceObjectAtPlane(picked.obj, picked.center, picked.axis, t2);
-  if (!loop1 || !loop2) { status('No logré trazar un contorno cerrado en ese arco; toque un punto más centrado en la superficie curva.', true); return; }
-  joint = picked; joint.cuts = [{ t: t1, loop: loop1 }, { t: t2, loop: loop2 }];
-  jointPreviewTris = new Set(picked.tris); paintAll();
-  $('#jointCut').disabled = false; $('#jointClear').disabled = false;
-  status('Arco detectado (resaltado en naranja). Toque "Cortar" para poner los broches, o toque otro arco si la pieza tiene varios.');
+  if (tool !== 'joint' || !model || arcBusy) return;
+  const which = arcCutNear(e);
+  if (which) { arcDrag = { which }; cv.setPointerCapture(e.pointerId); return; }
+  const h = arcPointerHit(e); if (!h) return;
+  if (!sameTarget(arcState && arcState.target, h.target)) { arcFind(h.target); return; }
+  const k = h.tri >= 0 ? arcState.arcs.findIndex(a => a.set.has(h.tri)) : -1;
+  if (k >= 0) { selectArc(k); return; }
+  arcFind(h.target, [h.p.x, h.p.y, h.p.z], [h.n.x, h.n.y, h.n.z]);
+});
+cv.addEventListener('pointermove', e => {
+  if (!arcDrag || !arcState || arcState.sel < 0) return;
+  const par = arcParent(), a = arcState.arcs[arcState.sel], r = cv.getBoundingClientRect();
+  let bj = -1, bd = Infinity;
+  for (let j = 0; j < a.path.length; j++) {
+    if (arcDrag.which === 'i0' ? j > a.i1 - 2 : j < a.i0 + 2) continue;
+    const c = a.path[j].c, s = toScreen(par.localToWorld(new THREE.Vector3(c[0], c[1], c[2])), r), d = Math.hypot(s.x - e.clientX, s.y - e.clientY);
+    if (d < bd) { bd = d; bj = j; }
+  }
+  if (bj >= 0 && bj !== a[arcDrag.which]) { a[arcDrag.which] = bj; drawArcs(); }
+});
+const endArcDrag = () => { if (arcDrag) { arcDrag = null; status('Corte movido. Toque "Articular pieza" cuando esté listo.'); } };
+cv.addEventListener('pointerup', endArcDrag); cv.addEventListener('pointercancel', endArcDrag);
+$('#jointCut').addEventListener('click', async () => {
+  if (!arcState || arcState.sel < 0 || !model || arcBusy) return;
+  const st = arcState, a = st.arcs[st.sel], target = st.target;
+  if (target.mode === 'model') { await ensureColors(); snapshot(); }
+  $('#jointCut').disabled = true; arcBusy = -1; showWait('Separando el arco');
+  const cut = s => ({ c: s.c, n: s.n, r: s.r, ring: s.ring });
+  const job = { arcCut: true, pos: st.pos.slice(), idx: st.idx.slice(), triColor: st.triColor.slice(), cuts: [cut(a.path[a.i0]), cut(a.path[a.i1])], mid: a.path[Math.round((a.i0 + a.i1) / 2)].c, clear: 0.5 };
+  const w = getWorker();
+  w.onmessage = e => {
+    const d = e.data;
+    if (d.type === 'arcError') { hideWait(); arcBusy = 0; if (target.mode === 'model') undoStack.pop(); renderArcList(); logErr('articular', { message: d.message, stack: d.stack }); status(d.message, true); return; }
+    if (d.type !== 'arcCutDone') return;
+    hideWait(); arcBusy = 0;
+    const res = d.res, extra = res.warnings.length ? ' ' + res.warnings.join(' ') : '';
+    const how = res.teeth ? 'Cada corte lleva un diente que encaja, con 0,5 mm de holgura por lado (1 mm en total).' : 'Los cortes son lisos.';
+    const msg = `Arco separado como pieza aparte. ${how} Meta la otra pieza dentro del arco y pegue el arco con super glue.${extra}`;
+    if (target.mode === 'model') {
+      const ntOld = model.idx.length / 3, keep = new Uint8Array(ntOld);
+      for (let t = 0; t < ntOld; t++) keep[t] = objId[t] === target.obj ? 0 : 1;
+      compactModel(keep);
+      appendParts(res.parts);
+      afterGeometry(msg + ' Puede deshacerlo con Deshacer (en Pintar).');
+      setTool('joint');
+      return;
+    }
+    // después de "Separar por color": la pieza se reemplaza por el resto y el arco queda como pieza nueva
+    const old = result.pieces[target.i], keepGroups = pieceGroups.slice(), offs = pieceMeshes.map(m => m.userData.off.clone());
+    const pieces = result.pieces.slice(), extraIdx = [];
+    const asPiece = (p, kind) => ({ color: old.color, kind, vol: p.vol, pos: p.pos, idx: p.idx, n: kind === 'arco' ? null : old.n, axis: kind === 'arco' ? null : old.axis, holeInPiece: kind === 'arco' ? false : old.holeInPiece, pegs: kind === 'arco' ? 0 : old.pegs });
+    const rest = res.parts.filter(p => !p.arc), arcP = res.parts.find(p => p.arc);
+    pieces[target.i] = asPiece(rest[0], old.kind);
+    for (const p of rest.slice(1)) { extraIdx.push(pieces.length); pieces.push(asPiece(p, old.kind)); }
+    extraIdx.push(pieces.length); pieces.push(asPiece(arcP, 'arco'));
+    showResult({ pieces, warnings: result.warnings });
+    keepGroups.forEach((g, i) => { pieceGroups[i] = g; });
+    extraIdx.forEach(i => { pieceGroups[i] = keepGroups[target.i] ?? -1; });
+    pieceMeshes.forEach((m, i) => { const j = i < offs.length ? i : target.i; m.userData.off.copy(offs[j]); });
+    explode(); renderPiecesList();
+    selPieces.clear(); selPieces.add(pieces.length - 1); paintPieces(); updateObjInfo();
+    status(msg);
+  };
+  w.onerror = e => { hideWait(); arcBusy = 0; if (target.mode === 'model') undoStack.pop(); renderArcList(); logErr('motor 3D (articular)', e.message || 'error al iniciar'); status('Falló el motor 3D: ' + (e.message || 'error al iniciar'), true); };
+  w.postMessage(job, [job.pos.buffer, job.idx.buffer, job.triColor.buffer]);
 });
 function appendParts(parts) {
   let totalV = model.pos.length, totalT = model.idx.length;
@@ -2017,38 +2254,6 @@ $('#hookAdd').addEventListener('click', async () => {
   w.postMessage(job, [job.pos.buffer, job.idx.buffer, job.triColor.buffer]);
 });
 updateHookUI();
-
-$('#jointCut').addEventListener('click', async () => {
-  if (!joint || !joint.cuts || !model) return;
-  await ensureColors();
-  snapshot();
-  $('#jointCut').disabled = true; showWait('Cortando articulación');
-  const nt0 = model.idx.length / 3, map = new Map(), pos = [], idx = [], tc = [];
-  for (let t = 0; t < nt0; t++) if (objId[t] === joint.obj) {
-    for (let k = 0; k < 3; k++) { const v = model.idx[t * 3 + k]; let m = map.get(v); if (m === undefined) { m = map.size; map.set(v, m); pos.push(model.pos[v * 3], model.pos[v * 3 + 1], model.pos[v * 3 + 2]); } idx.push(m); }
-    tc.push(model.triColor[t]);
-  }
-  const job = {
-    joint: true,
-    pos: Float32Array.from(pos), idx: Uint32Array.from(idx), triColor: Int32Array.from(tc),
-    lines: joint.cuts.map(c => ({ loop: Float32Array.from(c.loop.flat()), axis: joint.axis, center: joint.center })),
-    size: +$('#jointSize').value, count: Math.max(1, Math.round(+$('#jointCount').value)),
-  };
-  const w = getWorker();
-  w.onmessage = e => {
-    const d = e.data;
-    if (d.type === 'jointError') { hideWait(); $('#jointCut').disabled = false; logErr('articular', { message: d.message, stack: d.stack }); status(d.message + ' (errors.log guardado)', true); return; }
-    if (d.type !== 'jointDone') return;
-    hideWait();
-    const ntOld = model.idx.length / 3, keep = new Uint8Array(ntOld);
-    for (let t = 0; t < ntOld; t++) keep[t] = objId[t] === joint.obj ? 0 : 1;
-    compactModel(keep);
-    appendParts(d.res.parts);
-    afterGeometry(`Articulación cortada en ${d.res.parts.length} piezas. Píntelas de otro color si lo necesita y use "Separar por color" para terminar.`);
-  };
-  w.onerror = e => { hideWait(); $('#jointCut').disabled = false; logErr('motor 3D (articular)', e.message || 'error al iniciar'); status('Falló el motor 3D: ' + (e.message || 'error al iniciar'), true); };
-  w.postMessage(job, [job.pos.buffer, job.idx.buffer, job.triColor.buffer, ...job.lines.map(l => l.loop.buffer)]);
-});
 
 cv.addEventListener('pointerdown', e => {
   if (!model || (tool !== 'brush' && tool !== 'fill') || result) return;
@@ -2358,9 +2563,14 @@ self.onmessage = async e => {
       catch (err) { postMessage({ type: 'hookError', message: err && err.message || String(err), stack: err && err.stack || '' }); }
       return;
     }
-    if (e.data.joint) {
-      try { const res = cutJoint(W, e.data); postMessage({ type: 'jointDone', res }, res.parts.flatMap(p => [p.pos.buffer, p.idx.buffer, p.triColor.buffer])); }
-      catch (err) { postMessage({ type: 'jointError', message: err && err.message || String(err), stack: err && err.stack || '' }); }
+    if (e.data.arcFind) {
+      try { const res = findArcs(e.data); postMessage({ type: 'arcFound', res }, res.arcs.map(a => a.tris.buffer)); }
+      catch (err) { postMessage({ type: 'arcError', message: err && err.message || String(err), stack: err && err.stack || '' }); }
+      return;
+    }
+    if (e.data.arcCut) {
+      try { const res = cutArc(W, e.data); postMessage({ type: 'arcCutDone', res }, res.parts.flatMap(p => [p.pos.buffer, p.idx.buffer, p.triColor.buffer])); }
+      catch (err) { postMessage({ type: 'arcError', message: err && err.message || String(err), stack: err && err.stack || '' }); }
       return;
     }
     const res = run(W, e.data, (p, m) => postMessage({ type: 'progress', p, m }));
@@ -2467,7 +2677,7 @@ function showResult(res) {
   $('#sResult').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
 }
 function renderPiecesList() {
-  const kindTxt = p => p.kind === 'main' ? 'cuerpo principal' : p.kind === 'plane' ? 'corte plano' : p.kind === 'sdf' ? 'corte suave' : 'objeto suelto';
+  const kindTxt = p => p.kind === 'main' ? 'cuerpo principal' : p.kind === 'plane' ? 'corte plano' : p.kind === 'sdf' ? 'corte suave' : p.kind === 'arco' ? 'arco (gancho, se pega)' : 'objeto suelto';
   $('#pieces').innerHTML = result.pieces.map((p, i) => `<div class="piece${selPieces.has(i) ? ' sel' : ''}" data-sel="${i}" role="checkbox" aria-checked="${selPieces.has(i)}" tabindex="0"><span class="dot" style="background:${model.colors[p.color]?.hex || '#888'}"></span><span><b>Pieza ${i + 1}</b> · <span data-pn="${i}"></span><br><span class="small">${kindTxt(p)} · ${(p.vol * 1.24 / 1000).toFixed(1)} g PLA${p.pegs ? ` · ${p.pegs} clavija${p.pegs > 1 ? 's' : ''}` : ''}${pieceGroups[i] >= 0 ? ` · Grupo ${pieceGroups[i]}` : ''}</span></span><button data-v="${i}" aria-pressed="true" style="min-height:36px;padding:0 10px;font-size:13px">Ver</button></div>`).join('');
   result.pieces.forEach((p, i) => { $(`[data-pn="${i}"]`).textContent = model.colors[p.color]?.name || ''; });
 }
