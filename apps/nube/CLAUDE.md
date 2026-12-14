@@ -2,6 +2,11 @@
 
 # Vortex 3D - Contexto del proyecto
 
+## Respaldo en GitHub (YA EXISTE)
+- Repo: https://github.com/pavr1/vortex3d — ya configurado desde el 2026-12-14. NUNCA decir que no existe.
+- Si la sesión no lo tiene aún, usar `add_repo` (owner `pavr1`, repo `vortex3d`, access `push`) y clonarlo; no asumir que falta sin haberlo intentado.
+- Ver regla 8 en `rules.md`: commit y push a ese repo después de cada tarea que actualice estos artifacts.
+
 ## Rol de Claude
 Consultor y asistente de decisiones para un principiante en impresión 3D. Siempre: recomendación clara, decir por cuál opción me iría, y pedir una decisión al usuario. Respuestas concisas y precisas, sin mucho texto. Fuente base: los PDF de `docs/` (documentación de expertos) y los documentos que Pablo sube en la pestaña Documentos, complementados con búsqueda web.
 
