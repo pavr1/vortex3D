@@ -282,6 +282,14 @@ ul.tree { padding-left: 0; }
 .doc-card .dc-resumen { color: var(--text); }
 .doc-card .fc-meta, .bk-card .fc-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); }
 
+/* Documentos a todo el ancho de la pantalla */
+#panel-documentos .page-pane, #panel-documentos .page-head, #panel-documentos .up-box, #panel-documentos .card-grid { max-width: none; width: 100%; }
+#panel-documentos .page-head p { max-width: none; }
+#panel-documentos .card-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.vb-pdf { display: flex; flex-direction: column; width: 100%; height: 100%; }
+.vb-pdf .vb-pdfbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.vb-pdf .vb-pdfbar .btn { margin-top: 0; }
+.vb-pdf iframe { flex: 1 1 auto; width: 100%; border: none; background: #fff; }
 .bk-group { margin-bottom: 22px; }
 .bk-group h3 {
   font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
@@ -553,6 +561,16 @@ function human(n) {
   return (n/1024/1024).toFixed(1) + " MB";
 }
 
+/* fecha de última actualización: campo "modified" del manifest si existe; si no, fecha en la ruta (respaldos/…-AAAA-MM-DD); si no, fecha de generación del manifest */
+function updatedDate(node) {
+  let d = node.modified;
+  if (!d && node.path) { const m = node.path.match(/(\d{4}-\d{2}-\d{2})/); if (m) d = m[1]; }
+  if (!d && MANIFEST) d = MANIFEST.generated;
+  if (!d) return "";
+  const p = String(d).slice(0, 10).split("-");
+  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(d);
+}
+
 let MANIFEST = null;
 let CATALOGO = null;
 
@@ -671,7 +689,8 @@ function selectFolder(node, pathParts) {
     } else {
       card.innerHTML =
         '<div class="fc-top"><div class="fc-icon">' + iconFor(c.ext) + '</div><div class="fc-name">' + esc(c.name) + '</div></div>' +
-        '<div class="fc-meta">' + human(c.size) + '</div>';
+        '<div class="fc-meta">' + human(c.size) + '</div>' +
+        '<div class="fc-meta fc-date" title="Última actualización">🕒 ' + updatedDate(c) + '</div>';
       card.addEventListener("click", () => openFile(c));
     }
     grid.appendChild(card);
@@ -685,7 +704,7 @@ async function openFile(node) {
   const overlay = document.getElementById("viewer-overlay");
   const body = document.getElementById("vb-body");
   document.getElementById("vb-title").textContent = node.name;
-  document.getElementById("vb-meta").textContent = human(node.size);
+  document.getElementById("vb-meta").textContent = human(node.size) + (updatedDate(node) ? " · actualizado " + updatedDate(node) : "");
   body.innerHTML = '<div class="viewer-note">Cargando…</div>';
   overlay.classList.add("open");
 
@@ -697,7 +716,19 @@ async function openFile(node) {
   } else if (IMG_EXT.has(ext)) {
     body.innerHTML = '<img src="' + encodeURI(node.path) + '" alt="' + esc(node.name) + '">';
   } else if (ext === "pdf") {
-    body.innerHTML = '<embed src="' + encodeURI(node.path) + '" type="application/pdf">';
+    try {
+      const res = await fetch(node.path);
+      if (!res.ok) throw new Error("http " + res.status);
+      const blob = new Blob([await res.arrayBuffer()], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      body.innerHTML = '<div class="vb-pdf"><div class="vb-pdfbar">' +
+        '<a class="btn" target="_blank" rel="noopener" href="' + url + '">Abrir en pestaña nueva ↗</a>' +
+        '<a class="btn secondary" download="' + esc(node.name) + '" href="' + url + '">⬇️ Descargar</a>' +
+        '<span class="fc-meta">Si no se ve aquí, usa uno de los botones.</span></div>' +
+        '<iframe title="' + esc(node.name) + '" src="' + url + '"></iframe></div>';
+    } catch (e) {
+      body.innerHTML = '<div class="viewer-note">No se pudo cargar el PDF aquí.<br><br><a class="btn" target="_blank" rel="noopener" href="' + encodeURI(node.path) + '">Abrir en pestaña nueva ↗</a></div>';
+    }
   } else if (TEXT_EXT.has(ext)) {
     try {
       const res = await fetch(node.path);
@@ -880,7 +911,8 @@ function buildDocumentos() {
   ];
   const grid = document.getElementById("documentos-grid");
   grid.innerHTML = "";
-  docs.forEach(d => {
+  const hidden = window.VXHIDDEN || new Set();
+  docs.filter(d => !hidden.has(d.path)).forEach(d => {
     const f = findFile(d.path);
     const name = d.path.split("/").pop().replace(/\.pdf$/i, "");
     const card = document.createElement("div");
@@ -889,7 +921,17 @@ function buildDocumentos() {
       '<div class="dc-icon">📕</div><h3>' + esc(name) + '</h3>' +
       '<p>' + esc(d.desc) + '</p>' +
       '<div class="fc-meta">' + human(f ? f.size : 0) + '</div>' +
-      '<a class="btn" target="_blank" href="' + encodeURI(d.path) + '">Ver PDF ↗</a>';
+      '<div class="dc-actions"><button class="btn" type="button" data-a="ver">Ver PDF ↗</button>' +
+      '<button class="btn secondary" type="button" data-a="quitar">Quitar</button></div>';
+    card.querySelector('[data-a="ver"]').addEventListener("click", () => openFile({ name: name + ".pdf", path: d.path, ext: "pdf", size: f ? f.size : 0 }));
+    const q = card.querySelector('[data-a="quitar"]');
+    q.addEventListener("click", async () => {
+      if (q.dataset.sure !== "1") { q.dataset.sure = "1"; q.textContent = "¿Seguro? Quitar"; setTimeout(() => { q.dataset.sure = ""; q.textContent = "Quitar"; }, 4000); return; }
+      if (!window.VXDB) { q.textContent = "No disponible"; return; }
+      q.disabled = true; q.textContent = "Quitando…";
+      try { await window.VXDB.doc("docsocultos/" + btoa(unescape(encodeURIComponent(d.path))).replace(/[^A-Za-z0-9]/g, "").slice(-40)).set({ path: d.path, oculto: new Date().toISOString() }); }
+      catch (e) { q.disabled = false; q.textContent = "Quitar"; }
+    });
     grid.appendChild(card);
   });
 }
@@ -985,6 +1027,8 @@ function buildDocumentos() {
   use("assets").then(a => { ASSETS = a; if (!a) { box.classList.add("off"); say("Subir no está disponible en esta vista."); } });
   use("db").then(db => {
     DB = db;
+    window.VXDB = db;
+    if (db) db.collection("docsocultos").onSnapshot((s) => { window.VXHIDDEN = new Set(s.docs.map(x => x.data().path)); buildDocumentos(); }, () => {});
     if (!db) { grid.innerHTML = '<div class="empty-note">No se pudo cargar la lista de documentos subidos.</div>'; return; }
     const t = setTimeout(() => { if (!loaded) grid.innerHTML = '<div class="empty-note">La lista tarda en cargar. Vuelve a intentarlo en un momento.</div>'; }, 10000);
     db.collection("documentos").onSnapshot(
