@@ -1105,7 +1105,9 @@ function buildDocumentos() {
     loaded = true;
     const all = docs.map(d => Object.assign({ id: d.id }, d.data()));
     const by = (k) => (a, b) => String(b[k] || "").localeCompare(String(a[k] || ""));
-    const pend = all.filter(i => i.estado !== "implementada" && i.estado !== "cancelada").sort(by("creada"));
+    const asc = (k) => (a, b) => String(a[k] || "").localeCompare(String(b[k] || ""));
+    /* pendientes: de la más vieja a la más nueva (las nuevas quedan al final) */
+    const pend = all.filter(i => i.estado !== "implementada" && i.estado !== "cancelada").sort(asc("creada"));
     const impl = all.filter(i => i.estado === "implementada").sort(by("ejecutada"));
     const canc = all.filter(i => i.estado === "cancelada").sort(by("creada"));
     document.getElementById("n-pend").textContent = pend.length;

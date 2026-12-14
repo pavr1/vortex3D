@@ -151,7 +151,7 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
     </div>
     <div id="wait" role="status" aria-live="polite"><div class="vx"><i></i><i></i><i></i><b></b><u></u><u></u><u></u></div><p id="waitTxt">Cargando imagen</p></div>
         <div id="hint"></div>
-    <div id="vtools" class="hidden" role="group" aria-label="Modo de la vista"><button data-tool="move" aria-pressed="true">Girar</button><div class="toolGrp"><button data-tool="pick" aria-pressed="false">Seleccionar</button><button id="selMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Opciones de selección">▾</button><div id="selMenu" class="dropMenu hidden" role="menu"><button id="selAll" role="menuitem">Todo</button><button id="selNone" role="menuitem">Nada</button></div></div><button data-tool="paint" aria-pressed="false">Pintar</button><button data-tool="joint" aria-pressed="false">Articular</button><button id="groupBtn" disabled>Agrupar</button><button id="ungroupBtn" disabled>Desagrupar</button></div>
+    <div id="vtools" class="hidden" role="group" aria-label="Modo de la vista"><button data-tool="move" aria-pressed="true">Girar</button><div class="toolGrp"><button data-tool="pick" aria-pressed="false">Seleccionar</button><button id="selMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Opciones de selección">▾</button><div id="selMenu" class="dropMenu hidden" role="menu"><button id="selAll" role="menuitem">Todo</button><button id="selNone" role="menuitem">Nada</button></div></div><button data-tool="paint" aria-pressed="false">Pintar</button><button data-tool="joint" aria-pressed="false">Articular</button><button data-tool="hook" aria-pressed="false" title="Gancho para llavero">Gancho</button><button id="groupBtn" disabled>Agrupar</button><button id="ungroupBtn" disabled>Desagrupar</button></div>
     <div id="marq"></div>
   </div>
   <aside>
@@ -185,6 +185,19 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
         <label class="f">Cantidad de broches<input id="jointCount" type="number" min="1" max="6" step="1" value="3"></label>
         <button id="jointCut" class="primary" disabled style="width:100%;margin-top:4px">Cortar</button>
       </div>
+      <div id="hookPanel" class="hidden">
+        <p class="small">Toque en la vista 3D el punto donde va el gancho del llavero. Queda pegado a esa pieza y se imprime con ella, del mismo color.</p>
+        <div class="seg" role="group" aria-label="Tipo de gancho" style="margin-bottom:8px">
+          <button data-hookkind="aro" aria-pressed="true">Medio aro</button>
+          <button data-hookkind="tunel" aria-pressed="false">Túnel</button>
+        </div>
+        <p class="small" id="hookKindNote"></p>
+        <label class="f">Diámetro del hueco (mm)<input id="hookHole" type="number" min="2" max="10" step="0.5" value="3.5"></label>
+        <label class="f" id="hookWallLbl">Grosor del aro (mm)<input id="hookWall" type="number" min="1.2" max="5" step="0.1" value="2.5"></label>
+        <label class="chk"><input id="hookTurn" type="checkbox"> Girar el gancho 90°</label>
+        <button id="hookClear" disabled style="width:100%">Quitar punto</button>
+        <button id="hookAdd" class="primary" disabled style="width:100%;margin-top:4px">Agregar gancho</button>
+      </div>
     </section>
     <section id="sResult" class="hidden">
       <h2>3. Piezas</h2>
@@ -193,7 +206,7 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
       <div class="pieces" id="pieces"></div>
       <label class="row" style="font-size:14px;gap:10px;margin:6px 0"><input id="layout" type="checkbox" checked style="width:22px;height:22px"> Acomodar para imprimir (cara plana abajo, en fila)</label>
       <div class="row">
-        <button id="dl3mf" class="primary" style="flex:1 1 100%">Descargar todo en 1 archivo (.3mf con colores)</button>
+        <button id="dl3mf" class="primary" style="flex:1 1 100%">Descargar todo en 1 archivo (.3mf con colores, en un .zip)</button>
         <button id="dlOne" style="flex:1 1 100%">Todo en un solo STL (sin color)</button>
       </div>
       <details style="margin-top:10px"><summary>Más descargas</summary>
@@ -1100,6 +1113,64 @@ export function cutJoint(W, job) {
   });
   return { parts: out };
 }
+// ---------- gancho para llavero ----------
+// Toro en el plano XY (eje Z): radio mayor R (al centro del tubo), radio del tubo r.
+function ringManifold(W, R, r) {
+  const pts = [];
+  for (let i = 0; i < 28; i++) { const a = 2 * Math.PI * i / 28; pts.push([R + r * Math.cos(a), r * Math.sin(a)]); }
+  return W.Manifold.revolve([pts], 72, 360);
+}
+// job: {pos, idx, triColor, p (punto tocado), n (normal hacia afuera), d (dirección en la superficie), kind: 'aro'|'tunel', hole (diámetro del hueco), wall (grosor)}
+// 'aro': medio aro que sobresale y se une a la pieza (misma impresión, mismo color).
+// 'tunel': hueco en forma de medio tubo por debajo de la superficie, con entrada y salida, para pasar el aro del llavero.
+export function addHook(W, job) {
+  const { pos, idx, triColor, kind } = job;
+  const nt = idx.length / 3;
+  const mesh = new W.Mesh({ numProp: 3, vertProperties: new Float32Array(pos), triVerts: new Uint32Array(idx) });
+  mesh.merge();
+  let M;
+  try { M = new W.Manifold(mesh); } catch (e) {
+    throw new Error('La pieza tocada no es una malla cerrada; repárela en Creality Print (Reparar modelo) antes de agregar el gancho.');
+  }
+  if (M.isEmpty()) throw new Error('La pieza tocada está vacía.');
+  const origTV = new Float32Array(nt * 9);
+  for (let t = 0; t < nt; t++) for (let k = 0; k < 3; k++) { const v = idx[t * 3 + k] * 3; origTV[t * 9 + k * 3] = pos[v]; origTV[t * 9 + k * 3 + 1] = pos[v + 1]; origTV[t * 9 + k * 3 + 2] = pos[v + 2]; }
+  const origBVH = buildBVH(origTV);
+  const p = [job.p[0], job.p[1], job.p[2]], n = norm(job.n);
+  let d = sub(job.d, mul(n, dot(job.d, n)));
+  if (len(d) < 1e-6) d = cross(n, Math.abs(n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]);
+  d = norm(d);
+  const a = cross(d, n);
+  const T = [d[0], d[1], d[2], 0, n[0], n[1], n[2], 0, a[0], a[1], a[2], 0, p[0], p[1], p[2], 1];
+  const hole = Math.max(1, +job.hole || 3.5), wall = Math.max(1, +job.wall || 2.5);
+  const nBefore = M.decompose().length, vBefore = M.volume();
+  let res;
+  if (kind === 'tunel') {
+    const r = hole / 2, R = r + wall;
+    const need = 2 * r + wall + 1;
+    if (!inside(origBVH, sub(p, mul(n, R + r + 0.8)))) throw new Error(`La pieza es muy delgada ahí para un túnel: necesita al menos ${need.toFixed(1)} mm de grosor. Use "Medio aro" o toque una zona más gruesa.`);
+    const tor = ringManifold(W, R, r).transform(T).trimByPlane(mul(n, -1), -(dot(n, p) + 0.5));
+    res = M.subtract(tor);
+    if (vBefore - res.volume() < 0.05) throw new Error('El túnel no entró en la pieza; toque un punto sobre una superficie más plana.');
+    if (res.decompose().length > nBefore) throw new Error(`La pieza es muy delgada ahí para un túnel: necesita al menos ${(2 * r + wall + 1).toFixed(1)} mm de grosor. Use "Medio aro" o toque una zona más gruesa.`);
+  } else {
+    const r = wall / 2, R = hole / 2 + r, embed = Math.max(1, wall * 0.75);
+    const tor = ringManifold(W, R, r).transform(T).trimByPlane(n, dot(n, p) - embed);
+    res = M.add(tor);
+    if (res.decompose().length > nBefore) throw new Error('El aro quedó suelto (no toca la pieza); toque un punto sobre la superficie de la pieza.');
+  }
+  const m = res.getMesh();
+  const nv = m.vertProperties.length / m.numProp;
+  const ppos = new Float32Array(nv * 3);
+  for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) ppos[i * 3 + k] = m.vertProperties[i * m.numProp + k];
+  const pidx = new Uint32Array(m.triVerts);
+  const ptn = pidx.length / 3, ptc = new Int32Array(ptn);
+  for (let t = 0; t < ptn; t++) {
+    const i0 = pidx[t * 3] * 3, i1 = pidx[t * 3 + 1] * 3, i2 = pidx[t * 3 + 2] * 3;
+    ptc[t] = nearestTriColor(origBVH, triColor, [(ppos[i0] + ppos[i1] + ppos[i2]) / 3, (ppos[i0 + 1] + ppos[i1 + 1] + ppos[i2 + 1]) / 3, (ppos[i0 + 2] + ppos[i1 + 2] + ppos[i2 + 2]) / 3]);
+  }
+  return { parts: [{ pos: ppos, idx: pidx, triColor: ptc, vol: res.volume() }] };
+}
 function nearestTriColor(bvh, triColor, p) {
   let best = Infinity, bestTri = 0;
   const st = [0]; const { box, left, start, count, ids, tv } = bvh;
@@ -1236,6 +1307,7 @@ let objsMerged = true; // true: los objetos sueltos que ya traía el archivo se 
 let selPieces = new Set(); // selected pieces (after cutting)
 let result = null;       // {pieces, warnings}
 let pieceGroups = [], nextGroupId = 1; // group id por índice de pieza (-1 = sin grupo); un grupo se exporta como un solo "solid" en el STL
+let hookPick = null, hookMesh = null, hookKind = 'aro'; // Gancho para llavero: punto elegido, vista previa y tipo ('aro' | 'tunel')
 let joint = null, jointPreviewTris = null; // Articular: arco elegido (con sus 2 cortes ya calculados en joint.cuts) y parche resaltado
 
 // ---------- 3D view ----------
@@ -1287,7 +1359,7 @@ function updateObjInfo() {
   const ub = $('#ungroupBtn'); if (ub) ub.disabled = !canUngroup();
 }
 function buildModelMesh() {
-  clearJoint();
+  clearJoint(); clearHook(true);
   computeObjs();
   group.clear();
   const { pos, idx } = model, nt = idx.length / 3;
@@ -1565,6 +1637,8 @@ function loadParsed(name, pr, wd) {
     renderColors();
     hideWait();
     status('');
+    /* los colores del archivo se pintan solos apenas se ve el modelo (antes esperaban a "Separar" o a Pintar) */
+    if (pendingColors) paintFirst().then(() => ensureColors());
   } catch (e) {
     console.error('Error tras cargar el modelo:', e);
     hideWait();
@@ -1663,10 +1737,11 @@ function setTool(t) {
   document.querySelectorAll('[data-paintmode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paintmode === t)));
   $('#paintOpts').classList.toggle('hidden', t !== 'brush' && t !== 'fill');
   $('#brushOpts').classList.toggle('hidden', t !== 'brush'); $('#fillOpts').classList.toggle('hidden', t !== 'fill');
-  $('#jointPanel').classList.toggle('hidden', t !== 'joint'); $('#paintPanel').classList.toggle('hidden', t === 'joint');
-  $('#sColorsTitle').textContent = t === 'joint' ? 'Articular' : 'Pintar';
+  $('#jointPanel').classList.toggle('hidden', t !== 'joint'); $('#hookPanel').classList.toggle('hidden', t !== 'hook'); $('#paintPanel').classList.toggle('hidden', t === 'joint' || t === 'hook');
+  $('#sColorsTitle').textContent = t === 'joint' ? 'Articular' : t === 'hook' ? 'Gancho para llavero' : 'Pintar';
+  if (t !== 'hook' && hookPick && gPrevTool !== 'hook') clearHook(); // con G sostenida (girar) el punto se conserva
   controls.enableRotate = t === 'move';
-  $('#hint').textContent = t === 'pick' ? 'Toque una pieza y arrástrela · arrastre en vacío para seleccionar con un recuadro · Shift o Ctrl suma a la selección' : t === 'move' ? (gPrevTool !== null ? 'Mueva el mouse para girar · suelte G para volver' : 'Arrastre para girar · rueda o pellizco para acercar · toque una pieza para seleccionarla · mantenga G para girar desde cualquier modo') : t === 'brush' ? 'Arrastre sobre el modelo para pintar · cambie a Girar para mover la vista' : t === 'joint' ? (joint ? 'Toque "Cortar" para poner los broches, o toque otro arco si la pieza tiene varios · cambie a Girar para mover la vista' : 'Toque el arco curvo de la unión (la superficie donde las piezas se van a articular)') : 'Toque una zona: se pinta hasta los bordes marcados';
+  $('#hint').textContent = t === 'pick' ? 'Toque una pieza y arrástrela · arrastre en vacío para seleccionar con un recuadro · Shift o Ctrl suma a la selección' : t === 'move' ? (gPrevTool !== null ? 'Mueva el mouse para girar · suelte G para volver' : 'Arrastre para girar · rueda o pellizco para acercar · toque una pieza para seleccionarla · mantenga G para girar desde cualquier modo') : t === 'brush' ? 'Arrastre sobre el modelo para pintar · cambie a Girar para mover la vista' : t === 'joint' ? (joint ? 'Toque "Cortar" para poner los broches, o toque otro arco si la pieza tiene varios · cambie a Girar para mover la vista' : 'Toque el arco curvo de la unión (la superficie donde las piezas se van a articular)') : t === 'hook' ? (hookPick ? 'Toque "Agregar gancho", o toque otro punto para moverlo · mantenga G para girar la vista' : 'Toque el punto de la pieza donde va el gancho del llavero · mantenga G para girar la vista') : 'Toque una zona: se pinta hasta los bordes marcados';
 }
 document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
 document.querySelectorAll('[data-paintmode]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.paintmode)));
@@ -1856,6 +1931,93 @@ function appendParts(parts) {
   }
   model.pos = pos; model.idx = idx; model.triColor = tc;
 }
+// ---------- gancho para llavero ----------
+function clearHook(silent) {
+  hookPick = null;
+  if (hookMesh) { hookMesh.parent && hookMesh.parent.remove(hookMesh); hookMesh.geometry.dispose(); hookMesh.material.dispose(); hookMesh = null; }
+  const a = $('#hookAdd'), c = $('#hookClear'); if (a) a.disabled = true; if (c) c.disabled = true;
+}
+function hookDir() { // dirección del gancho sobre la superficie: horizontal en pantalla, o girada 90°
+  const n = hookPick.n, right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+  let d = right.clone().sub(n.clone().multiplyScalar(right.dot(n)));
+  if (d.lengthSq() < 1e-8) d = new THREE.Vector3(0, 0, 1).cross(n);
+  d.normalize();
+  if ($('#hookTurn').checked) d = new THREE.Vector3().crossVectors(n, d).normalize();
+  return d;
+}
+function hookDims() {
+  const hole = Math.min(10, Math.max(2, +$('#hookHole').value || 3.5)), wall = Math.min(5, Math.max(1.2, +$('#hookWall').value || 2.5));
+  return hookKind === 'tunel' ? { R: hole / 2 + wall, r: hole / 2, hole, wall } : { R: hole / 2 + wall / 2, r: wall / 2, hole, wall };
+}
+function updateHookUI() {
+  document.querySelectorAll('[data-hookkind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hookkind === hookKind)));
+  const { hole, wall } = hookDims();
+  $('#hookKindNote').textContent = hookKind === 'tunel'
+    ? `Túnel: un medio tubo hueco por dentro de la pieza, con entrada y salida, para pasar el aro. La pieza necesita unos ${(hole + wall + 1).toFixed(1)} mm de grosor en ese punto.`
+    : 'Medio aro: un arco que sobresale de la pieza y se imprime con ella.';
+  $('#hookWallLbl').firstChild.textContent = hookKind === 'tunel' ? 'Pared sobre el túnel (mm)' : 'Grosor del aro (mm)';
+  drawHook();
+}
+function drawHook() {
+  if (hookMesh) { hookMesh.parent && hookMesh.parent.remove(hookMesh); hookMesh.geometry.dispose(); hookMesh.material.dispose(); hookMesh = null; }
+  if (!hookPick) return;
+  const { R, r } = hookDims(), n = hookPick.n, d = hookDir(), a = new THREE.Vector3().crossVectors(d, n);
+  const g = new THREE.TorusGeometry(R, r, 16, 48, Math.PI);
+  hookMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xff8a00, roughness: 0.5, transparent: true, opacity: hookKind === 'tunel' ? 0.55 : 0.9, depthTest: hookKind !== 'tunel' }));
+  const m = new THREE.Matrix4().makeBasis(d, n, a);
+  if (hookKind === 'tunel') m.multiply(new THREE.Matrix4().makeRotationZ(Math.PI)); // medio tubo hacia adentro de la pieza
+  m.setPosition(hookPick.p);
+  hookMesh.matrixAutoUpdate = false; hookMesh.matrix.copy(m); hookMesh.renderOrder = 2;
+  group.add(hookMesh);
+}
+document.querySelectorAll('[data-hookkind]').forEach(b => b.addEventListener('click', () => { hookKind = b.dataset.hookkind; updateHookUI(); }));
+['#hookHole', '#hookWall'].forEach(s => $(s).addEventListener('input', () => updateHookUI()));
+$('#hookTurn').addEventListener('change', drawHook);
+$('#hookClear').addEventListener('click', () => { clearHook(); setTool('hook'); status('Punto quitado. Toque otro punto de la pieza.'); });
+cv.addEventListener('pointerdown', e => {
+  if (tool !== 'hook' || !model || result) return;
+  const h = hit(e); if (!h) return;
+  const n = h.face.normal.clone().normalize();
+  if (n.dot(ray.ray.direction) > 0) n.negate(); // que apunte hacia afuera, del lado que se ve
+  hookPick = { p: modelMesh.worldToLocal(h.point.clone()), n, obj: objId ? objId[h.faceIndex] : 0 };
+  $('#hookAdd').disabled = false; $('#hookClear').disabled = false;
+  drawHook(); setTool('hook');
+  status('Punto elegido (gancho en naranja). Ajuste el tamaño si quiere y toque "Agregar gancho".');
+});
+$('#hookAdd').addEventListener('click', async () => {
+  if (!hookPick || !model || result) return;
+  await ensureColors();
+  const pick = hookPick, d = hookDir(), { hole, wall } = hookDims();
+  snapshot();
+  $('#hookAdd').disabled = true; showWait('Agregando gancho');
+  const nt0 = model.idx.length / 3, map = new Map(), pos = [], idx = [], tc = [];
+  for (let t = 0; t < nt0; t++) if (!objId || objId[t] === pick.obj) {
+    for (let k = 0; k < 3; k++) { const v = model.idx[t * 3 + k]; let m = map.get(v); if (m === undefined) { m = map.size; map.set(v, m); pos.push(model.pos[v * 3], model.pos[v * 3 + 1], model.pos[v * 3 + 2]); } idx.push(m); }
+    tc.push(model.triColor[t]);
+  }
+  const job = {
+    hook: true, kind: hookKind, hole, wall,
+    pos: Float32Array.from(pos), idx: Uint32Array.from(idx), triColor: Int32Array.from(tc),
+    p: [pick.p.x, pick.p.y, pick.p.z], n: [pick.n.x, pick.n.y, pick.n.z], d: [d.x, d.y, d.z],
+  };
+  const w = getWorker();
+  w.onmessage = e => {
+    const r = e.data;
+    if (r.type === 'hookError') { hideWait(); undoStack.pop(); $('#hookAdd').disabled = false; logErr('gancho', { message: r.message, stack: r.stack }); status(r.message, true); return; }
+    if (r.type !== 'hookDone') return;
+    hideWait();
+    const ntOld = model.idx.length / 3, keep = new Uint8Array(ntOld);
+    for (let t = 0; t < ntOld; t++) keep[t] = (!objId || objId[t] === pick.obj) ? 0 : 1;
+    compactModel(keep);
+    appendParts(r.res.parts);
+    afterGeometry(hookKind === 'tunel' ? 'Túnel para el llavero agregado. Puede deshacerlo con Deshacer (en Pintar).' : 'Gancho para el llavero agregado. Puede deshacerlo con Deshacer (en Pintar).');
+    setTool('hook');
+  };
+  w.onerror = e => { hideWait(); undoStack.pop(); $('#hookAdd').disabled = false; logErr('motor 3D (gancho)', e.message || 'error al iniciar'); status('Falló el motor 3D: ' + (e.message || 'error al iniciar'), true); };
+  w.postMessage(job, [job.pos.buffer, job.idx.buffer, job.triColor.buffer]);
+});
+updateHookUI();
+
 $('#jointCut').addEventListener('click', async () => {
   if (!joint || !joint.cuts || !model) return;
   await ensureColors();
@@ -2191,6 +2353,11 @@ self.onmessage = async e => {
   try {
     const W = await getW();
     if (e.data.demo) { postMessage({ type: 'demo', kind: e.data.demo, model: makeDemo(W, e.data.demo) }); return; }
+    if (e.data.hook) {
+      try { const res = addHook(W, e.data); postMessage({ type: 'hookDone', res }, res.parts.flatMap(p => [p.pos.buffer, p.idx.buffer, p.triColor.buffer])); }
+      catch (err) { postMessage({ type: 'hookError', message: err && err.message || String(err), stack: err && err.stack || '' }); }
+      return;
+    }
     if (e.data.joint) {
       try { const res = cutJoint(W, e.data); postMessage({ type: 'jointDone', res }, res.parts.flatMap(p => [p.pos.buffer, p.idx.buffer, p.triColor.buffer])); }
       catch (err) { postMessage({ type: 'jointError', message: err && err.message || String(err), stack: err && err.stack || '' }); }
@@ -2485,7 +2652,14 @@ function to3MF(items) {
     'Metadata/project_settings.config': strToU8(proj),
   }, { level: 6 });
 }
-$('#dl3mf').addEventListener('click', () => save(`${safe(model.name)}-por-color.3mf`, to3MF(layoutAll())));
+/* La descarga de claude.ai no acepta la extensión .3mf: el 3MF va dentro de un .zip (al abrir el .zip aparece el .3mf). */
+$('#dl3mf').addEventListener('click', async () => {
+  const name = `${safe(model.name)}-por-color`;
+  let data;
+  try { data = to3MF(layoutAll()); } catch (e) { logErr('armar 3MF', e); $('#dlNote').textContent = 'No se pudo armar el 3MF: ' + (e && e.message || e); return; }
+  await save(`${name}.zip`, zipSync({ [`${name}.3mf`]: data }, { level: 0 }));
+  if (/^Descargado/.test($('#dlNote').textContent)) $('#dlNote').textContent = `Descargado: ${name}.zip. Ábralo y adentro está ${name}.3mf, que se abre en Creality Print con cada pieza en su color.`;
+});
 $('#dlOne').addEventListener('click', () => save(`${safe(model.name)}-todo.stl`, stlFromItems(layoutAll())));
 $('#dlZip').addEventListener('click', () => {
   const lay = $('#layout').checked, files = {}, base = safe(model.name);
