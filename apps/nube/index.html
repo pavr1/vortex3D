@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vortex 3D nube</title>
+<meta name="claude:search" content="Panel del proyecto de impresión 3D en la nube: explorador de carpetas y archivos, lanzador de aplicaciones web que se abren en pestaña nueva con el mismo encabezado y pestañas, catálogo de productos con precios, guías en PDF con opción de subir documentos nuevos como referencia, una lista de ideas con su estado (pendientes, implementadas o canceladas) y respaldos de perfiles de impresión. Tema oscuro morado y turquesa con logo y portada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Nunito+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: header with tab bar; tab 1 = two-pane file explorer (tree left, listing+viewer right); tabs 2-5 = card pages */
+/* tema Vortex 3D: noche #1b1033, turquesa #25b7c4, violeta #5b3fb3, magenta #e0358f (colores del logo) */
+:root {
+  color-scheme: light dark;
+  --night: #1b1033;
+  --teal: #25b7c4;
+  --mag: #e0358f;
+  --bg: light-dark(#f6f5fb, #120a24);
+  --surface: light-dark(#ffffff, #1e1438);
+  --surface-2: light-dark(#efecf8, #2a1f4a);
+  --border: light-dark(#e2ddf2, #33275c);
+  --text: light-dark(#1b1033, #efeafc);
+  --text-dim: light-dark(#5e5878, #aba3c9);
+  --accent: light-dark(#5b3fb3, #a08cf0);
+  --accent-ink: light-dark(#ffffff, #120a24);
+  --accent-soft: light-dark(#ebe5fb, #2d2156);
+  --folder: #25b7c4;
+  --grad: linear-gradient(90deg, #25b7c4, #5b3fb3);
+  --radius: 10px;
+  --font-display: "Exo 2", "Segoe UI", sans-serif;
+  --font-body: "Nunito Sans", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------- header (logo y portada Vortex) ---------- */
+header {
+  flex: 0 0 auto;
+  position: relative;
+  overflow: hidden;
+  background: var(--night);
+  color: #fff;
+}
+header img.cover {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center 40%;
+  opacity: 0.35;
+  pointer-events: none;
+}
+.header-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px 10px;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand .logo {
+  width: 56px; height: 56px; flex: none;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+  box-shadow: 0 4px 18px rgba(0,0,0,.4);
+}
+.brand h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(24px, 4vw, 34px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.brand p { margin: 3px 0 0; color: #d9d2f5; font-size: 0.9rem; }
+.header-meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #cfc4f2;
+  text-align: right;
+}
+nav.tabs {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  padding: 0 16px;
+  overflow-x: auto;
+}
+nav.tabs button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #cfc4f2;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 10px 14px 12px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 7px;
+}
+nav.tabs button .ic { font-size: 1rem; line-height: 1; }
+nav.tabs button:hover { color: #fff; }
+nav.tabs button.active {
+  color: #fff;
+  border-bottom-color: var(--teal);
+}
+
+/* ---------- tab panels ---------- */
+main { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }
+.panel { display: none; height: 100%; }
+.panel.active { display: flex; flex-direction: column; }
+
+/* ---- Directory tab ---- */
+#panel-directory { flex-direction: row; }
+.tree-pane {
+  width: 300px;
+  flex: 0 0 300px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 14px 10px 24px;
+}
+.tree-pane .pane-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  padding: 2px 8px 10px;
+}
+ul.tree, ul.tree ul { list-style: none; margin: 0; padding-left: 16px; }
+ul.tree { padding-left: 0; }
+.tree li { margin: 1px 0; }
+.node-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.86rem;
+  user-select: none;
+}
+.node-row:hover { background: var(--surface-2); }
+.node-row.selected { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.chev {
+  width: 14px; flex: 0 0 14px;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  transition: transform 0.15s;
+  text-align: center;
+}
+.chev.open { transform: rotate(90deg); }
+.chev.leaf { visibility: hidden; }
+.node-icon { flex: 0 0 auto; font-size: 0.95rem; }
+.node-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-children { display: none; }
+.folder-children.open { display: block; }
+
+.listing-pane { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+.listing-header {
+  padding: 16px 22px 10px;
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+.crumb {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+.crumb b { color: var(--text); font-weight: 600; }
+.listing-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  margin: 4px 0 0;
+}
+.listing-count { font-size: 0.8rem; color: var(--text-dim); margin-top: 2px; }
+
+.listing-body { flex: 1 1 auto; overflow-y: auto; padding: 14px 22px 30px; }
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+.file-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 13px;
+  cursor: pointer;
+  display: flex; flex-direction: column; gap: 6px;
+  transition: border-color 0.12s, transform 0.08s;
+}
+.file-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.file-card .fc-top { display: flex; align-items: flex-start; gap: 8px; }
+.file-card .fc-icon {
+  font-size: 1.3rem; line-height: 1;
+  width: 30px; height: 30px; flex: 0 0 30px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-2);
+}
+.file-card .fc-name { font-size: 0.86rem; font-weight: 500; overflow-wrap: anywhere; }
+.file-card .fc-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); }
+.empty-note { color: var(--text-dim); font-size: 0.9rem; padding: 30px 4px; }
+
+/* ---- generic card pages (Applications / Precios / Documentos / Respaldos) ---- */
+/* ---- Catálogo ---- */
+.cat-search { width: 100%; max-width: 420px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.9rem; margin-bottom: 18px; }
+.cat-section { margin-bottom: 28px; }
+.cat-section > h3 { font-family: var(--font-display); font-size: 1.1rem; margin: 0 0 4px; }
+.cat-section > p { color: var(--text-dim); font-size: 0.86rem; margin: 0 0 12px; }
+.prod-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.prod-card h4 { font-size: 0.98rem; margin: 0; }
+.prod-card .pc-desc { font-size: 0.84rem; color: var(--text-dim); margin: 0; }
+.prod-card .pc-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); }
+.size-list { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+.size-row { display: flex; align-items: baseline; gap: 10px; font-size: 0.86rem; border-top: 1px solid var(--border); padding-top: 4px; }
+.size-row .sz { flex: 1 1 auto; }
+.size-row .pr { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.size-row .hr { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); white-space: nowrap; min-width: 3.5em; text-align: right; }
+.prod-card.hidden { display: none; }
+.page-pane { flex: 1 1 auto; overflow-y: auto; padding: 26px 28px 50px; }
+.page-head { max-width: 760px; margin-bottom: 20px; }
+.page-head h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 6px; }
+.page-head p { color: var(--text-dim); font-size: 0.94rem; margin: 0; max-width: 62ch; }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  max-width: 1100px;
+}
+.app-card, .doc-card, .img-card, .bk-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.app-card .ac-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent);
+  display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+}
+.app-card h3, .doc-card h3 { font-family: var(--font-display); font-size: 1.02rem; margin: 2px 0 0; }
+.app-card p, .doc-card p { font-size: 0.85rem; color: var(--text-dim); margin: 0; flex: 1 1 auto; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--grad); color: #fff;
+  font-family: var(--font-body); font-weight: 700; font-size: 0.84rem;
+  border: none; border-radius: 8px; padding: 9px 12px;
+  text-decoration: none; cursor: pointer; margin-top: 4px;
+}
+.btn:hover { filter: brightness(1.06); }
+.btn.secondary { background: var(--surface-2); color: var(--text); }
+
+.img-card img { width: 100%; border-radius: 7px; display: block; aspect-ratio: 4/3; object-fit: cover; background: var(--surface-2); }
+.img-card .ic-name { font-size: 0.86rem; font-weight: 500; }
+
+.doc-card .dc-icon { font-size: 1.3rem; }
+.up-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 1100px; margin: 0 0 22px; padding: 14px 16px; border: 1px dashed var(--teal); border-radius: var(--radius); background: var(--surface); }
+.up-box.drag { background: var(--accent-soft); }
+.up-box .btn { margin-top: 0; min-height: 44px; }
+.up-box .btn:focus-visible, .dc-actions button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.up-box.off .btn { opacity: .5; pointer-events: none; }
+.up-note { font-size: .88rem; color: var(--text-dim); flex: 1 1 260px; }
+.docs-sub { font-family: var(--font-display); font-size: 1.05rem; margin: 26px 0 10px; }
+.doc-card .dc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.doc-card .dc-resumen { color: var(--text); }
+.doc-card .fc-meta, .bk-card .fc-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); }
+
+.bk-group { margin-bottom: 22px; }
+.bk-group h3 {
+  font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-dim); border-bottom: 1px solid var(--border); padding-bottom: 6px; margin: 0 0 10px;
+}
+.bk-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.bk-row:last-child { border-bottom: none; }
+.bk-row .bk-icon { color: var(--text-dim); }
+.bk-row .bk-name { flex: 1 1 auto; }
+.bk-row a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.8rem; }
+.bk-row a:hover { text-decoration: underline; }
+
+/* ---- viewer overlay ---- */
+#viewer-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 30px;
+  z-index: 50;
+}
+#viewer-overlay.open { display: flex; }
+.viewer-box {
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  width: min(920px, 100%);
+  height: min(84vh, 760px);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.viewer-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+.viewer-bar .vb-title { font-weight: 600; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-bar .vb-meta { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-dim); flex: 0 0 auto; }
+.viewer-bar .vb-close {
+  margin-left: auto; border: none; background: var(--surface-2); color: var(--text);
+  width: 28px; height: 28px; border-radius: 7px; cursor: pointer; font-size: 0.95rem;
+}
+.viewer-body { flex: 1 1 auto; overflow: auto; background: var(--surface-2); display: flex; }
+.viewer-body pre {
+  margin: 0; padding: 18px 20px; width: 100%;
+  font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.55;
+  white-space: pre-wrap; word-break: break-word;
+}
+.viewer-body img { max-width: 100%; max-height: 100%; margin: auto; display: block; }
+.viewer-body embed, .viewer-body iframe { width: 100%; height: 100%; border: none; }
+.viewer-note { padding: 40px; margin: auto; text-align: center; color: var(--text-dim); font-size: 0.9rem; max-width: 40ch; }
+
+@media (max-width: 720px) {
+  .tree-pane { width: 220px; flex-basis: 220px; }
+  .header-meta { display: none; }
+}
+/* ---- Ideas ---- */
+.idea-box { max-width: 1100px; margin: 0 0 8px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
+.idea-box textarea { width: 100%; min-height: 130px; resize: vertical; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; line-height: 1.5; }
+.idea-box textarea:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.idea-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.idea-row .btn { margin-top: 0; min-height: 44px; padding: 9px 22px; font-size: .92rem; }
+.idea-row .btn:disabled { opacity: .5; cursor: default; }
+.idea-note { font-size: .86rem; color: var(--text-dim); flex: 1 1 240px; }
+.ideas-h { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-display); font-size: 1.1rem; margin: 26px 0 10px; }
+.ideas-h .n { font-family: var(--font-body); font-size: .8rem; font-weight: 700; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 1px 9px; }
+.ideas-h.done .n { background: var(--teal); color: #0c0620; }
+table.ideas { width: 100%; max-width: 1100px; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; font-size: .9rem; }
+#panel-ideas .idea-box, #panel-ideas table.ideas { max-width: none; }
+table.ideas th { text-align: left; font-size: .76rem; font-weight: 700; color: var(--text-dim); background: var(--surface-2); padding: 9px 12px; white-space: nowrap; }
+table.ideas td { padding: 10px 12px; border-top: 1px solid var(--border); vertical-align: top; }
+table.ideas td.tx { width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+table.ideas td.dt { white-space: nowrap; color: var(--text-dim); font-size: .84rem; }
+table.ideas td.ac { white-space: nowrap; }
+.est { display: inline-block; font-size: .76rem; font-weight: 700; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.est.pendiente { background: var(--accent-soft); color: var(--accent); }
+.est.implementada { background: color-mix(in srgb, var(--teal) 22%, transparent); color: light-dark(#0e6f78, #6fe0ea); }
+.est.cancelada { background: color-mix(in srgb, var(--mag) 16%, transparent); color: light-dark(#a01d62, #f48cbf); }
+.ia { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.ia button { appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: .8rem; font-weight: 600; border-radius: 7px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
+.ia button:hover { border-color: var(--accent); }
+.ia button:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.ia button.ok { background: var(--grad); color: #fff; border-color: transparent; }
+.ia button.del.sure { background: var(--mag); color: #fff; border-color: transparent; }
+.ia button:disabled { opacity: .55; cursor: default; }
+.ideas-empty { max-width: 1100px; color: var(--text-dim); font-size: .9rem; padding: 16px; border: 1px dashed var(--border); border-radius: var(--radius); }
+details.ideas-cx { max-width: 1100px; margin-top: 26px; }
+details.ideas-cx summary { cursor: pointer; font-family: var(--font-display); font-size: 1rem; color: var(--text-dim); padding: 6px 0; }
+details.ideas-cx table.ideas { margin-top: 8px; }
+@media (max-width: 640px) {
+  table.ideas thead { display: none; }
+  table.ideas, table.ideas tbody, table.ideas tr, table.ideas td { display: block; width: 100%; }
+  table.ideas tr { padding: 10px 12px; border-top: 1px solid var(--border); }
+  table.ideas tr:first-child { border-top: none; }
+  table.ideas td { border: none; padding: 3px 0; }
+  table.ideas td.dt { white-space: normal; }
+  table.ideas td.dt::before, table.ideas td.st::before { content: attr(data-l) ": "; font-weight: 600; }
+  table.ideas td.tx { font-size: .95rem; color: var(--text); padding-bottom: 6px; }
+  table.ideas td.ac { padding-top: 8px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <img class="cover" src="Logo/Portada2.jpeg" alt="">
+  <div class="header-top">
+    <div class="brand">
+      <img class="logo" src="Logo/Logo.jpeg" alt="Logo de Vortex 3D" width="56" height="56">
+      <div>
+        <h1>Vortex 3D</h1>
+        <p>Todo el proyecto en la nube</p>
+      </div>
+    </div>
+    <div class="header-meta" id="header-meta">— —</div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="active" data-tab="directory"><span class="ic">🗂️</span>Directorio</button>
+    <button data-tab="apps"><span class="ic">🧩</span>Aplicaciones</button>
+    <button data-tab="catalogo"><span class="ic">📒</span>Catálogo</button>
+    <button data-tab="precios"><span class="ic">💲</span>Precios</button>
+    <button data-tab="documentos"><span class="ic">📄</span>Documentos</button>
+    <button data-tab="ideas"><span class="ic">💡</span>Ideas</button>
+    <button data-tab="respaldos"><span class="ic">🗄️</span>Respaldos</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- TAB 1: DIRECTORY (tree + listing) -->
+  <section class="panel active" id="panel-directory">
+    <div class="tree-pane">
+      <div class="pane-title">Carpetas</div>
+      <ul class="tree" id="tree-root"></ul>
+    </div>
+    <div class="listing-pane">
+      <div class="listing-header">
+        <div class="crumb" id="crumb">Vortex 3D</div>
+        <h2 id="listing-title">Vortex 3D</h2>
+        <div class="listing-count" id="listing-count"></div>
+      </div>
+      <div class="listing-body">
+        <div class="file-grid" id="file-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: APPLICATIONS -->
+  <section class="panel" id="panel-apps">
+    <div class="page-pane">
+      <div class="page-head">
+        <h2>Aplicaciones</h2>
+        <p>Las apps web del proyecto. Se abren completas en una pestaña nueva.</p>
+      </div>
+      <div class="card-grid" id="apps-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB: CATÁLOGO -->
+  <section class="panel" id="panel-catalogo">
+    <div class="page-pane">
+      <div class="page-head">
+        <h2>Catálogo</h2>
+        <p>Los productos que vendemos, con sus tamaños y precios. Se carga de sources/catalogo.json, que también alimenta la pestaña Precios y luego la web app.</p>
+      </div>
+      <input class="cat-search" id="cat-search" type="search" placeholder="Buscar en el catálogo…">
+      <div id="catalogo-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PRECIOS -->
+  <section class="panel" id="panel-precios">
+    <div class="page-pane">
+      <div class="page-head">
+        <h2>Precios</h2>
+        <p>Lista de precios tomada del Catálogo, la imagen de cómo pedir y la calculadora de precios.</p>
+      </div>
+      <div class="card-grid" id="precios-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: DOCUMENTOS -->
+  <section class="panel" id="panel-documentos">
+    <div class="page-pane">
+      <div class="page-head">
+        <h2>Documentos</h2>
+        <p>Guías de buenas prácticas del negocio: acabados, ventas, marketing y perfiles de impresión. Lo que subas aquí, Claude lo estudia y lo usa como referencia en sus recomendaciones.</p>
+      </div>
+      <div class="up-box" id="up-box">
+        <button class="btn" id="up-btn" type="button">⬆️ Subir documento</button>
+        <input type="file" id="up-input" multiple accept=".pdf,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp" hidden>
+        <span class="up-note" id="up-note">PDF, texto o imágenes, hasta 32 MB. También puedes arrastrarlos aquí.</span>
+      </div>
+      <h3 class="docs-sub">Subidos por ti</h3>
+      <div class="card-grid" id="subidos-grid"><div class="empty-note">Cargando…</div></div>
+      <h3 class="docs-sub">Guías base</h3>
+      <div class="card-grid" id="documentos-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB: IDEAS -->
+  <section class="panel" id="panel-ideas">
+    <div class="page-pane">
+      <div class="page-head">
+        <h2>Ideas</h2>
+        <p>Anota aquí cada idea que se te ocurra. Se guardan en la nube, las ves igual en el teléfono y en la compu, y Claude también las puede leer.</p>
+      </div>
+      <form class="idea-box" id="idea-form">
+        <textarea id="idea-text" placeholder="Escribe tu idea…" aria-label="Nueva idea"></textarea>
+        <div class="idea-row">
+          <button class="btn" id="idea-add" type="submit">Agregar</button>
+          <span class="idea-note" id="idea-note">Ctrl + Enter también la agrega.</span>
+        </div>
+      </form>
+      <h3 class="ideas-h">Pendientes <span class="n" id="n-pend">0</span></h3>
+      <div id="ideas-pend"><div class="ideas-empty">Cargando…</div></div>
+      <h3 class="ideas-h done">Implementadas <span class="n" id="n-impl">0</span></h3>
+      <div id="ideas-impl"></div>
+      <details class="ideas-cx" id="ideas-cx" hidden>
+        <summary>Canceladas (<span id="n-canc">0</span>)</summary>
+        <div id="ideas-canc"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- TAB 5: RESPALDOS -->
+  <section class="panel" id="panel-respaldos">
+    <div class="page-pane">
+      <div class="page-head">
+        <h2>Respaldos</h2>
+        <p>Copias de perfiles de impresión guardadas por fecha.</p>
+      </div>
+      <div id="respaldos-list"></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="viewer-overlay">
+  <div class="viewer-box">
+    <div class="viewer-bar">
+      <div class="vb-title" id="vb-title">—</div>
+      <div class="vb-meta" id="vb-meta"></div>
+      <button class="vb-close" id="vb-close" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="viewer-body" id="vb-body"></div>
+  </div>
+</div>
+
+<script>
+const EXT_ICON = {
+  html: "🧩", py: "🐍", md: "📝", txt: "🗒️", json: "🔧", ini: "🔧",
+  jpg: "🖼️", jpeg: "🖼️", png: "🖼️", pdf: "📕", xlsx: "📊", folder: "📁"
+};
+const TEXT_EXT = new Set(["md","txt","json","ini","py","html"]);
+const IMG_EXT = new Set(["jpg","jpeg","png"]);
+
+function iconFor(ext) { return EXT_ICON[ext] || "📄"; }
+function human(n) {
+  if (n < 1024) return n + " B";
+  if (n < 1024*1024) return (n/1024).toFixed(1) + " KB";
+  return (n/1024/1024).toFixed(1) + " MB";
+}
+
+let MANIFEST = null;
+let CATALOGO = null;
+
+async function init() {
+  const res = await fetch("manifest.json");
+  MANIFEST = await res.json();
+  document.getElementById("header-meta").textContent =
+    MANIFEST.fileCount + " archivos · " + human(MANIFEST.totalBytes) + " · generado " + MANIFEST.generated;
+
+  buildTree();
+  selectFolder(rootFolderNode(), ["Vortex 3D"]);
+  try {
+    const cres = await fetch("sources/catalogo.json");
+    CATALOGO = await cres.json();
+  } catch (e) {
+    CATALOGO = null;
+  }
+  buildApps();
+  buildCatalogo();
+  buildPrecios();
+  buildDocumentos();
+  buildRespaldos();
+}
+
+function rootFolderNode() {
+  return { name: "Vortex 3D", type: "folder", children: MANIFEST.tree };
+}
+
+/* ---------------- TREE ---------------- */
+function buildTree() {
+  const rootUl = document.getElementById("tree-root");
+  const rootLi = treeNode(rootFolderNode(), ["Vortex 3D"], true);
+  rootUl.appendChild(rootLi);
+}
+
+function treeNode(node, pathParts, isRoot) {
+  const li = document.createElement("li");
+  const row = document.createElement("div");
+  row.className = "node-row";
+  const chev = document.createElement("span");
+  chev.className = "chev" + (node.type === "file" ? " leaf" : "");
+  chev.textContent = node.type === "file" ? "" : "▸";
+  const icon = document.createElement("span");
+  icon.className = "node-icon";
+  icon.textContent = node.type === "folder" ? "📁" : iconFor(node.ext);
+  const name = document.createElement("span");
+  name.className = "node-name";
+  name.textContent = node.name;
+  row.append(chev, icon, name);
+  li.appendChild(row);
+
+  let childUl = null;
+  if (node.type === "folder") {
+    childUl = document.createElement("ul");
+    childUl.className = "folder-children";
+    if (isRoot) childUl.classList.add("open"), chev.classList.add("open"), chev.textContent="▸";
+    node.children.forEach(c => childUl.appendChild(treeNode(c, pathParts.concat(c.name), false)));
+    li.appendChild(childUl);
+  }
+
+  row.addEventListener("click", () => {
+    if (node.type === "folder") {
+      childUl.classList.toggle("open");
+      chev.classList.toggle("open");
+      selectFolder(node, pathParts);
+      highlightRow(row);
+    } else {
+      openFile(node);
+    }
+  });
+
+  if (isRoot) { row.classList.add("selected"); setTimeout(()=>highlightRow(row),0); }
+  node._row = row;
+  return li;
+}
+
+let currentSelectedRow = null;
+function highlightRow(row) {
+  if (currentSelectedRow) currentSelectedRow.classList.remove("selected");
+  row.classList.add("selected");
+  currentSelectedRow = row;
+}
+
+function selectFolder(node, pathParts) {
+  document.getElementById("crumb").textContent = pathParts.join(" / ");
+  document.getElementById("listing-title").textContent = node.name;
+  const folders = node.children.filter(c => c.type === "folder");
+  const filez = node.children.filter(c => c.type === "file");
+  document.getElementById("listing-count").textContent =
+    folders.length + " carpeta(s) · " + filez.length + " archivo(s)";
+
+  const grid = document.getElementById("file-grid");
+  grid.innerHTML = "";
+  if (node.children.length === 0) {
+    grid.innerHTML = '<div class="empty-note">Carpeta vacía.</div>';
+    return;
+  }
+  node.children.forEach(c => {
+    const card = document.createElement("div");
+    card.className = "file-card";
+    if (c.type === "folder") {
+      card.innerHTML =
+        '<div class="fc-top"><div class="fc-icon">📁</div><div class="fc-name">' + esc(c.name) + '</div></div>' +
+        '<div class="fc-meta">' + c.children.length + ' elemento(s)</div>';
+      card.addEventListener("click", () => {
+        if (c._row) {
+          const ul = c._row.parentElement.querySelector(".folder-children");
+          if (ul && !ul.classList.contains("open")) {
+            ul.classList.add("open");
+            c._row.querySelector(".chev").classList.add("open");
+          }
+        }
+        selectFolder(c, pathParts.concat(c.name));
+        if (c._row) highlightRow(c._row);
+      });
+    } else {
+      card.innerHTML =
+        '<div class="fc-top"><div class="fc-icon">' + iconFor(c.ext) + '</div><div class="fc-name">' + esc(c.name) + '</div></div>' +
+        '<div class="fc-meta">' + human(c.size) + '</div>';
+      card.addEventListener("click", () => openFile(c));
+    }
+    grid.appendChild(card);
+  });
+}
+
+function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ---------------- VIEWER ---------------- */
+async function openFile(node) {
+  const overlay = document.getElementById("viewer-overlay");
+  const body = document.getElementById("vb-body");
+  document.getElementById("vb-title").textContent = node.name;
+  document.getElementById("vb-meta").textContent = human(node.size);
+  body.innerHTML = '<div class="viewer-note">Cargando…</div>';
+  overlay.classList.add("open");
+
+  const ext = node.ext;
+  if (ext === "html") {
+    body.innerHTML =
+      '<div class="viewer-note">Esta es una app completa — se abre mejor en su propia pestaña.<br><br>' +
+      '<a class="btn" style="margin-top:14px" target="_blank" rel="noopener" href="' + appUrl(node.path) + '">Abrir "' + esc(node.name) + '" en pestaña nueva ↗</a></div>';
+  } else if (IMG_EXT.has(ext)) {
+    body.innerHTML = '<img src="' + encodeURI(node.path) + '" alt="' + esc(node.name) + '">';
+  } else if (ext === "pdf") {
+    body.innerHTML = '<embed src="' + encodeURI(node.path) + '" type="application/pdf">';
+  } else if (TEXT_EXT.has(ext)) {
+    try {
+      const res = await fetch(node.path);
+      const text = await res.text();
+      const pre = document.createElement("pre");
+      pre.textContent = text;
+      body.innerHTML = "";
+      body.appendChild(pre);
+    } catch (e) {
+      body.innerHTML = '<div class="viewer-note">No se pudo cargar el archivo.</div>';
+    }
+  } else {
+    body.innerHTML =
+      '<div class="viewer-note"><a class="btn" href="' + encodeURI(node.path) + '" target="_blank">Abrir "' + esc(node.name) + '"</a></div>';
+  }
+}
+
+document.getElementById("vb-close").addEventListener("click", () => {
+  document.getElementById("viewer-overlay").classList.remove("open");
+});
+document.getElementById("viewer-overlay").addEventListener("click", (e) => {
+  if (e.target.id === "viewer-overlay") e.currentTarget.classList.remove("open");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.getElementById("viewer-overlay").classList.remove("open");
+});
+
+/* ---------------- TABS ---------------- */
+/* cada pestaña tiene su #enlace (#directory, #apps, #catalogo, #precios, #documentos, #ideas, #respaldos): las apps lo usan para volver a esa sección */
+function showTab(name) {
+  const btn = document.querySelector('nav.tabs button[data-tab="' + name + '"]');
+  if (!btn) return false;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b === btn));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+  return true;
+}
+document.getElementById("tabs").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-tab]");
+  if (!btn) return;
+  showTab(btn.dataset.tab);
+  if (location.hash !== "#" + btn.dataset.tab) location.hash = btn.dataset.tab;
+});
+function tabFromHash() { const h = location.hash.slice(1); if (h) showTab(h); }
+window.addEventListener("hashchange", tabFromHash);
+tabFromHash();
+
+/* ---------------- abrir apps en pestaña nueva ---------------- */
+/* URL completa del archivo, con los mismos parámetros de la página, para que la pestaña nueva cargue la app sola */
+/* cada app tiene su propia página en claude.ai: un enlace a otra página se abre fuera del panel, en pestaña nueva */
+const APP_LINKS = {
+  "Litofanías/Kit Litofanias/03 - BONOS/BONO 1 - GENERADOR DE PANELES (abre el link).html": "https://generador-litofanias.netlify.app",
+};
+function appUrl(path) {
+  if (APP_LINKS[path]) return APP_LINKS[path];
+  /* ruta relativa simple (igual que PDFs/imágenes en esta misma página): más confiable que reconstruir con location.href, que no siempre coincide con la <base> real del artifact.
+     Se le agrega ?v=<timestamp> para romper caché del navegador/CDN en apps .html, que se abren en pestaña nueva y pueden quedar pegadas a una copia vieja. */
+  const bust = path.endsWith(".html") ? (path.includes("?") ? "&" : "?") + "v=" + Date.now() : "";
+  return encodeURI(path).replace(/"/g, "%22") + bust;
+}
+
+/* ---------------- helpers to find files by path ---------------- */
+function findFile(path) {
+  return MANIFEST.files.find(f => f.path === path);
+}
+
+/* ---------------- APPLICATIONS ---------------- */
+function buildApps() {
+  const apps = [
+    { name: "Vortex Merger", path: "apps/merger/index.html", desc: "La app principal: genera el panel de litofanía completo.", icon: '<svg width="34" height="34" role="img" aria-label="Logo de Vortex Merger" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="vmgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fe0e0"/><stop offset="1" stop-color="#25b7c4"/></linearGradient><linearGradient id="vmgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4aa6e0"/><stop offset="1" stop-color="#3a6fc0"/></linearGradient><linearGradient id="vmgV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a55c9"/><stop offset="1" stop-color="#3d2a8c"/></linearGradient></defs><g transform="translate(50 50) scale(.92) translate(-50 -50)"><path fill-rule="evenodd" d="M33.4,8.1 L39.3,7.8 L45.0,8.3 L50.4,9.5 L55.5,11.3 L60.1,13.6 L64.3,16.3 L67.9,19.5 L71.1,23.0 L73.7,26.7 L75.7,30.6 L77.2,34.6 L78.2,38.6 L78.6,42.6 L78.5,46.5 L77.9,50.3 L76.8,53.8 L75.3,57.1 L73.5,60.0 L71.3,62.6 L68.9,64.8 L66.3,66.6 L63.6,68.0 L60.7,69.0 L57.9,69.5 L55.2,69.6 L52.5,69.3 L50.1,68.6 L47.8,67.6 L45.9,66.3 L44.2,64.8 L42.9,63.2 L42.0,61.4 L41.4,59.6 L41.2,57.8 L41.4,56.1 L42.2,54.5 L42.2,54.5 L43.6,55.4 L44.8,56.1 L46.0,56.6 L47.1,57.1 L48.2,57.4 L49.2,57.7 L50.3,57.9 L51.5,58.0 L52.6,58.1 L53.8,58.1 L55.0,57.9 L56.2,57.7 L57.6,57.4 L58.9,56.9 L60.3,56.2 L61.7,55.3 L63.1,54.2 L64.5,52.9 L65.8,51.3 L67.0,49.5 L68.0,47.3 L68.8,44.9 L69.4,42.3 L69.6,39.4 L69.4,36.3 L68.9,33.0 L67.8,29.7 L66.2,26.3 L64.0,22.9 L61.3,19.7 L58.0,16.7 L54.1,14.0 L49.7,11.7 L44.7,9.9 L39.3,8.7 L33.4,8.1ZM71.4,56.5 a2.4,2.4 0 1,0 -4.8,0 a2.4,2.4 0 1,0 4.8,0ZM51.4,62.8 a1.8,1.8 0 1,0 -3.6,0 a1.8,1.8 0 1,0 3.6,0Z" fill="url(#vmgT)"/><path fill-rule="evenodd" d="M94.5,56.5 L91.8,61.8 L88.5,66.5 L84.7,70.6 L80.7,74.1 L76.4,76.9 L71.9,79.2 L67.3,80.8 L62.8,81.7 L58.2,82.1 L53.9,82.0 L49.6,81.2 L45.7,80.0 L42.0,78.4 L38.7,76.4 L35.7,74.0 L33.2,71.3 L31.1,68.4 L29.5,65.3 L28.3,62.1 L27.6,58.9 L27.3,55.8 L27.5,52.7 L28.1,49.8 L29.1,47.1 L30.4,44.7 L32.0,42.5 L33.8,40.7 L35.7,39.3 L37.8,38.2 L39.9,37.5 L42.0,37.2 L44.1,37.3 L45.9,37.7 L47.5,38.4 L48.9,39.5 L49.9,41.0 L49.9,41.0 L48.4,41.8 L47.2,42.5 L46.2,43.2 L45.2,43.9 L44.4,44.7 L43.6,45.5 L42.9,46.3 L42.2,47.2 L41.6,48.2 L41.0,49.2 L40.5,50.3 L40.1,51.5 L39.7,52.8 L39.5,54.3 L39.4,55.8 L39.4,57.5 L39.7,59.2 L40.1,61.1 L40.8,63.0 L41.9,64.9 L43.2,66.9 L44.9,68.8 L46.9,70.6 L49.3,72.3 L52.0,73.7 L55.2,74.8 L58.6,75.5 L62.3,75.8 L66.3,75.7 L70.5,74.9 L74.7,73.6 L79.0,71.5 L83.2,68.8 L87.3,65.4 L91.0,61.3 L94.5,56.5ZM37.2,63.2 a2.4,2.4 0 1,0 -4.8,0 a2.4,2.4 0 1,0 4.8,0ZM40.9,43.2 a1.8,1.8 0 1,0 -3.6,0 a1.8,1.8 0 1,0 3.6,0Z" fill="url(#vmgB)"/><path fill-rule="evenodd" d="M22.0,85.2 L18.8,80.2 L16.4,75.0 L14.7,69.8 L13.7,64.5 L13.4,59.3 L13.7,54.4 L14.6,49.6 L16.0,45.2 L17.9,41.0 L20.3,37.3 L23.0,34.0 L26.0,31.2 L29.3,28.8 L32.7,27.0 L36.3,25.6 L39.9,24.8 L43.4,24.4 L46.9,24.5 L50.2,25.1 L53.4,26.1 L56.2,27.4 L58.8,29.1 L61.0,31.1 L62.9,33.3 L64.3,35.6 L65.4,38.1 L66.0,40.6 L66.3,43.0 L66.2,45.3 L65.7,47.5 L64.9,49.5 L63.9,51.2 L62.6,52.6 L61.1,53.6 L59.6,54.3 L57.8,54.4 L57.8,54.4 L57.8,52.7 L57.8,51.3 L57.7,50.1 L57.6,48.9 L57.3,47.8 L57.0,46.7 L56.7,45.6 L56.2,44.6 L55.7,43.6 L55.1,42.6 L54.4,41.6 L53.5,40.6 L52.6,39.7 L51.5,38.7 L50.2,37.9 L48.7,37.1 L47.1,36.4 L45.2,35.9 L43.2,35.5 L41.0,35.4 L38.7,35.6 L36.2,36.1 L33.6,37.0 L31.0,38.2 L28.4,39.9 L25.8,42.0 L23.5,44.7 L21.3,47.7 L19.5,51.3 L18.1,55.2 L17.1,59.6 L16.7,64.3 L17.0,69.3 L17.9,74.5 L19.6,79.8 L22.0,85.2ZM48.5,30.3 a2.4,2.4 0 1,0 -4.8,0 a2.4,2.4 0 1,0 4.8,0ZM63.1,44.0 a1.8,1.8 0 1,0 -3.6,0 a1.8,1.8 0 1,0 3.6,0Z" fill="url(#vmgV)"/><circle cx="50" cy="50" r="7" fill="url(#vmgV)"/></g></svg>', featured: true },
+    { name: "Bono: Generador de paneles", path: "Litofanías/Kit Litofanias/03 - BONOS/BONO 1 - GENERADOR DE PANELES (abre el link).html", desc: "Versión del generador incluida en el Kit de Litofanías.", icon: "🎁" },
+  ];
+  const grid = document.getElementById("apps-grid");
+  grid.innerHTML = "";
+  apps.forEach(a => {
+    const f = findFile(a.path);
+    const card = document.createElement("div");
+    card.className = "app-card";
+    card.innerHTML =
+      '<div class="ac-icon">' + a.icon + '</div>' +
+      '<h3>' + esc(a.name) + (a.featured ? ' <span style="color:var(--accent);font-size:0.75rem;font-weight:700;">★ principal</span>' : '') + '</h3>' +
+      '<p>' + esc(a.desc) + '</p>' +
+      '<a class="btn" target="_blank" rel="noopener" href="' + appUrl(a.path) + '">Abrir app ↗</a>';
+    grid.appendChild(card);
+  });
+}
+
+/* ---------------- CATÁLOGO (fuente: sources/catalogo.json) ---------------- */
+function colones(n) { return "₡" + Number(n).toLocaleString("en-US"); }
+function sizeRows(p) {
+  return p.tamanos.map(t =>
+    '<div class="size-row"><span class="sz">' + esc(t.tamano) + '</span>' +
+    (t.precio != null ? '<span class="pr">' + colones(t.precio) + '</span>' : '<span class="pr">' + esc(t.nota || "Cotizar") + '</span>') +
+    '<span class="hr">' + esc(t.horas || "") + '</span></div>'
+  ).join("");
+}
+function buildCatalogo() {
+  const wrap = document.getElementById("catalogo-list");
+  wrap.innerHTML = "";
+  if (!CATALOGO) {
+    wrap.innerHTML = '<div class="empty-note">No se pudo cargar sources/catalogo.json.</div>';
+    return;
+  }
+  CATALOGO.categorias.forEach(cat => {
+    const sec = document.createElement("div");
+    sec.className = "cat-section";
+    sec.innerHTML = '<h3>' + esc(cat.nombre) + ' <span class="fc-meta">(' + cat.productos.length + ')</span></h3>' +
+      (cat.descripcion ? '<p>' + esc(cat.descripcion) + '</p>' : '');
+    const grid = document.createElement("div");
+    grid.className = "card-grid";
+    cat.productos.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "prod-card";
+      card.dataset.search = [p.nombre, p.descripcion, p.source, p.referencia, cat.nombre].join(" ").toLowerCase();
+      card.innerHTML =
+        '<h4>' + esc(p.nombre) + (p.destacado ? ' <span style="color:var(--accent);font-size:0.72rem;">★</span>' : '') + '</h4>' +
+        (p.descripcion ? '<p class="pc-desc">' + esc(p.descripcion) + '</p>' : '') +
+        '<div class="size-list">' + sizeRows(p) + '</div>' +
+        '<div class="pc-meta">' + esc(p.source) + (p.referencia ? ' · Creality: ' + esc(p.referencia) : '') +
+        ' · comercializable: ' + esc(p.comercializable || "—") + '</div>';
+      grid.appendChild(card);
+    });
+    sec.appendChild(grid);
+    wrap.appendChild(sec);
+  });
+  const foot = document.createElement("div");
+  foot.className = "fc-meta";
+  foot.textContent = "Precios con envío gratis en CR · actualizado " + CATALOGO.actualizado;
+  wrap.appendChild(foot);
+}
+document.getElementById("cat-search").addEventListener("input", (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll("#catalogo-list .prod-card").forEach(c => c.classList.toggle("hidden", q && !c.dataset.search.includes(q)));
+});
+
+/* ---------------- PRECIOS (lee el mismo catálogo) ---------------- */
+function buildPrecios() {
+  const grid = document.getElementById("precios-grid");
+  grid.innerHTML = "";
+  if (CATALOGO) {
+    CATALOGO.categorias.forEach(cat => cat.productos.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "doc-card";
+      card.innerHTML =
+        '<h3>' + esc(p.nombre) + '</h3>' +
+        '<div class="size-list">' + sizeRows(p) + '</div>' +
+        '<div class="fc-meta">' + esc(cat.nombre) + ' · envío gratis en CR</div>';
+      grid.appendChild(card);
+    }));
+  } else {
+    grid.innerHTML = '<div class="empty-note">No se pudo cargar sources/catalogo.json.</div>';
+  }
+  const im = { path: "Vortex3D-como-pedir.jpg", name: "Cómo pedir" };
+  const f = findFile(im.path);
+  const icard = document.createElement("div");
+  icard.className = "img-card";
+  icard.style.cursor = "pointer";
+  icard.innerHTML =
+    '<img src="' + encodeURI(im.path) + '" alt="' + esc(im.name) + '">' +
+    '<div class="ic-name">' + esc(im.name) + '</div>' +
+    '<div class="fc-meta">' + human(f ? f.size : 0) + '</div>';
+  icard.addEventListener("click", () => openFile({ name: im.name, path: im.path, ext: "jpg", size: f ? f.size : 0 }));
+  grid.appendChild(icard);
+  const xcard = document.createElement("div");
+  xcard.className = "doc-card";
+  xcard.innerHTML =
+    '<div class="dc-icon">📊</div><h3>Calculadora de precios</h3>' +
+    '<p>Hoja de cálculo para cotizar piezas. El artifact no puede servir archivos .xlsx, así que esta se queda solo en tu Mac (sources/).</p>';
+  grid.appendChild(xcard);
+}
+
+/* ---------------- DOCUMENTOS ---------------- */
+function buildDocumentos() {
+  const docs = [
+    { path: "docs/Acabado Premium - Cobra lo que vale realmente tu pieza.pdf", desc: "Cómo justificar y cobrar el valor real de una pieza con buen acabado." },
+    { path: "docs/De la Impresora a la Primera venta..pdf", desc: "Guía para pasar de imprimir a conseguir la primera venta." },
+    { path: "docs/Kit de Marketing y fotografia.pdf", desc: "Recursos de marketing y fotografía de producto." },
+    { path: "docs/Kit del vendedor 3D.pdf", desc: "Kit de apoyo para la venta de piezas 3D." },
+    { path: "docs/Perfiles de Impresion listos.pdf", desc: "Perfiles de impresión listos para usar." },
+    { path: "docs/STLMegaBundl new 2026.pdf", desc: "Catálogo del mega paquete de STL 2026." },
+  ];
+  const grid = document.getElementById("documentos-grid");
+  grid.innerHTML = "";
+  docs.forEach(d => {
+    const f = findFile(d.path);
+    const name = d.path.split("/").pop().replace(/\.pdf$/i, "");
+    const card = document.createElement("div");
+    card.className = "doc-card";
+    card.innerHTML =
+      '<div class="dc-icon">📕</div><h3>' + esc(name) + '</h3>' +
+      '<p>' + esc(d.desc) + '</p>' +
+      '<div class="fc-meta">' + human(f ? f.size : 0) + '</div>' +
+      '<a class="btn" target="_blank" href="' + encodeURI(d.path) + '">Ver PDF ↗</a>';
+    grid.appendChild(card);
+  });
+}
+
+/* ---------------- SUBIR DOCUMENTOS ---------------- */
+/* cada archivo subido se guarda como asset del artifact (assets.upload) y su ficha va en la colección db "documentos":
+   { nombre, assetId, tipo, bytes, subido (ISO), estudiado (bool), resumen (texto que escribe Claude) }.
+   Claude los lee con db_list("documentos") + read_asset(assetId) y marca estudiado/resumen con db_write. */
+{
+  const use = (n) => (window.claude && typeof window.claude.use === "function") ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+  const box = document.getElementById("up-box");
+  const note = document.getElementById("up-note");
+  const input = document.getElementById("up-input");
+  const grid = document.getElementById("subidos-grid");
+  const HINT = note.textContent;
+  const TYPES = { pdf: "application/pdf", txt: "text/plain", md: "text/markdown", csv: "text/csv", json: "application/json", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+  let ASSETS = null, DB = null, loaded = false;
+  const say = (t) => { note.textContent = t; };
+  const extOf = (name) => (String(name).split(".").pop() || "").toLowerCase();
+
+  document.getElementById("up-btn").addEventListener("click", () => input.click());
+  input.addEventListener("change", () => { subir(Array.from(input.files || [])); input.value = ""; });
+  box.addEventListener("dragover", (e) => { e.preventDefault(); box.classList.add("drag"); });
+  box.addEventListener("dragleave", () => box.classList.remove("drag"));
+  box.addEventListener("drop", (e) => { e.preventDefault(); box.classList.remove("drag"); subir(Array.from(e.dataTransfer.files || [])); });
+
+  async function subir(files) {
+    if (!files.length) return;
+    if (!ASSETS || !DB) { say("Subir no está disponible en esta vista. Abre la página desde tu cuenta en claude.ai."); return; }
+    let ok = 0;
+    for (const f of files) {
+      const ext = extOf(f.name);
+      if (!TYPES[ext]) { say(f.name + ": ese tipo de archivo no se puede subir. Usa PDF, texto o imagen."); continue; }
+      if (f.size > 32 * 1024 * 1024) { say(f.name + " pesa más de 32 MB, no se puede subir."); continue; }
+      say("Subiendo " + f.name + "…");
+      try {
+        const blob = f.type ? f : new Blob([f], { type: TYPES[ext] });
+        const r = await ASSETS.upload(blob);
+        const id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        await DB.doc("documentos/" + id).set({
+          nombre: f.name, assetId: r.id, tipo: r.contentType || blob.type, bytes: r.sizeBytes || f.size,
+          subido: new Date().toISOString(), estudiado: false
+        });
+        ok++;
+      } catch (e) {
+        say("No se pudo subir " + f.name + ": " + (e && e.message ? e.message : "error desconocido"));
+        return;
+      }
+    }
+    if (ok) say(ok === 1 ? "Listo, documento subido. Claude lo estudiará." : "Listo, " + ok + " documentos subidos. Claude los estudiará.");
+  }
+
+  function render(snapDocs) {
+    loaded = true;
+    const list = snapDocs.map(d => Object.assign({ id: d.id }, d.data()))
+      .sort((a, b) => String(b.subido || "").localeCompare(String(a.subido || "")));
+    grid.innerHTML = "";
+    if (!list.length) { grid.innerHTML = '<div class="empty-note">Todavía no has subido documentos.</div>'; return; }
+    list.forEach(d => {
+      const ext = extOf(d.nombre);
+      const card = document.createElement("div");
+      card.className = "doc-card";
+      const fecha = d.subido ? new Date(d.subido).toLocaleDateString("es-CR") : "";
+      card.innerHTML =
+        '<div class="dc-icon">' + iconFor(ext) + '</div><h3></h3>' +
+        (d.resumen ? '<p class="dc-resumen"></p>' : '<p></p>') +
+        '<div class="fc-meta"></div>' +
+        '<div class="dc-actions"><button class="btn" type="button" data-a="ver">Ver ↗</button>' +
+        '<button class="btn secondary" type="button" data-a="quitar">Quitar</button></div>';
+      card.querySelector("h3").textContent = String(d.nombre || "Documento").replace(/\.[^.]+$/, "");
+      card.querySelector("p").textContent = d.resumen ? String(d.resumen) : (d.estudiado ? "Estudiado por Claude." : "Pendiente: Claude lo estudiará.");
+      card.querySelector(".fc-meta").textContent = human(Number(d.bytes) || 0) + (fecha ? " · " + fecha : "") + (d.estudiado ? " · ✓ estudiado" : "");
+      card.querySelector('[data-a="ver"]').addEventListener("click", () => {
+        openFile({ name: String(d.nombre || "Documento"), path: "/_blob/" + encodeURIComponent(String(d.assetId)), ext: ext, size: Number(d.bytes) || 0 });
+      });
+      const q = card.querySelector('[data-a="quitar"]');
+      if (!ASSETS) q.hidden = true;
+      q.addEventListener("click", async () => {
+        if (q.dataset.sure !== "1") { q.dataset.sure = "1"; q.textContent = "¿Seguro? Quitar"; setTimeout(() => { q.dataset.sure = ""; q.textContent = "Quitar"; }, 4000); return; }
+        q.disabled = true; q.textContent = "Quitando…";
+        try {
+          await ASSETS.delete(String(d.assetId));
+          await DB.doc("documentos/" + d.id).delete();
+        } catch (e) {
+          q.disabled = false; q.textContent = "Quitar";
+          say("No se pudo quitar: " + (e && e.message ? e.message : "error"));
+        }
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  use("assets").then(a => { ASSETS = a; if (!a) { box.classList.add("off"); say("Subir no está disponible en esta vista."); } });
+  use("db").then(db => {
+    DB = db;
+    if (!db) { grid.innerHTML = '<div class="empty-note">No se pudo cargar la lista de documentos subidos.</div>'; return; }
+    const t = setTimeout(() => { if (!loaded) grid.innerHTML = '<div class="empty-note">La lista tarda en cargar. Vuelve a intentarlo en un momento.</div>'; }, 10000);
+    db.collection("documentos").onSnapshot(
+      (snap) => { clearTimeout(t); render(snap.docs); },
+      () => { clearTimeout(t); grid.innerHTML = '<div class="empty-note">No se pudo cargar la lista de documentos subidos.</div>'; }
+    );
+  });
+}
+
+/* ---------------- IDEAS ---------------- */
+/* cada idea es un documento de la colección db "ideas":
+   { texto, creada (ISO), ejecutada (ISO o null), estado: "pendiente" | "implementada" | "cancelada" }.
+   Claude las lee con db_list("ideas"). Borrar elimina el documento. */
+{
+  const use = (n) => (window.claude && typeof window.claude.use === "function") ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+  const form = document.getElementById("idea-form");
+  const ta = document.getElementById("idea-text");
+  const addBtn = document.getElementById("idea-add");
+  const note = document.getElementById("idea-note");
+  const HINT = note.textContent;
+  const DRAFT = "vx-idea-borrador";
+  let DB = null, loaded = false;
+  const say = (t) => { note.textContent = t; };
+  const fmt = (iso) => {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d)) return "—";
+    return d.toLocaleString("es-CR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  };
+
+  try { const b = localStorage.getItem(DRAFT); if (b) ta.value = b; } catch (e) {}
+  ta.addEventListener("input", () => { try { localStorage.setItem(DRAFT, ta.value); } catch (e) {} });
+  ta.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); }
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const texto = ta.value.trim();
+    if (!texto) { say("Escribe la idea primero."); ta.focus(); return; }
+    if (!DB) { say("Guardar no está disponible en esta vista. Abre la página desde tu cuenta en claude.ai."); return; }
+    addBtn.disabled = true; say("Guardando…");
+    try {
+      const id = "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      await DB.doc("ideas/" + id).set({ texto, creada: new Date().toISOString(), ejecutada: null, estado: "pendiente" });
+      ta.value = "";
+      try { localStorage.removeItem(DRAFT); } catch (e) {}
+      say("Idea guardada.");
+      setTimeout(() => { if (note.textContent === "Idea guardada.") say(HINT); }, 3000);
+    } catch (err) {
+      say("No se pudo guardar: " + (err && err.message ? err.message : "error desconocido"));
+    } finally {
+      addBtn.disabled = false;
+      ta.focus();
+    }
+  });
+
+  async function cambiar(id, cambios, btn) {
+    if (!DB) return;
+    btn.disabled = true;
+    try { await DB.doc("ideas/" + id).update(cambios); }
+    catch (err) { btn.disabled = false; say("No se pudo cambiar: " + (err && err.message ? err.message : "error")); }
+  }
+  async function borrar(id, btn) {
+    if (btn.dataset.sure !== "1") {
+      btn.dataset.sure = "1"; btn.classList.add("sure"); btn.textContent = "¿Borrar?";
+      setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ""; btn.classList.remove("sure"); btn.textContent = "Borrar"; } }, 4000);
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Borrando…";
+    try { await DB.doc("ideas/" + id).delete(); }
+    catch (err) { btn.disabled = false; btn.textContent = "Borrar"; say("No se pudo borrar: " + (err && err.message ? err.message : "error")); }
+  }
+
+  const ACCIONES = {
+    pendiente: [["ok", "✓ Implementada", (it) => ({ estado: "implementada", ejecutada: new Date().toISOString() })], ["", "Cancelar", () => ({ estado: "cancelada" })]],
+    implementada: [["", "Volver a pendiente", () => ({ estado: "pendiente", ejecutada: null })]],
+    cancelada: [["", "Restaurar", () => ({ estado: "pendiente", ejecutada: null })]],
+  };
+  const ICONOS = { "✓ Implementada": "✓", "Cancelar": "🚫", "Volver a pendiente": "↩️", "Restaurar": "↩️", "Borrar": "🗑️" };
+  const ETQ = { pendiente: "Pendiente", implementada: "Implementada", cancelada: "Cancelada" };
+
+  function tabla(items, wrapId, vacio) {
+    const wrap = document.getElementById(wrapId);
+    wrap.innerHTML = "";
+    if (!items.length) { if (vacio) wrap.innerHTML = '<div class="ideas-empty">' + vacio + '</div>'; return; }
+    const t = document.createElement("table");
+    t.className = "ideas";
+    t.innerHTML = '<thead><tr><th>Idea</th><th>Creada</th><th>Ejecutada</th><th>Estado</th><th><span hidden>Acciones</span></th></tr></thead><tbody></tbody>';
+    const tb = t.querySelector("tbody");
+    items.forEach(it => {
+      const est = ACCIONES[it.estado] ? it.estado : "pendiente";
+      const tr = document.createElement("tr");
+      tr.innerHTML = '<td class="tx"></td><td class="dt" data-l="Creada"></td><td class="dt" data-l="Ejecutada"></td><td class="st" data-l="Estado"><span class="est"></span></td><td class="ac"><div class="ia"></div></td>';
+      tr.querySelector(".tx").textContent = String(it.texto || "");
+      tr.querySelectorAll(".dt")[0].textContent = fmt(it.creada);
+      tr.querySelectorAll(".dt")[1].textContent = fmt(it.ejecutada);
+      const s = tr.querySelector(".est"); s.classList.add(est); s.textContent = ETQ[est];
+      const ia = tr.querySelector(".ia");
+      ACCIONES[est].forEach(([cls, label, fn]) => {
+        const b = document.createElement("button");
+        b.type = "button"; if (cls) b.className = cls; b.textContent = ICONOS[label] || label;
+        b.title = label; b.setAttribute("aria-label", label);
+        b.addEventListener("click", () => cambiar(it.id, fn(it), b));
+        ia.appendChild(b);
+      });
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "del"; del.textContent = ICONOS["Borrar"];
+      del.title = "Borrar"; del.setAttribute("aria-label", "Borrar");
+      del.addEventListener("click", () => borrar(it.id, del));
+      ia.appendChild(del);
+      tb.appendChild(tr);
+    });
+    wrap.appendChild(t);
+  }
+
+  function render(docs) {
+    loaded = true;
+    const all = docs.map(d => Object.assign({ id: d.id }, d.data()));
+    const by = (k) => (a, b) => String(b[k] || "").localeCompare(String(a[k] || ""));
+    const pend = all.filter(i => i.estado !== "implementada" && i.estado !== "cancelada").sort(by("creada"));
+    const impl = all.filter(i => i.estado === "implementada").sort(by("ejecutada"));
+    const canc = all.filter(i => i.estado === "cancelada").sort(by("creada"));
+    document.getElementById("n-pend").textContent = pend.length;
+    document.getElementById("n-impl").textContent = impl.length;
+    document.getElementById("n-canc").textContent = canc.length;
+    tabla(pend, "ideas-pend", "No hay ideas pendientes. Escribe la primera arriba.");
+    tabla(impl, "ideas-impl", "Todavía no hay ideas implementadas.");
+    tabla(canc, "ideas-canc", "");
+    document.getElementById("ideas-cx").hidden = !canc.length;
+  }
+
+  use("db").then(db => {
+    DB = db;
+    const pend = document.getElementById("ideas-pend");
+    if (!db) { pend.innerHTML = '<div class="ideas-empty">No se pudieron cargar las ideas. Abre la página desde tu cuenta en claude.ai.</div>'; addBtn.disabled = true; return; }
+    const t = setTimeout(() => { if (!loaded) pend.innerHTML = '<div class="ideas-empty">Las ideas tardan en cargar. Vuelve a intentarlo en un momento.</div>'; }, 10000);
+    db.collection("ideas").onSnapshot(
+      (snap) => { clearTimeout(t); render(snap.docs); },
+      () => { clearTimeout(t); pend.innerHTML = '<div class="ideas-empty">No se pudieron cargar las ideas.</div>'; }
+    );
+  });
+}
+
+/* ---------------- RESPALDOS ---------------- */
+function buildRespaldos() {
+  const groups = [
+    { title: "respaldos / perfiles-costuras-2026-12-12", prefix: "respaldos/perfiles-costuras-2026-12-12/" },
+    { title: "sources / perfiles / respaldo-2026-12-11", prefix: "sources/perfiles/respaldo-2026-12-11/" },
+  ];
+  const wrap = document.getElementById("respaldos-list");
+  wrap.innerHTML = "";
+  groups.forEach(g => {
+    const files = MANIFEST.files.filter(f => f.path.startsWith(g.prefix));
+    if (!files.length) return;
+    const div = document.createElement("div");
+    div.className = "bk-group";
+    let rows = "";
+    files.forEach(f => {
+      const name = f.path.slice(g.prefix.length);
+      rows +=
+        '<div class="bk-row"><span class="bk-icon">' + iconFor(f.ext) + '</span>' +
+        '<span class="bk-name">' + esc(name) + '</span>' +
+        '<span class="fc-meta">' + human(f.size) + '</span>' +
+        '<a href="#" data-path="' + encodeURI(f.path) + '" data-name="' + esc(name) + '" data-size="' + f.size + '" data-ext="' + f.ext + '">Ver</a></div>';
+    });
+    div.innerHTML = '<h3>' + esc(g.title) + '</h3>' + rows;
+    wrap.appendChild(div);
+  });
+  wrap.querySelectorAll('a[data-path]').forEach(a => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      openFile({ name: a.dataset.name, path: decodeURI(a.dataset.path), ext: a.dataset.ext, size: Number(a.dataset.size) });
+    });
+  });
+}
+
+init();
+</script>
+</body>
+</html>

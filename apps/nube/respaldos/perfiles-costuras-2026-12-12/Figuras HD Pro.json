@@ -1,0 +1,32 @@
+{
+    "base_id": "GP004",
+    "bottom_shell_layers": "4",
+    "enable_support": "1",
+    "from": "User",
+    "inherits": "0.20mm Standard @Creality K2 Pro 0.4 nozzle",
+    "initial_layer_print_height": "0.16",
+    "inner_wall_speed": [
+        "220"
+    ],
+    "ironing_type": "top",
+    "is_custom_defined": "0",
+    "layer_height": "0.12",
+    "name": "Figuras HD Pro",
+    "outer_wall_speed": [
+        "80"
+    ],
+    "print_settings_id": "Figuras HD Pro",
+    "seam_slope_type": "all",
+    "sparse_infill_pattern": "zig-zag",
+    "support_interface_spacing": "0.6",
+    "support_object_xy_distance": "2",
+    "support_style": "organic",
+    "support_top_z_distance": "0.25",
+    "support_type": "tree(auto)",
+    "top_surface_speed": [
+        "130"
+    ],
+    "tree_support_tip_diameter": "0.6",
+    "version": "26.11.25.22",
+    "wall_loops": "4"
+}

@@ -1,0 +1,61 @@
+{
+    "base_id": "GP004",
+    "bottom_shell_layers": "3",
+    "enable_support": "0",
+    "from": "User",
+    "inherits": "0.20mm Standard @Creality K2 Pro 0.4 nozzle",
+    "initial_layer_print_height": "0.2",
+    "inner_wall_speed": [
+        "300"
+    ],
+    "ironing_type": "no ironing",
+    "is_custom_defined": "0",
+    "layer_height": "0.2",
+    "name": "Superficies Irregulares",
+    "outer_wall_speed": [
+        "90"
+    ],
+    "print_settings_id": "Superficies Irregulares",
+    "seam_slope_type": "all",
+    "sparse_infill_pattern": "zig-zag",
+    "support_interface_spacing": "0.6",
+    "support_interface_top_layers": "2",
+    "support_style": "organic",
+    "support_top_z_distance": "0.2",
+    "support_type": "tree(auto)",
+    "top_shell_layers": "4",
+    "top_surface_speed": [
+        "120"
+    ],
+    "tree_support_tip_diameter": "0.6",
+    "version": "26.11.25.22",
+    "wall_loops": "2",
+    "sparse_infill_density": "0%",
+    "infill_combination": "1",
+    "precise_outer_wall": "1",
+    "detect_thin_wall": "1",
+    "sparse_infill_speed": [
+        "300"
+    ],
+    "internal_solid_infill_speed": [
+        "250"
+    ],
+    "outer_wall_acceleration": [
+        "3000"
+    ],
+    "sparse_infill_line_width": [
+        "0.6"
+    ],
+    "internal_solid_infill_line_width": [
+        "0.5"
+    ],
+    "inner_wall_line_width": [
+        "0.5"
+    ],
+    "outer_wall_line_width": [
+        "0.4"
+    ],
+    "tree_support_branch_distance": "8",
+    "support_base_pattern_spacing": "4",
+    "support_object_xy_distance": "2"
+}

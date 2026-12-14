@@ -1,0 +1,89 @@
+{
+  "nombre": "Catálogo Vortex 3D",
+  "actualizado": "2026-12-13",
+  "moneda": "CRC",
+  "nota": "Fuente única del catálogo. La pestaña Catálogo y la pestaña Precios de la nube leen este archivo, y será la fuente para cargar el catálogo de la web app. Precios con envío gratis en Costa Rica. Los códigos los genera la web app (formato vtx-##-###).",
+  "categorias": [
+    {
+      "id": "litofanias",
+      "nombre": "Litofanías",
+      "descripcion": "Lámparas con la foto del cliente, de diseño propio o de modelos de Creality.",
+      "productos": [
+        {
+          "id": "lampara-litofania-foto",
+          "nombre": "Lámpara litofanía con foto",
+          "descripcion": "Panel con la foto del cliente sobre base con luz LED.",
+          "source": "Vortex 3D",
+          "referencia": null,
+          "comercializable": "Sí",
+          "destacado": true,
+          "imagenes": [],
+          "tamanos": [
+            { "tamano": "10x10 cm", "precio": 14500, "horas": "~4 h" },
+            { "tamano": "15x10 cm", "precio": 18500, "horas": "~6 h" },
+            { "tamano": "20x15 cm", "precio": 24500, "horas": "~10 h" },
+            { "tamano": "30x20 cm", "precio": 36000, "horas": "~17 h" }
+          ]
+        },
+        {
+          "id": "lampara-litofania-cilindrica",
+          "nombre": "Lámpara litofanía cilíndrica con foto",
+          "descripcion": "Cilindro con la foto alrededor y luz LED adentro.",
+          "source": "Vortex 3D",
+          "referencia": null,
+          "comercializable": "Sí",
+          "destacado": false,
+          "imagenes": [],
+          "tamanos": [
+            { "tamano": "15 cm", "precio": 22500, "horas": "~11 h" }
+          ]
+        },
+        {
+          "id": "lampara-luna-foto",
+          "nombre": "Lámpara de luna con foto",
+          "descripcion": "Luna con la foto del cliente y luz LED.",
+          "source": "Vortex 3D",
+          "referencia": null,
+          "comercializable": "Sí",
+          "destacado": false,
+          "imagenes": [],
+          "tamanos": [
+            { "tamano": "15 cm", "precio": 19500, "horas": "~15 h" }
+          ]
+        },
+        {
+          "id": "corazon-litofania",
+          "nombre": "Corazón litofanía con base para vela LED",
+          "descripcion": "Corazón con foto sobre base para vela LED.",
+          "source": "Creality",
+          "referencia": "heart-lithophane-holder-tealight-base-easy-print",
+          "comercializable": "Por verificar",
+          "destacado": false,
+          "imagenes": [],
+          "tamanos": [
+            { "tamano": "10 cm", "precio": 14500, "horas": "5 h" },
+            { "tamano": "15 cm", "precio": 18500, "horas": "14 h" },
+            { "tamano": "20 cm", "precio": 24500, "horas": "~25 h" },
+            { "tamano": "30 cm", "precio": 36000, "horas": "~60 h" }
+          ]
+        },
+        {
+          "id": "esfera-litofania",
+          "nombre": "Esfera litofanía de una pieza",
+          "descripcion": "Esfera con foto, impresa en una sola pieza.",
+          "source": "Creality",
+          "referencia": "lithophane-sphere-one-piece",
+          "comercializable": "Por verificar",
+          "destacado": false,
+          "imagenes": [],
+          "tamanos": [
+            { "tamano": "10 cm", "precio": 14500, "horas": "5 h" },
+            { "tamano": "15 cm", "precio": 19500, "horas": "~15 h" },
+            { "tamano": "20 cm", "precio": 24500, "horas": "~25 h" },
+            { "tamano": "30 cm", "precio": null, "horas": null, "nota": "Cotizar aparte, muy pesada para precio fijo" }
+          ]
+        }
+      ]
+    }
+  ]
+}

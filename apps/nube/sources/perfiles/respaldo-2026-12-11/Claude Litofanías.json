@@ -1,0 +1,44 @@
+{
+    "base_id": "GP004",
+    "brim_type": "outer_only",
+    "brim_width": "5",
+    "enable_support": "0",
+    "from": "User",
+    "inherits": "0.12mm Standard @Creality K2 Pro 0.4 nozzle",
+    "initial_layer_infill_speed": [
+        "20"
+    ],
+    "initial_layer_line_width": [
+        "0.42"
+    ],
+    "initial_layer_print_height": "0.12",
+    "initial_layer_speed": [
+        "20"
+    ],
+    "inner_wall_speed": [
+        "120"
+    ],
+    "internal_solid_infill_speed": [
+        "200"
+    ],
+    "is_custom_defined": "0",
+    "layer_height": "0.12",
+    "name": "Claude Litofanías",
+    "outer_wall_speed": [
+        "60"
+    ],
+    "print_settings_id": "Claude Litofanías",
+    "seam_position": "back",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "sparse_infill_speed": [
+        "200"
+    ],
+    "support_object_xy_distance": "2",
+    "support_threshold_angle": "45",
+    "top_surface_speed": [
+        "80"
+    ],
+    "version": "26.11.25.22",
+    "wall_loops": "2"
+}

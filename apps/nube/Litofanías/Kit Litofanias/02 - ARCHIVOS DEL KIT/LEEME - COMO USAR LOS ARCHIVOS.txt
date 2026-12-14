@@ -1,0 +1,88 @@
+LITOFANÍAS QUE SÍ SE VEN — CÓMO USAR LOS ARCHIVOS
+====================================================
+
+Este kit contiene los MARCOS, CAJAS DE LUZ y BASES donde se monta tu litofanía.
+El panel con tu foto lo generas tú en un generador de litofanías (ver página M63 de la guía),
+usando la forma y las medidas del formato elegido.
+
+1 - FORMATOS (72): 12 formatos × 3 tamaños (P, M, G) × 2 versiones.
+2 - MARCOS TEMÁTICOS (23): Navidad, Amor, Familia, Bebé, Cumpleaños, Mamá, Papá y Graduación.
+    Todos los marcos temáticos usan el panel de la PLACA VERTICAL MEDIANA (13 × 18 cm),
+    salvo: Arco familiar (arco 13 × 18 cm), Corazón para mamá (corazón 13 cm),
+    Esfera navideña (esfera de 10 cm) y Cilindro de cumpleaños (cilindro de 15 cm de alto, 9 cm de diámetro).
+3 - PERFILES (5): perfiles de referencia para tu laminador.
+4 - BONO MASCOTAS (10): marcos con huellas, huesitos, orejas de gato y de perro, casita, y 3 de memorial
+    (arcoíris, alas y luna con base de huella). Medida del panel de cada uno:
+    MA01, MA02, MA07, MA09: placa vertical 13 × 18 cm · MA03: corazón 13 cm · MA04: placa horizontal 18 × 13 cm
+    MA05, MA06: círculo 13 cm · MA08: arco 13 × 18 cm · MA10: luna de 13 cm de diámetro.
+5 - BONO FE (10): Guadalupe, cruz, capilla, pesebre, bautizo, primera comunión, corazón con cruz y rosario.
+    El marco es solo el adorno: la imagen (la Virgen, el pesebre, la foto del bautizo) va en el panel que generas tú.
+    Medida del panel de cada uno:
+    FE01, FE02: óvalo 13 × 18 cm · FE03, FE07, FE10: placa vertical 13 × 18 cm · FE04: arco 13 × 18 cm
+    FE05, FE06, FE08: placa horizontal 18 × 13 cm · FE09: corazón 13 cm.
+
+CÓMO LEER EL NOMBRE DEL ARCHIVO
+-------------------------------
+01-placa-vertical-M-13x18cm-con-caja_caja.stl
+ │        │       │    │       │      └─ pieza (caja, tapa, marco, pies, base). Sin sufijo = una sola pieza.
+ │        │       │    │       └─ versión (sin caja / con caja / sin base / con base LED)
+ │        │       │    └─ medida del PANEL que debes generar
+ │        │       └─ tamaño: P = pequeño, M = mediano, G = grande
+ │        └─ formato
+ └─ número del formato
+
+Las piezas de un mismo modelo están en archivos separados para que cada una quepa en la mesa.
+Todas las piezas caben en una mesa de 220 × 220 mm.
+
+MEDIDAS DEL PANEL (lo que generas con tu foto)
+----------------------------------------------
+- Grosor máximo del panel: 3,2 mm (la ranura mide 4,0 mm).
+- Placas, corazón, óvalo, círculo, arco y hexágono: genera el panel con la forma y la medida EXACTAS
+  del nombre del archivo (ej.: 13 × 18 cm). El marco cubre 4 mm del borde del panel.
+- Corazón, círculo y hexágono: la medida es el ancho total de la pieza.
+- Placa curva: panel curvo con radio igual al ancho (10 cm → radio 100 mm; 13 cm → 130 mm; 15 cm → 150 mm).
+- Cilindro: diámetro exterior y alto indicados en el nombre (ej.: alto 15 cm, diámetro 9 cm).
+- Luna y esfera: diámetro indicado; la esfera debe tener una abertura inferior de unos 32 mm para la luz.
+
+CÓMO SE MONTA
+-------------
+SIN CAJA (marco): el panel entra deslizando por la ranura abierta en la parte de arriba del marco.
+  Los dos "pies" se encajan en la base del marco para dejarlo de pie. Los pies vienen dentro del
+  mismo archivo, en el hueco del marco; si no caben, vienen en el archivo "_pies".
+CON CAJA (caja de luz): igual que el marco, con una caja detrás para el LED. La "_tapa" cierra la caja por
+  detrás a presión. La tapa tiene:
+   · un recorte para un interruptor basculante mini (recorte de 10 × 15 mm, tipo KCD11 de 2 pines) — opcional;
+   · una ranura en U en el borde inferior para pasar el cable sin tener que pasar el enchufe.
+  Pega la tira LED en el interior de la tapa, mirando hacia el panel.
+CON BASE LED (placa curva, cilindro, luna, esfera): base hueca con espacio para el LED, recorte para el
+  interruptor en la pared y tapa inferior con ranura para el cable (la placa curva no lleva tapa:
+  el canal del LED queda abierto hacia arriba, detrás del panel).
+SIN BASE: soporte simple, sin espacio para LED.
+
+CÓMO IMPRIMIR LAS PIEZAS (no son la litofanía; usa el color y el material que quieras)
+--------------------------------------------------------------------------------------
+- Abre el archivo tal como viene: ya está en la posición de impresión. No necesita soportes.
+- Marcos y cajas se imprimen con la cara frontal sobre la mesa (los dibujos grabados quedan al frente).
+- La base del cilindro se imprime boca abajo (la ranura queda sobre la mesa).
+- Sugerencia: capa 0,2 mm, 3 paredes, 15–20 % de relleno.
+- Si la ranura queda muy justa o muy floja en tu impresora, escala SOLO el panel, nunca el marco.
+
+PERFILES (carpeta 3)
+--------------------
+Son perfiles de IMPRESIÓN de la litofanía: solo cambian calidad, relleno, velocidades, borde y soportes.
+No cambian tu impresora ni la temperatura: sigue usando el perfil de tu impresora y de tu filamento.
+Valores: capa 0,12 mm (primera capa 0,2 mm), relleno 100 %, paredes 30 mm/s, interior 60 mm/s,
+borde (brim) de 5 mm, soportes apagados (si tu formato es curvo, actívalos con ángulo de 45°; guía M46–M47).
+- Bambu Studio:   Archivo > Importar > Importar configuración… > "Bambu Studio - Litofania 0.12mm.json"
+- OrcaSlicer:     Archivo > Importar > Importar configuración… > "OrcaSlicer - Litofania 0.12mm.json"
+- Creality Print: Archivo > Importar > Importar configuración… > "Creality Print - Litofania 0.12mm.json"
+- PrusaSlicer:    Archivo > Importar > Importar paquete de configuración… > "PrusaSlicer - Litofania 0.12mm.ini"
+- Cura:           Preferencias > Configurar Cura > Perfiles > Importar > "Cura - Litofania 0.12mm.curaprofile"
+Después elige el perfil "Litofania 0.12mm - Kit Litofanias que si se ven" en la lista de calidad/proceso
+y compara los valores con las páginas M10–M14 de la guía. Coloca la litofanía en posición vertical.
+
+SEGURIDAD
+---------
+Usa solo LED de bajo voltaje (5 V USB o pilas). Nunca conectes la caja directamente a la red eléctrica.
+Antes de vender la pieza, pregunta a un técnico si el LED, la conexión y la caja son seguros y compatibles
+(guía, página M65).

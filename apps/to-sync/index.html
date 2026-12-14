@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>to_sync Vortex 3D</title>
+<meta name="claude:search" content="Cola de archivos pendientes de sincronizar a la Mac. Muestra cada archivo trabajado en la nube con su ruta destino y si la ruta está confirmada. Una lista simple de pendientes.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8eef1);--mut:light-dark(#5b6870,#9fb0b8);--ac:#e3120b;--pan:light-dark(#e3ecf0,#18252c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:900px;margin:0 auto;padding:32px 16px}
+h1{font:600 36px/1.05 Georgia,serif;margin:0 0 8px;border-top:6px solid var(--ac);padding-top:12px}
+p{color:var(--mut)}
+li{background:var(--pan);margin:8px 0;padding:12px;border-radius:6px;list-style:none;overflow-wrap:anywhere}
+ul{padding:0}
+</style></head><body><main>
+<h1>Pendientes por sincronizar a la Mac</h1>
+<p>El sincronizador lee el bloque JSON con id "to_sync". Cada pendiente lleva: artifact_slug (artifact de trabajo), ruta_destino (ruta completa dentro de /Users/macbookpro/Documents/3D Printer), ruta_confirmada (true solo si Pablo la confirmó), descripcion y fecha.</p>
+<ul id="lista"></ul>
+</main>
+<script type="application/json" id="to_sync">{"pendientes":[]}</script>
+<script>{const d=JSON.parse(document.getElementById('to_sync').textContent).pendientes;const ul=document.getElementById('lista');if(!d.length){const li=document.createElement('li');li.textContent='Nada pendiente.';ul.append(li)}else for(const p of d){const li=document.createElement('li');li.textContent=(p.descripcion||p.artifact_slug)+' → '+p.ruta_destino+(p.ruta_confirmada?'':' (ruta sin confirmar)');ul.append(li)}}</script>
+</body></html>

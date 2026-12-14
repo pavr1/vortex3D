@@ -1,0 +1,107 @@
++70 ARCHIVOS STL LISTOS DE NAVIDAD, REYES, BODAS Y XV AÑOS
+============================================================
+
+Este paquete contiene 70 MODELOS 3D en archivos .STL (105 archivos) y el catálogo en PDF.
+No incluye fotos ni paneles: el panel con tu foto lo generas tú con la medida indicada abajo.
+
+CARPETAS
+--------
+1 - NAVIDAD (24)
+2 - REYES Y SANTOS (16)
+3 - BODAS (15)
+4 - XV ANOS (12)
+5 - BAUTIZO Y BABY SHOWER (3)
+
+REGLAS (iguales al kit principal)
+---------------------------------
+- Grosor máximo del panel: 3,2 mm (la ranura mide 4,0 mm). El marco cubre 4 mm del borde del panel.
+- Abre cada archivo tal como viene: ya está en posición de impresión. No necesita soportes.
+- Sugerencia: capa 0,2 mm, 3 paredes, 15–20 % de relleno.
+- Todas las piezas caben en una mesa de 220 × 220 mm.
+- Si la ranura queda justa o floja, escala SOLO el panel, nunca el marco.
+- Adornos colgantes: pasa una cinta por las dos argollas laterales.
+- Farol N11: 4 paneles placa vertical P (10 × 15 cm) en el canal de la base, cada uno apoyado en la cara del siguiente; techo encima; LED en la tapa de abajo; interruptor en la pared.
+- Usa solo LED de bajo voltaje (5 V USB o pilas). Nunca conectes la caja a la red eléctrica.
+
+LISTA DE MODELOS Y MEDIDA DEL PANEL
+-----------------------------------
+
+NAVIDAD
+N01  Adorno colgante redondo con copos  ->  panel: Círculo P · 10 cm  (1 archivo/s)
+N02  Adorno colgante corazón navideño  ->  panel: Corazón P · 10 cm  (1 archivo/s)
+N03  Adorno colgante con ventana de estrella  ->  panel: Círculo P · 10 cm  (1 archivo/s)
+N04  Adorno colgante con ventana de árbol  ->  panel: Placa cuadrada P · 10 × 10 cm  (1 archivo/s)
+N05  Adorno colgante con ventana de campana  ->  panel: Círculo P · 10 cm  (1 archivo/s)
+N06  Adorno colgante con ventana de bota navideña  ->  panel: Placa cuadrada P · 10 × 10 cm  (1 archivo/s)
+N07  Adorno "Mi primera Navidad" (bebé)  ->  panel: Círculo P · 10 cm  (1 archivo/s)
+N08  Adorno "Nuestra primera Navidad" (pareja)  ->  panel: Corazón P · 10 cm  (1 archivo/s)
+N09  Adorno memorial "Navidad en el cielo" con alas  ->  panel: Círculo P · 10 cm  (1 archivo/s)
+N10  Adorno colgante hexágono nevado  ->  panel: Hexágono P · 10 cm  (1 archivo/s)
+N11  Farol navideño de 4 caras con base LED  ->  panel: 4 paneles placa vertical P · 10 × 15 cm  (3 archivo/s)
+N12  Casita navideña con techo nevado  ->  panel: Placa vertical M · 13 × 18 cm  (1 archivo/s)
+N13  Casita navideña con techo nevado (caja de luz)  ->  panel: Placa vertical M · 13 × 18 cm  (2 archivo/s)
+N14  Estrella de Belén con cometa  ->  panel: Placa cuadrada M · 13 × 13 cm  (2 archivo/s)
+N15  Estrella de Belén con cometa (caja de luz)  ->  panel: Placa cuadrada M · 13 × 13 cm  (2 archivo/s)
+N16  Ventana en forma de árbol de Navidad  ->  panel: Placa vertical M · 13 × 18 cm  (2 archivo/s)
+N17  Ventana en forma de árbol de Navidad (caja de luz)  ->  panel: Placa vertical M · 13 × 18 cm  (2 archivo/s)
+N18  Marco con flores de Nochebuena  ->  panel: Placa vertical M · 13 × 18 cm  (1 archivo/s)
+N19  Marco con flores de Nochebuena (caja de luz)  ->  panel: Placa vertical M · 13 × 18 cm  (2 archivo/s)
+N20  Marco "Feliz Navidad"  ->  panel: Placa horizontal M · 18 × 13 cm  (1 archivo/s)
+N21  Marco "Feliz Navidad" (caja de luz)  ->  panel: Placa horizontal M · 18 × 13 cm  (2 archivo/s)
+N22  Marco Año Nuevo 2027 con fuegos artificiales  ->  panel: Placa vertical M · 13 × 18 cm  (1 archivo/s)
+N23  Marco Año Nuevo 2027 con fuegos artificiales (caja de luz)  ->  panel: Placa vertical M · 13 × 18 cm  (2 archivo/s)
+N24  Corona de Adviento con 4 velas  ->  panel: Círculo M · 13 cm  (1 archivo/s)
+
+REYES Y SANTOS
+R01  Reyes Magos: tres coronas  ->  panel: Placa horizontal M · 18 × 13 cm  (1 archivo/s)
+R02  Reyes Magos: tres coronas (caja de luz)  ->  panel: Placa horizontal M · 18 × 13 cm  (2 archivo/s)
+R03  Camino de los Reyes: camellos y estrella  ->  panel: Placa horizontal M · 18 × 13 cm  (1 archivo/s)
+R04  Camino de los Reyes: camellos y estrella (caja de luz)  ->  panel: Placa horizontal M · 18 × 13 cm  (2 archivo/s)
+R05  Niño Dios en el pesebre con rayos  ->  panel: Placa vertical P · 10 × 15 cm  (1 archivo/s)
+R06  Niño Dios en el pesebre con rayos (caja de luz)  ->  panel: Placa vertical P · 10 × 15 cm  (2 archivo/s)
+R07  Divino Niño: arco con rayos y cruz  ->  panel: Arco M · 13 × 18 cm  (1 archivo/s)
+R08  Divino Niño: arco con rayos y cruz (caja de luz)  ->  panel: Arco M · 13 × 18 cm  (2 archivo/s)
+R09  Inmaculada / La Purísima: 12 estrellas y luna  ->  panel: Óvalo M · 13 × 18 cm  (1 archivo/s)
+R10  Inmaculada / La Purísima: 12 estrellas y luna (caja de luz)  ->  panel: Óvalo M · 13 × 18 cm  (2 archivo/s)
+R11  Ángel de Navidad con alas y aureola  ->  panel: Placa vertical P · 10 × 15 cm  (1 archivo/s)
+R12  Ángel de Navidad con alas y aureola (caja de luz)  ->  panel: Placa vertical P · 10 × 15 cm  (2 archivo/s)
+R13  Sagrada Familia con estrella de Belén  ->  panel: Arco M · 13 × 18 cm  (1 archivo/s)
+R14  Sagrada Familia con estrella de Belén (caja de luz)  ->  panel: Arco M · 13 × 18 cm  (2 archivo/s)
+R15  Noche de Velitas / Inmaculada: velas encendidas  ->  panel: Círculo M · 13 cm  (1 archivo/s)
+R16  Noche de Velitas / Inmaculada: velas encendidas (caja de luz)  ->  panel: Círculo M · 13 cm  (2 archivo/s)
+
+BODAS
+B01  "Nuestra boda" con anillos  ->  panel: Placa vertical P · 10 × 15 cm  (1 archivo/s)
+B02  "Nuestra boda" con anillos (caja de luz)  ->  panel: Placa vertical P · 10 × 15 cm  (2 archivo/s)
+B03  Arco de novios con flores y campanas  ->  panel: Arco M · 13 × 18 cm  (1 archivo/s)
+B04  Arco de novios con flores y campanas (caja de luz)  ->  panel: Arco M · 13 × 18 cm  (2 archivo/s)
+B05  Marco "Sr. & Sra." para recién casados  ->  panel: Placa horizontal M · 18 × 13 cm  (1 archivo/s)
+B06  Marco "Sr. & Sra." para recién casados (caja de luz)  ->  panel: Placa horizontal M · 18 × 13 cm  (2 archivo/s)
+B07  Corazón de boda con anillos  ->  panel: Corazón M · 13 cm  (2 archivo/s)
+B08  Corazón de boda con anillos (caja de luz)  ->  panel: Corazón M · 13 cm  (2 archivo/s)
+B09  Bodas de plata: 25 años  ->  panel: Placa vertical P · 10 × 15 cm  (1 archivo/s)
+B10  Bodas de oro: 50 años  ->  panel: Placa vertical P · 10 × 15 cm  (1 archivo/s)
+B11  Recuerdo de boda (cuadrado) para mesa  ->  panel: Placa cuadrada P · 10 × 10 cm  (1 archivo/s)
+B12  Recuerdo de boda (corazón) para mesa  ->  panel: Corazón P · 10 cm  (2 archivo/s)
+B13  Recuerdo de boda (arco) con campanas  ->  panel: Arco P · 10 × 13 cm  (1 archivo/s)
+B14  Recuerdo de boda (óvalo) con flores  ->  panel: Óvalo P · 10 × 13 cm  (1 archivo/s)
+B15  Centro de mesa de boda con luz  ->  panel: Placa vertical P · 10 × 15 cm  (2 archivo/s)
+
+XV AÑOS
+Q01  XV Años con tiara  ->  panel: Placa vertical P · 10 × 15 cm  (1 archivo/s)
+Q02  XV Años con tiara (caja de luz)  ->  panel: Placa vertical P · 10 × 15 cm  (2 archivo/s)
+Q03  "Mis XV" con mariposas  ->  panel: Placa vertical P · 10 × 15 cm  (1 archivo/s)
+Q04  "Mis XV" con mariposas (caja de luz)  ->  panel: Placa vertical P · 10 × 15 cm  (2 archivo/s)
+Q05  Arco "Mis XV años" con flores y tiara  ->  panel: Arco M · 13 × 18 cm  (1 archivo/s)
+Q06  Arco "Mis XV años" con flores y tiara (caja de luz)  ->  panel: Arco M · 13 × 18 cm  (2 archivo/s)
+Q07  Corazón de XV con tiara  ->  panel: Corazón M · 13 cm  (2 archivo/s)
+Q08  Corazón de XV con tiara (caja de luz)  ->  panel: Corazón M · 13 cm  (2 archivo/s)
+Q09  Recuerdo de XV (cuadrado) con tiara  ->  panel: Placa cuadrada P · 10 × 10 cm  (1 archivo/s)
+Q10  Recuerdo de XV (hexágono) con mariposa  ->  panel: Hexágono P · 10 cm  (2 archivo/s)
+Q11  Recuerdo de XV (corazón) con tiara  ->  panel: Corazón P · 10 cm  (2 archivo/s)
+Q12  Centro de mesa de XV con luz  ->  panel: Placa vertical P · 10 × 15 cm  (2 archivo/s)
+
+BAUTIZO Y BABY SHOWER
+S01  Recuerdo de bautizo con paloma  ->  panel: Placa cuadrada P · 10 × 10 cm  (1 archivo/s)
+S02  Recuerdo de baby shower con nube y luna  ->  panel: Círculo P · 10 cm  (2 archivo/s)
+S03  Centro de mesa de baby shower con luz  ->  panel: Placa vertical P · 10 × 15 cm  (2 archivo/s)
