@@ -2949,7 +2949,7 @@ function groupSelected() {
     const ids = [...selPieces], g = nextGroupId++;
     for (const i of ids) pieceGroups[i] = g;
     status(`${ids.length} piezas agrupadas: al exportar se mantienen juntas y en su posición relativa.`);
-    renderPiecesList();
+    renderPiecesList(); explode();
   } else {
     objsMerged = true;
     status('Los objetos del archivo se vuelven a tratar como uno solo.');
@@ -2963,7 +2963,7 @@ function ungroupSelected() {
     const ids = [...selPieces].filter(i => pieceGroups[i] >= 0);
     for (const i of ids) pieceGroups[i] = -1;
     status(`${ids.length} pieza${ids.length === 1 ? '' : 's'} desagrupada${ids.length === 1 ? '' : 's'}.`);
-    renderPiecesList();
+    renderPiecesList(); explode();
   } else {
     objsMerged = false;
     status('Ahora puede seleccionar cada objeto del archivo por separado.');
@@ -2975,13 +2975,31 @@ $('#ungroupBtn').addEventListener('click', ungroupSelected);
 let diag = 10;
 function explode() {
   const f = +$('#explode').value * diag * 0.5;
-  for (const m of pieceMeshes) {
-    const p = result.pieces[m.userData.i];
+  // Grouped pieces move as one rigid body: a single shared direction per group (not per piece),
+  // so a piece grouped with another (e.g. internal geometry grouped with the piece that encloses
+  // it) stays glued to it at its original relative position, however the host piece moves.
+  const dirCache = new Map();
+  const dirFor = i => {
+    const key = pieceGroups[i] >= 0 ? 'g' + pieceGroups[i] : 'p' + i;
+    if (dirCache.has(key)) return dirCache.get(key);
+    const members = groupMembers(i);
     let d;
-    if (p.axis) d = new THREE.Vector3(...p.axis).normalize();
-    else if (p.kind === 'main') d = new THREE.Vector3();
-    else d = m.userData.c.clone().sub(center).normalize();
-    m.position.copy(d.multiplyScalar(f)).add(m.userData.off);
+    if (members.some(j => result.pieces[j].kind === 'main')) d = new THREE.Vector3();
+    else {
+      const withAxis = members.find(j => result.pieces[j].axis);
+      if (withAxis != null) d = new THREE.Vector3(...result.pieces[withAxis].axis).normalize();
+      else {
+        const c = new THREE.Vector3(); let wsum = 0;
+        for (const j of members) { const w = Math.max(result.pieces[j].vol, 1e-6); c.addScaledVector(pieceMeshes[j].userData.c, w); wsum += w; }
+        d = c.multiplyScalar(1 / wsum).sub(center).normalize();
+      }
+    }
+    dirCache.set(key, d);
+    return d;
+  };
+  for (const m of pieceMeshes) {
+    const d = dirFor(m.userData.i);
+    m.position.copy(d.clone().multiplyScalar(f)).add(m.userData.off);
   }
 }
 let playT = null;
