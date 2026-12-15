@@ -444,6 +444,25 @@ function meshTV(mesh) {
   return tv;
 }
 function bvhOf(man) { return buildBVH(meshTV(man.getMesh())); }
+// probes a piece's own surface (visible or newly cut, it doesn't matter which) by casting a short
+// ray inward from a sample of triangles; the shortest hit is the local wall thickness. Catches thin
+// slivers left by the color-separation cut (e.g. a narrow painted line) wherever they occur.
+function minThickness(tv, bvh) {
+  const nt = tv.length / 9;
+  const step = Math.max(1, Math.floor(nt / 200));
+  let minT = Infinity;
+  for (let t = 0; t < nt; t += step) {
+    const b = t * 9;
+    const a0 = [tv[b], tv[b + 1], tv[b + 2]], a1 = [tv[b + 3], tv[b + 4], tv[b + 5]], a2 = [tv[b + 6], tv[b + 7], tv[b + 8]];
+    const cr = cross(sub(a1, a0), sub(a2, a0)), l = len(cr);
+    if (l < 1e-9) continue;
+    const n = mul(cr, 1 / l), c = mul(add(add(a0, a1), a2), 1 / 3);
+    const eps = 0.01, org = sub(c, mul(n, eps)), dir = mul(n, -1);
+    const hits = rayHits(bvh, org, dir);
+    if (hits.length) { const d = hits[0] + eps; if (d > 0.03 && d < minT) minT = d; }
+  }
+  return minT;
+}
 
 // cylinder from point a to b (radius r0 at a, r1 at b)
 function cylinderBetween(W, a, b, r0, r1, seg = 32) {
@@ -1031,20 +1050,61 @@ export function run(W, job, report = () => {}) {
   }
 
   report(0.95, 'Preparando piezas');
-  const out = [];
+  const minWall = 0.6; // mm: pared más delgada que esto, donde el corte separó colores, puede quedar frágil o fea
+  const out = [], outInfo = []; // outInfo[i] = {tv, bvh, vol}, en paralelo a out[], para el chequeo de piezas internas
   for (const r of regions) {
     if (r.man.isEmpty()) continue;
-    for (const part of r.man.decompose()) {
-      const vol = part.volume(); if (vol < 0.05) continue;
+    const parts = r.man.decompose().map(part => ({ part, vol: part.volume() })).filter(p => p.vol >= 0.05);
+    const isPatch = r.kind === 'plane' || r.kind === 'sdf';
+    const sizable = parts.filter(p => p.vol >= 1).length;
+    if (isPatch && sizable > 1) warnings.push(`La pieza de ${colorName(job, r.color)} quedó en ${sizable} fragmentos sueltos: revísela, puede ser un corte sucio.`);
+    for (const { part, vol } of parts) {
       const m = part.getMesh();
+      const tv = meshTV(m), bvh = buildBVH(tv);
+      const minT = minThickness(tv, bvh);
+      const thin = minT < minWall;
+      if (thin) warnings.push(`Pieza de ${colorName(job, r.color)}: quedó una pared de ~${minT.toFixed(2)} mm donde se hizo el corte; puede verse mal o romperse (revísela antes de imprimir).`);
       out.push({
         color: r.color, kind: r.kind, vol,
         pos: new Float32Array(m.vertProperties.length / m.numProp * 3).map((_, i) => m.vertProperties[Math.floor(i / 3) * m.numProp + i % 3]),
         idx: new Uint32Array(m.triVerts),
         n: r.n || null, axis: r.axis || (r.kind === 'plane' ? r.n : null), holeInPiece: !!r.holeInPiece, pegs: r.pegs,
+        thin, minWall: isFinite(minT) ? minT : null,
       });
+      outInfo.push({ tv, bvh, vol });
     }
   }
+
+  // ---- pieces left fully enclosed inside another: this is internal geometry that was never
+  // painted (it can't be clicked on), so group it with whatever piece surrounds it, the same
+  // way the user can group pieces by hand. They still export as separate shells — physically
+  // disjoint material can't be welded without adding a bridge — but grouping keeps them
+  // together instead of showing up as an unexplained extra piece. ----
+  {
+    const outwardProbe = tv => {
+      for (let t = 0; t < Math.min(tv.length / 9, 40); t++) {
+        const b = t * 9;
+        const a0 = [tv[b], tv[b + 1], tv[b + 2]], a1 = [tv[b + 3], tv[b + 4], tv[b + 5]], a2 = [tv[b + 6], tv[b + 7], tv[b + 8]];
+        const cr = cross(sub(a1, a0), sub(a2, a0)), l = len(cr);
+        if (l < 1e-9) continue;
+        const n = mul(cr, 1 / l), c = mul(add(add(a0, a1), a2), 1 / 3);
+        return add(c, mul(n, 0.05));
+      }
+      return null;
+    };
+    let nInternal = 0;
+    for (let i = 0; i < out.length; i++) {
+      const probe = outwardProbe(outInfo[i].tv); if (!probe) continue;
+      let host = -1;
+      for (let j = 0; j < out.length; j++) {
+        if (j === i || outInfo[j].vol <= outInfo[i].vol) continue;
+        if (inside(outInfo[j].bvh, probe) && (host < 0 || outInfo[j].vol < outInfo[host].vol)) host = j;
+      }
+      if (host >= 0) { out[i].internalHost = host; nInternal++; }
+    }
+    if (nInternal) warnings.push(`${nInternal} pieza(s) quedaron totalmente encerradas dentro de otra (geometría interna que no se puede pintar porque no es clickeable); se agrupan con la pieza que las rodea.`);
+  }
+
   report(1, 'Listo');
   return { pieces: out, warnings };
 }
@@ -2845,6 +2905,12 @@ let pieceMeshes = [], center = new THREE.Vector3();
 function showResult(res) {
   result = res; group.clear(); pieceMeshes = []; selPieces.clear();
   pieceGroups = res.pieces.map(() => -1); nextGroupId = 1;
+  res.pieces.forEach((p, i) => {
+    if (p.internalHost == null) return;
+    const h = p.internalHost;
+    if (pieceGroups[h] < 0) pieceGroups[h] = nextGroupId++;
+    if (pieceGroups[i] < 0) pieceGroups[i] = pieceGroups[h];
+  });
   const box = new THREE.Box3();
   res.pieces.forEach((p, i) => {
     const g = new THREE.BufferGeometry();
@@ -2870,7 +2936,7 @@ function showResult(res) {
 }
 function renderPiecesList() {
   const kindTxt = p => p.kind === 'main' ? 'cuerpo principal' : p.kind === 'plane' ? 'corte plano' : p.kind === 'sdf' ? 'corte suave' : p.kind === 'arco' ? 'arco (gancho, se pega)' : 'objeto suelto';
-  $('#pieces').innerHTML = result.pieces.map((p, i) => `<div class="piece${selPieces.has(i) ? ' sel' : ''}" data-sel="${i}" role="checkbox" aria-checked="${selPieces.has(i)}" tabindex="0"><span class="dot" style="background:${model.colors[p.color]?.hex || '#888'}"></span><span><b>Pieza ${i + 1}</b> · <span data-pn="${i}"></span><br><span class="small">${kindTxt(p)} · ${(p.vol * 1.24 / 1000).toFixed(1)} g PLA${p.pegs ? ` · ${p.pegs} clavija${p.pegs > 1 ? 's' : ''}` : ''}${pieceGroups[i] >= 0 ? ` · Grupo ${pieceGroups[i]}` : ''}</span></span><button data-v="${i}" aria-pressed="true" style="min-height:36px;padding:0 10px;font-size:13px">Ver</button></div>`).join('');
+  $('#pieces').innerHTML = result.pieces.map((p, i) => `<div class="piece${selPieces.has(i) ? ' sel' : ''}" data-sel="${i}" role="checkbox" aria-checked="${selPieces.has(i)}" tabindex="0"><span class="dot" style="background:${model.colors[p.color]?.hex || '#888'}"></span><span>${p.thin ? `<span title="Pared delgada (~${(p.minWall || 0).toFixed(2)} mm) donde se separó el color" style="color:#d32f2f;font-weight:700">⚠ </span>` : ''}<b>Pieza ${i + 1}</b> · <span data-pn="${i}"></span><br><span class="small">${p.internalHost != null ? `interna, dentro de la pieza ${p.internalHost + 1} (no se podía pintar) · ` : ''}${kindTxt(p)} · ${(p.vol * 1.24 / 1000).toFixed(1)} g PLA${p.pegs ? ` · ${p.pegs} clavija${p.pegs > 1 ? 's' : ''}` : ''}${pieceGroups[i] >= 0 ? ` · Grupo ${pieceGroups[i]}` : ''}</span></span><button data-v="${i}" aria-pressed="true" style="min-height:36px;padding:0 10px;font-size:13px">Ver</button></div>`).join('');
   result.pieces.forEach((p, i) => { $(`[data-pn="${i}"]`).textContent = model.colors[p.color]?.name || ''; });
 }
 function groupMembers(i) { const g = pieceGroups[i]; return g >= 0 ? pieceGroups.reduce((a, gi, j) => (gi === g ? a.concat(j) : a), []) : [i]; }
