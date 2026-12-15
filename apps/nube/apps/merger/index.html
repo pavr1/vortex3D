@@ -3105,14 +3105,36 @@ $('#dlColors').addEventListener('click', e => { const b = e.target.closest('[dat
 
 function layoutAll() {
   const lay = $('#layout').checked, out = []; let y = 0;
-  for (const c of new Set(result.pieces.map(p => p.color))) {
+  // Pieces that are grouped (e.g. internal debris grouped with the piece that encloses it) are
+  // never laid out or exported on their own: the whole group is one unit for layout/export, using
+  // its largest member ("host") for color, position and lay-flat orientation, with every member's
+  // triangles fused into it at their original mutual position — so a 3MF/STL download never shows
+  // them as separate parts.
+  const seen = new Set(), clusters = [];
+  result.pieces.forEach((p, i) => {
+    if (seen.has(i)) return;
+    const members = groupMembers(i);
+    members.forEach(j => seen.add(j));
+    const host = members.reduce((h, j) => result.pieces[j].vol > result.pieces[h].vol ? j : h, members[0]);
+    clusters.push({ members, host, color: result.pieces[host].color });
+  });
+  for (const c of new Set(clusters.map(cl => cl.color))) {
     let x = 0, depth = 0;
-    for (const [i, p] of result.pieces.entries()) {
-      if (p.color !== c) continue;
-      const a = pieceTris(p, lay), { mn, mx } = bbox(a);
-      const off = pieceMeshes[i]?.userData.off, dx = lay ? x - mn[0] : (off ? off.x : 0), dy = lay ? y - mn[1] : (off ? off.y : 0), dz = lay ? -mn[2] : 0;
+    for (const cl of clusters) {
+      if (cl.color !== c) continue;
+      const hostP = result.pieces[cl.host];
+      const rot = (lay && hostP.n && hostP.holeInPiece) ? rotTo(hostP.n) : null;
+      const v = new THREE.Vector3();
+      const partsOf = j => {
+        const raw = pieceTris(result.pieces[j], false);
+        if (!rot) return raw;
+        for (let k = 0; k < raw.length; k += 3) { v.set(raw[k], raw[k + 1], raw[k + 2]).applyMatrix4(rot); raw[k] = v.x; raw[k + 1] = v.y; raw[k + 2] = v.z; }
+        return raw;
+      };
+      const a = concat(cl.members.map(partsOf)), { mn, mx } = bbox(a);
+      const off = pieceMeshes[cl.host]?.userData.off, dx = lay ? x - mn[0] : (off ? off.x : 0), dy = lay ? y - mn[1] : (off ? off.y : 0), dz = lay ? -mn[2] : 0;
       if (lay || dx || dy) for (let k = 0; k < a.length; k += 3) { a[k] += dx; a[k + 1] += dy; a[k + 2] += dz; }
-      out.push({ i, c, tris: a });
+      out.push({ i: cl.host, c, tris: a });
       x += mx[0] - mn[0] + 5; depth = Math.max(depth, mx[1] - mn[1]);
     }
     y += depth + 5;
@@ -3161,7 +3183,13 @@ $('#dlOne').addEventListener('click', () => save(`${safe(model.name)}-todo.stl`,
 $('#dlZip').addEventListener('click', () => {
   const lay = $('#layout').checked, files = {}, base = safe(model.name);
   for (const c of new Set(result.pieces.map(p => p.color))) files[`${base}-${safe(model.colors[c].name)}.stl`] = stlFromItems(colorPieces(c, lay));
-  result.pieces.forEach((p, i) => { files[`piezas/pieza-${i + 1}-${safe(model.colors[p.color].name)}.stl`] = toSTL(pieceTris(p, lay)); });
+  result.pieces.forEach((p, i) => {
+    if (pieceGroups[i] >= 0) {
+      const members = groupMembers(i), host = members.reduce((h, j) => result.pieces[j].vol > result.pieces[h].vol ? j : h, members[0]);
+      if (i !== host) return; // ya va fundida en el archivo de su grupo; no hace falta un archivo suelto para esta
+    }
+    files[`piezas/pieza-${i + 1}-${safe(model.colors[p.color].name)}.stl`] = toSTL(pieceTris(p, lay));
+  });
   files['LEEME.txt'] = strToU8(`Merger - ${model.name}\nPiezas: ${result.pieces.length}\nHolgura de piezas incrustadas: ${Math.max(1, +$('#clear').value || 1)} mm en total (${(Math.max(1, +$('#clear').value || 1) / 2).toFixed(2)} mm por lado)\n${$('#pegsOn').checked ? `Clavijas alineadoras: ${$('#pegD').value} mm x ${$('#pegLen').value} mm` : 'Sin clavijas: las piezas van pegadas'}\n` + result.warnings.join('\n'));
   save(`${base}-por-color.zip`, zipSync(files, { level: 6 }));
 });
