@@ -2330,7 +2330,17 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => { if (painting) { const h = hit(e); if (h) brushAt(h); } });
 const endPaint = () => { if (painting) { painting = false; renderColors(); } };
 cv.addEventListener('pointerup', endPaint); cv.addEventListener('pointercancel', endPaint);
-$('#undo').addEventListener('click', () => { const s = undoStack.pop(); if (s && s.pos) { model.pos = s.pos; model.idx = s.idx; model.triColor = s.triColor; adj = null; tcen = null; tnrm = null; selObj = -1; selSet.clear(); if (result) leaveResult(); else buildModelMesh(); renderColors(); } else if (s) { model.triColor = s; paintAll(); renderColors(); } $('#undo').disabled = !undoStack.length; });
+// Ctrl+Z: entradas extra (agrupar/desagrupar y mover piezas ya cortadas) ligadas al resultado actual
+const undoTag = () => (result ? result : null);
+function pushUndoKind(s) { s.res = undoTag(); s.n = result ? pieceMeshes.length : -1; undoStack.push(s); if (undoStack.length > 30) undoStack.shift(); $('#undo').disabled = false; }
+function undoValid(s) { return s.res === undoTag() && s.n === (result ? pieceMeshes.length : -1); }
+function pushGroupUndo() { pushUndoKind({ kind: 'grp', pg: pieceGroups.slice(), ng: nextGroupId, om: objsMerged }); }
+function pushPieceMoveUndo() { pushUndoKind({ kind: 'mov', offs: pieceMeshes.map(m => m.userData.off.clone()) }); }
+function undoApply(s) {
+  if (s.kind === 'grp') { pieceGroups = s.pg.slice(); nextGroupId = s.ng; objsMerged = s.om; if (result) renderPiecesList(); updateObjInfo(); status('Deshecho: agrupar/desagrupar.'); }
+  else if (s.kind === 'mov') { pieceMeshes.forEach((m, i) => m.userData.off.copy(s.offs[i])); explode(); status('Deshecho: movimiento de piezas.'); }
+}
+$('#undo').addEventListener('click', () => { let s; do { s = undoStack.pop(); } while (s && s.kind && !undoValid(s)); if (s && s.kind) { undoApply(s); } else if (s && s.pos) { model.pos = s.pos; model.idx = s.idx; model.triColor = s.triColor; adj = null; tcen = null; tnrm = null; selObj = -1; selSet.clear(); if (result) leaveResult(); else buildModelMesh(); renderColors(); } else if (s) { model.triColor = s; paintAll(); renderColors(); } $('#undo').disabled = !undoStack.length; });
 
 
 // ---------- objects: select, copy, paste, delete ----------
@@ -2393,8 +2403,10 @@ cv.addEventListener('pointerup', e => {
   tapSelect(e);
 });
 document.addEventListener('keydown', e => {
-  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable || !model) return;
-  const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  const tg = e.target, tn = tg.tagName, mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  const textField = tg.isContentEditable || tn === 'TEXTAREA' || (tn === 'INPUT' && !/^(range|checkbox|radio|button|color|file)$/.test(tg.type));
+  if (!model || textField) return;
+  if (/^(INPUT|SELECT)$/.test(tn) && !(mod && k === 'z')) return; // deslizadores/listas: solo Ctrl/Cmd+Z
   if (e.key === 'Escape') { hideCtx(); clearSel(); }
   else if (mod && k === 'a') { e.preventDefault(); selectAll(); }
   else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delObj(); }
@@ -2570,7 +2582,7 @@ cv.addEventListener('pointermove', e => {
   if (!pk.moved && Math.hypot(e.clientX - pk.sx, e.clientY - pk.sy) < 4) return;
   const p = planePoint(e); if (!p) return;
   const d = p.sub(pk.start), step = d.clone().sub(pk.last); pk.last.copy(d);
-  if (!pk.moved) { pk.moved = true; if (!result) snapshot(); }
+  if (!pk.moved) { pk.moved = true; if (!result) snapshot(); else pushPieceMoveUndo(); }
   if (result) { for (const i of selPieces) { const m = pieceMeshes[i]; m.userData.off.add(step); m.position.add(step); } }
   else {
     const a = modelMesh.geometry.attributes.position, arr = a.array;
@@ -2751,6 +2763,7 @@ function canGroup() { return result ? selPieces.size >= 2 : (!objsMerged && selS
 function canUngroup() { return result ? [...selPieces].some(i => pieceGroups[i] >= 0) : (objsMerged && nObj > 1); }
 function groupSelected() {
   if (!canGroup()) return;
+  pushGroupUndo();
   if (result) {
     const ids = [...selPieces], g = nextGroupId++;
     for (const i of ids) pieceGroups[i] = g;
@@ -2764,6 +2777,7 @@ function groupSelected() {
 }
 function ungroupSelected() {
   if (!canUngroup()) return;
+  pushGroupUndo();
   if (result) {
     const ids = [...selPieces].filter(i => pieceGroups[i] >= 0);
     for (const i of ids) pieceGroups[i] = -1;
