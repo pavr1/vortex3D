@@ -2894,6 +2894,32 @@ function rebuildPieceGeometry(i) {
   const ng = g.toNonIndexed(); ng.computeVertexNormals(); ng.computeBoundingBox();
   m.geometry.dispose(); m.geometry = ng; m.userData.c = ng.boundingBox.getCenter(new THREE.Vector3());
 }
+// Fallback for when the ray doesn't land on any triangle at all — exactly what happens when the
+// user aims right at the middle of a real hole, since there's no surface there to raycast against.
+// Finds the piece (and the triangle on it) whose centroid passes closest to the click ray.
+function nearestPieceHit(rayLine) {
+  let best = null, bestD = Infinity;
+  for (const m of pieceMeshes) {
+    if (!m.visible) continue;
+    const g = m.geometry, posAttr = g.attributes.position; if (!posAttr) continue;
+    const pos = posAttr.array, nt = pos.length / 9;
+    const sphere = g.boundingSphere;
+    if (sphere) {
+      const c = sphere.center.clone().applyMatrix4(m.matrixWorld);
+      const cp = new THREE.Vector3(); rayLine.closestPointToPoint(c, cp);
+      if (cp.distanceTo(c) > sphere.radius + 60) continue; // muy lejos: ni vale la pena revisar sus triángulos
+    }
+    const wv = new THREE.Vector3(), cp2 = new THREE.Vector3();
+    for (let t = 0; t < nt; t++) {
+      const o = t * 9;
+      wv.set((pos[o] + pos[o + 3] + pos[o + 6]) / 3, (pos[o + 1] + pos[o + 4] + pos[o + 7]) / 3, (pos[o + 2] + pos[o + 5] + pos[o + 8]) / 3).applyMatrix4(m.matrixWorld);
+      rayLine.closestPointToPoint(wv, cp2);
+      const dd = cp2.distanceTo(wv);
+      if (dd < bestD) { bestD = dd; best = { object: m, faceIndex: t, point: wv.clone() }; }
+    }
+  }
+  return best;
+}
 function repairPieceAt(h) {
   const i = h.object.userData.i, p = result.pieces[i];
   const local = h.object.worldToLocal(h.point.clone());
@@ -2933,11 +2959,18 @@ function repairPieceAt(h) {
 }
 cv.addEventListener('pointerdown', e => {
   if (tool !== 'repair' || !result) return;
-  const r = cv.getBoundingClientRect();
-  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  ray.setFromCamera(ndc, cam);
-  const h = ray.intersectObjects(pieceMeshes.filter(m => m.visible), false)[0]; if (!h) return;
-  repairPieceAt(h);
+  try {
+    const r = cv.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    let h = ray.intersectObjects(pieceMeshes.filter(m => m.visible), false)[0];
+    if (!h) h = nearestPieceHit(ray.ray); // el rayo puede no tocar ningún triángulo si se apunta justo al centro de un hueco real
+    if (!h) { status('No se encontró ninguna pieza cerca de ese punto.', true); return; }
+    repairPieceAt(h);
+  } catch (err) {
+    logErr('reparar superficie', err);
+    status('No se pudo reparar esa zona: ' + (err && err.message || err) + ' (errors.log guardado)', true);
+  }
 });
 
 const paintFirst = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));
