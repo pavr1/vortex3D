@@ -1,0 +1,638 @@
+[
+ {
+  "slug": "chaveiros-abelha-articulada",
+  "name": "Llavero Abeja Articulada",
+  "colors": [
+   "#F7ED00",
+   "#000000",
+   "#FFFFFF"
+  ],
+  "code": "vtx-01-001"
+ },
+ {
+  "slug": "chaveiros-articulating-axolotl",
+  "name": "Llavero Ajolote Articulado",
+  "colors": [
+   "#FF8BDE",
+   "#AB1418",
+   "#000000",
+   "#FCFFFF"
+  ],
+  "code": "vtx-01-002"
+ },
+ {
+  "slug": "chaveiros-esquilo-flexivel",
+  "name": "Llavero Ardilla Flexible",
+  "colors": [
+   "#9D432C",
+   "#161616",
+   "#E4BD68",
+   "#FFFFFF"
+  ],
+  "code": "vtx-01-003"
+ },
+ {
+  "slug": "chaveiros-esquilo-flexivel-2",
+  "name": "Llavero Ardilla Flexible 2",
+  "colors": [
+   "#C12E1E",
+   "#FFFFFF",
+   "#000000"
+  ],
+  "code": "vtx-01-004"
+ },
+ {
+  "slug": "chaveiros-baby-lesma-flexivel",
+  "name": "Llavero Babosa Bebé Flexible",
+  "colors": [
+   "#755F51",
+   "#000000",
+   "#B1937A"
+  ],
+  "code": "vtx-01-005"
+ },
+ {
+  "slug": "chaveiros-bison-articulated",
+  "name": "Llavero Bisonte Articulado",
+  "colors": [
+   "#905A3C",
+   "#3E2316",
+   "#FFC477",
+   "#000000"
+  ],
+  "code": "vtx-01-006"
+ },
+ {
+  "slug": "chaveiros-coruja-articulada",
+  "name": "Llavero Búho Articulado",
+  "colors": [],
+  "code": "vtx-01-007"
+ },
+ {
+  "slug": "chaveiros-cacatua-flexivel",
+  "name": "Llavero Cacatúa Flexible",
+  "colors": [],
+  "code": "vtx-01-008"
+ },
+ {
+  "slug": "chaveiros-spider-skull-flexi",
+  "name": "Llavero Calavera Araña Flexible",
+  "colors": [
+   "#161616",
+   "#D3C5A3",
+   "#808080"
+  ],
+  "code": "vtx-01-009"
+ },
+ {
+  "slug": "chaveiros-canguru-articulado",
+  "name": "Llavero Canguro Articulado",
+  "colors": [
+   "#DAA56B",
+   "#000000",
+   "#825B2C",
+   "#FFF9F2"
+  ],
+  "code": "vtx-01-010"
+ },
+ {
+  "slug": "chaveiros-capivara-flexivel",
+  "name": "Llavero Capibara Flexible",
+  "colors": [
+   "#D79264",
+   "#FFFFFF",
+   "#000000",
+   "#84593E",
+   "#FF8040"
+  ],
+  "code": "vtx-01-011"
+ },
+ {
+  "slug": "chaveiros-porquinho-flexivel",
+  "name": "Llavero Cerdito Flexible",
+  "colors": [
+   "#FFC6F1",
+   "#000000",
+   "#FFFFFF",
+   "#DB607E"
+  ],
+  "code": "vtx-01-012"
+ },
+ {
+  "slug": "chaveiros-cervo-articulado",
+  "name": "Llavero Ciervo Articulado",
+  "colors": [
+   "#FFFFFF",
+   "#DAA5C2",
+   "#000000",
+   "#EC0000"
+  ],
+  "code": "vtx-01-013"
+ },
+ {
+  "slug": "chaveiros-passaro-colibri-flexivel",
+  "name": "Llavero Colibrí Flexible",
+  "colors": [],
+  "code": "vtx-01-014"
+ },
+ {
+  "slug": "chaveiros-coelho-articulado",
+  "name": "Llavero Conejo Articulado",
+  "colors": [
+   "#AD794C",
+   "#FFFFED",
+   "#FFB6F4",
+   "#000000"
+  ],
+  "code": "vtx-01-015"
+ },
+ {
+  "slug": "chaveiros-filhote-de-bagre-articulado",
+  "name": "Llavero Cría de Bagre Articulada",
+  "colors": [
+   "#C0C0C0",
+   "#000000"
+  ],
+  "code": "vtx-01-016"
+ },
+ {
+  "slug": "chaveiros-flexi-albert-einstein",
+  "name": "Llavero de Albert Einstein",
+  "colors": [
+   "#E8AFCF",
+   "#6F5034",
+   "#FFFFFF",
+   "#000000",
+   "#F5547C"
+  ],
+  "code": "vtx-01-017"
+ },
+ {
+  "slug": "chaveiros-flexi-jesus",
+  "name": "Llavero de Jesús",
+  "colors": [
+   "#FFFFFF",
+   "#D4B1DD",
+   "#F72323",
+   "#7C4B00",
+   "#FFFF00",
+   "#000000"
+  ],
+  "code": "vtx-01-018"
+ },
+ {
+  "slug": "chaveiros-golfinho-flexivel",
+  "name": "Llavero Delfín Flexible",
+  "colors": [
+   "#898989",
+   "#FFFFFF",
+   "#161616"
+  ],
+  "code": "vtx-01-019"
+ },
+ {
+  "slug": "chaveiros-dino-bebe-articulado",
+  "name": "Llavero Dino Bebé Articulado",
+  "colors": [
+   "#000000",
+   "#A6D713",
+   "#F0E7CA",
+   "#FFFFFF"
+  ],
+  "code": "vtx-01-020"
+ },
+ {
+  "slug": "chaveiros-elefante-articulado",
+  "name": "Llavero Elefante Articulado",
+  "colors": [
+   "#736A65",
+   "#000000",
+   "#FFFCF6"
+  ],
+  "code": "vtx-01-021"
+ },
+ {
+  "slug": "chaveiros-elefante-flexivel",
+  "name": "Llavero Elefante Flexible",
+  "colors": [
+   "#C0C0C0",
+   "#000000",
+   "#FFFFFF"
+  ],
+  "code": "vtx-01-022"
+ },
+ {
+  "slug": "chaveiros-estegossauro-flexivel",
+  "name": "Llavero Estegosaurio Flexible",
+  "colors": [
+   "#00B707",
+   "#FD9222",
+   "#FEFFFD",
+   "#000000"
+  ],
+  "code": "vtx-01-023"
+ },
+ {
+  "slug": "chaveiros-estrela-do-mar-flexivel",
+  "name": "Llavero Estrella de Mar Flexible",
+  "colors": [
+   "#FF80C0",
+   "#FF00FF",
+   "#FFFFFF",
+   "#000000"
+  ],
+  "code": "vtx-01-024"
+ },
+ {
+  "slug": "chaveiros-flamingo-flexivel",
+  "name": "Llavero Flamenco Flexible",
+  "colors": [
+   "#000000",
+   "#EFB6EE",
+   "#D8BD8B"
+  ],
+  "code": "vtx-01-025"
+ },
+ {
+  "slug": "chaveiros-gatinho-das-sombras-flexivel",
+  "name": "Llavero Gatito de las Sombras Flexible",
+  "colors": [
+   "#161616",
+   "#FDF4C4",
+   "#D4B1DD",
+   "#FFF144",
+   "#B58846"
+  ],
+  "code": "vtx-01-026"
+ },
+ {
+  "slug": "chaveiros-gato-flexivel",
+  "name": "Llavero Gato Flexible",
+  "colors": [
+   "#FFFFFF",
+   "#FFDCFF",
+   "#000000",
+   "#80FFFF"
+  ],
+  "code": "vtx-01-027"
+ },
+ {
+  "slug": "chaveiros-lagartixa-articulada",
+  "name": "Llavero Gecko Articulado",
+  "colors": [
+   "#E7CD9F",
+   "#000000",
+   "#FFAA81",
+   "#FFFFFF"
+  ],
+  "code": "vtx-01-028"
+ },
+ {
+  "slug": "chaveiros-lagartixa-de-crista-articulada",
+  "name": "Llavero Gecko Crestado Articulado",
+  "colors": [
+   "#FFFFFF",
+   "#DAA5C2",
+   "#000000",
+   "#00FFFF"
+  ],
+  "code": "vtx-01-029"
+ },
+ {
+  "slug": "chaveiros-golden-retrivier-articulado",
+  "name": "Llavero Golden Retriever Articulado",
+  "colors": [
+   "#E4BD68",
+   "#000000",
+   "#F5547C"
+  ],
+  "code": "vtx-01-030"
+ },
+ {
+  "slug": "chaveiros-bebe-hipopotamo-articulado",
+  "name": "Llavero Hipopótamo Bebé Articulado",
+  "colors": [
+   "#808080",
+   "#FFFFFF",
+   "#000000"
+  ],
+  "code": "vtx-01-031"
+ },
+ {
+  "slug": "chaveiros-iguana-flexivel",
+  "name": "Llavero Iguana Flexible",
+  "colors": [
+   "#EDE812",
+   "#804040",
+   "#00FF00",
+   "#000000"
+  ],
+  "code": "vtx-01-032"
+ },
+ {
+  "slug": "chaveiros-baby-girafa",
+  "name": "Llavero Jirafa Bebé",
+  "colors": [
+   "#FFFF00",
+   "#804000",
+   "#000000"
+  ],
+  "code": "vtx-01-033"
+ },
+ {
+  "slug": "chaveiros-girafa-flexivel",
+  "name": "Llavero Jirafa Flexible",
+  "colors": [
+   "#F4EE2A"
+  ],
+  "code": "vtx-01-034"
+ },
+ {
+  "slug": "chaveiros-largato-articulado",
+  "name": "Llavero Lagarto Articulado",
+  "colors": [],
+  "code": "vtx-01-035"
+ },
+ {
+  "slug": "chaveiros-papagaio-flexivel",
+  "name": "Llavero Loro Flexible",
+  "colors": [
+   "#FF4242",
+   "#FFDC51",
+   "#17A8FF",
+   "#FFFFFF",
+   "#13EC18",
+   "#000000"
+  ],
+  "code": "vtx-01-036"
+ },
+ {
+  "slug": "chaveiros-louva-deus-articulado",
+  "name": "Llavero Mantis Religiosa Articulada",
+  "colors": [
+   "#B5D537",
+   "#DEEF00"
+  ],
+  "code": "vtx-01-037"
+ },
+ {
+  "slug": "chaveiros-guaxinim-flexivel",
+  "name": "Llavero Mapache Flexible",
+  "colors": [
+   "#000000",
+   "#C0C0C0",
+   "#FFFFFF",
+   "#9CA3AF"
+  ],
+  "code": "vtx-01-038"
+ },
+ {
+  "slug": "chaveiros-mini-capivara-flexivel",
+  "name": "Llavero Mini Capibara Flexible",
+  "colors": [
+   "#000000",
+   "#8B4A34",
+   "#E09C69",
+   "#FFFFFF"
+  ],
+  "code": "vtx-01-039"
+ },
+ {
+  "slug": "chaveiros-mini-ratinho-flexivel",
+  "name": "Llavero Mini Ratoncito Flexible",
+  "colors": [
+   "#FFC6F1",
+   "#000000",
+   "#FFFFFF",
+   "#DB607E"
+  ],
+  "code": "vtx-01-040"
+ },
+ {
+  "slug": "chaveiros-mini-aguia",
+  "name": "Llavero Mini Águila",
+  "colors": [
+   "#7C4B00",
+   "#FFFFFF",
+   "#F98C36",
+   "#161616"
+  ],
+  "code": "vtx-01-041"
+ },
+ {
+  "slug": "chaveiros-macaquinho-articulado",
+  "name": "Llavero Monito Articulado",
+  "colors": [
+   "#814D37",
+   "#000000",
+   "#FFFFFF",
+   "#EAA177",
+   "#FFEB36"
+  ],
+  "code": "vtx-01-042"
+ },
+ {
+  "slug": "chaveiros-macaco-bebe-articulado",
+  "name": "Llavero Mono Bebé Articulado",
+  "colors": [
+   "#FFDDC8",
+   "#1C140F",
+   "#FF8A8A"
+  ],
+  "code": "vtx-01-043"
+ },
+ {
+  "slug": "chaveiros-morcego-articulado",
+  "name": "Llavero Murciélago Articulado",
+  "colors": [
+   "#7E5643",
+   "#F3B9C1",
+   "#000000",
+   "#FFFBE9"
+  ],
+  "code": "vtx-01-044"
+ },
+ {
+  "slug": "chaveiros-ovelha-articulada",
+  "name": "Llavero Oveja Articulada",
+  "colors": [
+   "#FFFFFF",
+   "#DAA5C2",
+   "#000000"
+  ],
+  "code": "vtx-01-045"
+ },
+ {
+  "slug": "chaveiros-panda-vermelho",
+  "name": "Llavero Panda Rojo",
+  "colors": [
+   "#F6822A",
+   "#000000",
+   "#F7FCFE",
+   "#9F4127"
+  ],
+  "code": "vtx-01-046"
+ },
+ {
+  "slug": "chaveiros-bicho-preguica-flexivel",
+  "name": "Llavero Perezoso Flexible",
+  "colors": [
+   "#DCB58D",
+   "#523C27",
+   "#F1E8D3",
+   "#161616"
+  ],
+  "code": "vtx-01-047"
+ },
+ {
+  "slug": "chaveiros-cachorrinho-articulado",
+  "name": "Llavero Perrito Articulado",
+  "colors": [
+   "#A67C4F",
+   "#47291D",
+   "#000000",
+   "#FFFFFF"
+  ],
+  "code": "vtx-01-048"
+ },
+ {
+  "slug": "chaveiros-dog-poodle",
+  "name": "Llavero Perro Caniche",
+  "colors": [
+   "#000000",
+   "#D3B7A7"
+  ],
+  "code": "vtx-01-049"
+ },
+ {
+  "slug": "chaveiros-dog-pastor-alemao",
+  "name": "Llavero Perro Pastor Alemán",
+  "colors": [
+   "#FFFFFF",
+   "#000000",
+   "#D59642"
+  ],
+  "code": "vtx-01-050"
+ },
+ {
+  "slug": "chaveiros-dog-salsicha",
+  "name": "Llavero Perro Salchicha",
+  "colors": [
+   "#FFFFFF",
+   "#000000",
+   "#9D432C"
+  ],
+  "code": "vtx-01-051"
+ },
+ {
+  "slug": "chaveiros-dog-salsicha-2",
+  "name": "Llavero Perro Salchicha 2",
+  "colors": [
+   "#5A2914",
+   "#000000"
+  ],
+  "code": "vtx-01-052"
+ },
+ {
+  "slug": "chaveiros-peixe-koi-articulado",
+  "name": "Llavero Pez Koi Articulado",
+  "colors": [
+   "#FF0000",
+   "#000000",
+   "#FFFFFF"
+  ],
+  "code": "vtx-01-053"
+ },
+ {
+  "slug": "chaveiros-pterodactilo-bebe-articulado",
+  "name": "Llavero Pterodáctilo Bebé Articulado",
+  "colors": [
+   "#C0C0C0",
+   "#400040"
+  ],
+  "code": "vtx-01-054"
+ },
+ {
+  "slug": "chaveiros-baby-frog",
+  "name": "Llavero Ranita Bebé",
+  "colors": [
+   "#FF8080",
+   "#000000"
+  ],
+  "code": "vtx-01-055"
+ },
+ {
+  "slug": "chaveiros-baby-rato-articulado",
+  "name": "Llavero Ratón Bebé Articulado",
+  "colors": [
+   "#A37821",
+   "#1D1D1D",
+   "#FCDBBA"
+  ],
+  "code": "vtx-01-056"
+ },
+ {
+  "slug": "chaveiros-baby-rino",
+  "name": "Llavero Rinoceronte Bebé",
+  "colors": [
+   "#FFFFFF",
+   "#999999",
+   "#161616"
+  ],
+  "code": "vtx-01-057"
+ },
+ {
+  "slug": "chaveiros-tubaraozinho-fofo-articulado",
+  "name": "Llavero Tiburoncito Tierno Articulado",
+  "colors": [
+   "#069BBB",
+   "#FFFFFF",
+   "#000000"
+  ],
+  "code": "vtx-01-058"
+ },
+ {
+  "slug": "chaveiros-tubarao-branco",
+  "name": "Llavero Tiburón Blanco",
+  "colors": [
+   "#526974",
+   "#9A9A9A",
+   "#000000",
+   "#FFFFFF"
+  ],
+  "code": "vtx-01-059"
+ },
+ {
+  "slug": "chaveiros-tubarao-martelo-articulado",
+  "name": "Llavero Tiburón Martillo Articulado",
+  "colors": [
+   "#3C5884",
+   "#ABBFC7",
+   "#3F3F3F",
+   "#FFFFFF"
+  ],
+  "code": "vtx-01-060"
+ },
+ {
+  "slug": "chaveiros-tigre-articulado",
+  "name": "Llavero Tigre Articulado",
+  "colors": [
+   "#FFFFFF",
+   "#FFD9EC",
+   "#FFFFFF",
+   "#400040"
+  ],
+  "code": "vtx-01-061"
+ },
+ {
+  "slug": "chaveiros-tartaruga-articulada",
+  "name": "Tortuga Articulada",
+  "colors": [
+   "#E4BD68",
+   "#00B1B7",
+   "#FFFFFF",
+   "#F4EE2A"
+  ],
+  "code": "vtx-01-062"
+ }
+]
