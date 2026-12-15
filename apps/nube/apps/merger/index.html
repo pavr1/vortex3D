@@ -2946,9 +2946,15 @@ function groupSelected() {
   if (!canGroup()) return;
   pushGroupUndo();
   if (result) {
-    const ids = [...selPieces], g = nextGroupId++;
-    for (const i of ids) pieceGroups[i] = g;
-    status(`${ids.length} piezas agrupadas: al exportar se mantienen juntas y en su posición relativa.`);
+    const ids = [...selPieces];
+    // merge, don't stomp: if the selection overlaps an existing group (e.g. one internal piece
+    // was already grouped with the host), pull in that whole group too, so grouping a different
+    // subset never strands pieces that were already grouped with something in this selection.
+    const allIds = new Set(ids);
+    for (const i of ids) if (pieceGroups[i] >= 0) for (const j of groupMembers(i)) allIds.add(j);
+    const g = nextGroupId++;
+    for (const i of allIds) pieceGroups[i] = g;
+    status(`${allIds.size} piezas agrupadas: al exportar se mantienen juntas y en su posición relativa.`);
     renderPiecesList(); explode();
   } else {
     objsMerged = true;
@@ -2983,16 +2989,19 @@ function explode() {
     const key = pieceGroups[i] >= 0 ? 'g' + pieceGroups[i] : 'p' + i;
     if (dirCache.has(key)) return dirCache.get(key);
     const members = groupMembers(i);
+    // the group's motion follows its largest member (the real "host"); a tiny grouped crumb's own
+    // kind/axis (it may just be incidental debris from the same region as the main body) never
+    // overrides that, so e.g. grouping main-body crumbs with a colored host doesn't freeze the host.
+    let host = members[0];
+    for (const j of members) if (result.pieces[j].vol > result.pieces[host].vol) host = j;
+    const hp = result.pieces[host];
     let d;
-    if (members.some(j => result.pieces[j].kind === 'main')) d = new THREE.Vector3();
+    if (hp.kind === 'main') d = new THREE.Vector3();
+    else if (hp.axis) d = new THREE.Vector3(...hp.axis).normalize();
     else {
-      const withAxis = members.find(j => result.pieces[j].axis);
-      if (withAxis != null) d = new THREE.Vector3(...result.pieces[withAxis].axis).normalize();
-      else {
-        const c = new THREE.Vector3(); let wsum = 0;
-        for (const j of members) { const w = Math.max(result.pieces[j].vol, 1e-6); c.addScaledVector(pieceMeshes[j].userData.c, w); wsum += w; }
-        d = c.multiplyScalar(1 / wsum).sub(center).normalize();
-      }
+      const c = new THREE.Vector3(); let wsum = 0;
+      for (const j of members) { const w = Math.max(result.pieces[j].vol, 1e-6); c.addScaledVector(pieceMeshes[j].userData.c, w); wsum += w; }
+      d = c.multiplyScalar(1 / wsum).sub(center).normalize();
     }
     dirCache.set(key, d);
     return d;
