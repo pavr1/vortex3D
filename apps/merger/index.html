@@ -153,7 +153,7 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
     </div>
     <div id="wait" role="status" aria-live="polite"><div class="vx"><i></i><i></i><i></i><b></b><u></u><u></u><u></u></div><p id="waitTxt">Cargando imagen</p></div>
         <div id="hint"></div>
-    <div id="vtools" class="hidden" role="group" aria-label="Modo de la vista"><button data-tool="move" aria-pressed="true">Girar</button><div class="toolGrp"><button data-tool="pick" aria-pressed="false">Seleccionar</button><button id="selMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Opciones de selección">▾</button><div id="selMenu" class="dropMenu hidden" role="menu"><button id="selAll" role="menuitem">Todo</button><button id="selNone" role="menuitem">Nada</button></div></div><button data-tool="paint" aria-pressed="false">Pintar</button><button data-tool="joint" aria-pressed="false">Articular</button><button data-tool="hook" aria-pressed="false" title="Gancho para llavero">Gancho</button><button data-tool="repair" aria-pressed="false" title="Reparar huecos o hilos sueltos de un corte">Reparar</button><button id="groupBtn" disabled>Agrupar</button><button id="ungroupBtn" disabled>Desagrupar</button></div>
+    <div id="vtools" class="hidden" role="group" aria-label="Modo de la vista"><button data-tool="move" aria-pressed="true">Girar</button><div class="toolGrp"><button data-tool="pick" aria-pressed="false">Seleccionar</button><button id="selMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Opciones de selección">▾</button><div id="selMenu" class="dropMenu hidden" role="menu"><button id="selAll" role="menuitem">Todo</button><button id="selNone" role="menuitem">Nada</button></div></div><button data-tool="paint" aria-pressed="false">Pintar</button><button data-tool="joint" aria-pressed="false">Articular</button><button data-tool="hook" aria-pressed="false" title="Gancho para llavero">Gancho</button><button data-tool="repair" aria-pressed="false" title="Reparar huecos o hilos sueltos de un corte">Reparar</button><button id="groupBtn" disabled>Agrupar</button><button id="ungroupBtn" disabled>Desagrupar</button><button id="undo" disabled title="Deshacer (Ctrl+Z)">Deshacer</button></div>
     <div id="marq"></div>
   </div>
   <aside>
@@ -176,7 +176,6 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
         <div class="colors" id="colors"></div>
         <div class="row">
           <button id="addColor">Agregar color</button>
-          <button id="undo" disabled>Deshacer</button>
         </div>
         <p class="small">Toque un color para pintar con él. "Base" marca el color del cuerpo principal: las demás zonas se separan de él.</p>
       </div>
