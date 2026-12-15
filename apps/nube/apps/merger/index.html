@@ -2842,6 +2842,64 @@ function meshVolume(pos, idx) {
   }
   return Math.abs(v) / 6;
 }
+// Closes a boundary loop with a proper simple-polygon triangulation (ear clipping on the loop's
+// best-fit plane via Newell's method) instead of a single centroid fan. A fan only works when the
+// centroid can "see" every boundary point; on a concave/jagged loop — exactly what a bad cut can
+// leave — the centroid often falls outside the actual gap, so the fan folds some triangles
+// backwards (the self-intersecting, striped look). Ear clipping never does that, for any simple
+// (non-self-crossing) polygon, convex or not. Returns null (caller falls back to the old fan) only
+// for a degenerate loop: collinear points, or one ear clipping gets stuck on.
+function triangulateHole(loop, pos) {
+  const n = loop.length;
+  if (n === 3) return [[loop[0], loop[1], loop[2]]];
+  let nx = 0, ny = 0, nz = 0;
+  for (let i = 0; i < n; i++) {
+    const a = loop[i], b = loop[(i + 1) % n];
+    const ax = pos[a * 3], ay = pos[a * 3 + 1], az = pos[a * 3 + 2], bx = pos[b * 3], by = pos[b * 3 + 1], bz = pos[b * 3 + 2];
+    nx += (ay - by) * (az + bz); ny += (az - bz) * (ax + bx); nz += (ax - bx) * (ay + by);
+  }
+  const nl = Math.hypot(nx, ny, nz);
+  if (nl < 1e-9) return null;
+  nx /= nl; ny /= nl; nz /= nl;
+  const tmp = Math.abs(nz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+  let ux = tmp[1] * nz - tmp[2] * ny, uy = tmp[2] * nx - tmp[0] * nz, uz = tmp[0] * ny - tmp[1] * nx;
+  const ul = Math.hypot(ux, uy, uz); ux /= ul; uy /= ul; uz /= ul;
+  const vx = ny * uz - nz * uy, vy = nz * ux - nx * uz, vz = nx * uy - ny * ux;
+  const P = loop.map(v => { const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2]; return [x * ux + y * uy + z * uz, x * vx + y * vy + z * vz]; });
+  const cross2 = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  let signedArea = 0;
+  for (let i = 0; i < n; i++) signedArea += P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1];
+  const sign = signedArea >= 0 ? 1 : -1;
+  const pointInTri = (p, a, b, c) => {
+    const d1 = cross2(a, b, p) * sign, d2 = cross2(b, c, p) * sign, d3 = cross2(c, a, p) * sign;
+    return d1 >= -1e-9 && d2 >= -1e-9 && d3 >= -1e-9;
+  };
+  let ring = loop.map((v, i) => i);
+  const tris = [];
+  let guard = 0;
+  while (ring.length > 3 && guard++ < n * n + 10) {
+    let clipped = false;
+    for (let k = 0; k < ring.length; k++) {
+      const iPrev = ring[(k - 1 + ring.length) % ring.length], iCur = ring[k], iNext = ring[(k + 1) % ring.length];
+      const a = P[iPrev], b = P[iCur], c = P[iNext];
+      if (cross2(a, b, c) * sign <= 1e-9) continue; // vértice reflejo (cóncavo) aquí: no es una "oreja"
+      let ok = true;
+      for (const j of ring) {
+        if (j === iPrev || j === iCur || j === iNext) continue;
+        if (pointInTri(P[j], a, b, c)) { ok = false; break; } // otro vértice cae dentro: tampoco es oreja
+      }
+      if (!ok) continue;
+      tris.push([loop[iPrev], loop[iCur], loop[iNext]]);
+      ring.splice(k, 1);
+      clipped = true;
+      break;
+    }
+    if (!clipped) break; // bucle degenerado o que se autointersecta: que el que llama use el abanico
+  }
+  if (ring.length === 3) tris.push([loop[ring[0]], loop[ring[1]], loop[ring[2]]]);
+  else if (ring.length > 3) return null;
+  return tris;
+}
 // same boundary-loop-fill as repairMesh(), minus the per-triangle color bookkeeping: a piece is a
 // single solid color, so there's no "which color owns this hole" question to answer.
 function repairPieceMesh(pos, idx) {
@@ -2876,6 +2934,9 @@ function repairPieceMesh(pos, idx) {
   let vBase = pos.length / 3;
   for (const loop of loops) {
     if (loop.length === 3) { newIdx.push(loop[0], loop[1], loop[2]); continue; }
+    const ear = triangulateHole(loop, pos);
+    if (ear) { for (const [a, b, c] of ear) newIdx.push(a, b, c); continue; }
+    // respaldo: abanico desde el centroide (huecos muy raros o no planos donde falla el recorte de orejas)
     let cx = 0, cy = 0, cz = 0;
     for (const v of loop) { cx += pos[v * 3]; cy += pos[v * 3 + 1]; cz += pos[v * 3 + 2]; }
     cx /= loop.length; cy /= loop.length; cz /= loop.length;
