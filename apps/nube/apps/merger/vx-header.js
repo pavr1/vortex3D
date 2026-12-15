@@ -54,7 +54,7 @@
   h.innerHTML =
     '<img class="vxh-cover" src="Logo/Portada2.jpeg" alt="">' +
     '<div class="vxh-top"><a class="vxh-brand" href="' + HOME + '" target="_blank" rel="noopener">' +
-    '<img class="vxh-logo" src="Logo/Logo.jpeg" alt="Logo de Vortex 3D" width="56" height="56">' +
+    '<img class="vxh-logo" src="Logo/Vortex-Merger.svg" alt="Logo de Vortex Merger" width="56" height="56">' +
     '<div><p class="vxh-h">Vortex 3D</p><p class="vxh-p">Todo el proyecto en la nube</p></div></a></div>' +
     '<nav class="vxh-tabs" aria-label="Secciones de Vortex 3D nube">' + tabs + "</nav>";
 
