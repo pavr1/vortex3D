@@ -206,8 +206,7 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
         <button id="hookAdd" class="primary" disabled style="width:100%;margin-top:4px">Agregar gancho</button>
       </div>
       <div id="repairPanel" class="hidden">
-        <p class="small">Toque cerca de un hueco o de hilos sueltos que dejó un corte: se borra esa zona (según el tamaño del pincel) y se rellena el hueco que queda, del mismo color de la pieza. Toque varias veces para huecos grandes o irregulares.</p>
-        <label class="f">Tamaño del pincel (mm)<input id="repairBrush" type="number" min="0.5" max="20" step="0.5" value="3"></label>
+        <p class="small">Toque la pieza dañada: se limpia cualquier geometría colgante o rota que dejó el corte y se rellenan todos sus huecos de una vez, como si fueran agua, hasta llegar al borde exacto. No hace falta marcar dónde ni de qué tamaño: repara la pieza completa.</p>
       </div>
     </section>
     <section id="sResult" class="hidden">
@@ -2023,7 +2022,7 @@ function setTool(t) {
   if (t !== 'joint' && arcState && gPrevTool !== 'joint') clearJoint();
   controls.enableRotate = t === 'move';
   if (model) $('#sColors').classList.toggle('hidden', t === 'move' || t === 'pick'); // Girar/Seleccionar (y Agrupar/Desagrupar, que operan en estos modos): sin detalle en el menú derecho
-  $('#hint').textContent = t === 'pick' ? 'Toque una pieza y arrástrela · arrastre en vacío para seleccionar con un recuadro · Shift o Ctrl suma a la selección' : t === 'move' ? (gPrevTool !== null ? 'Mueva el mouse para girar · suelte G para volver' : 'Arrastre para girar · rueda o pellizco para acercar · toque una pieza para seleccionarla · mantenga G para girar desde cualquier modo') : t === 'brush' ? 'Arrastre sobre el modelo para pintar · cambie a Girar para mover la vista' : t === 'joint' ? (!arcState ? 'Toque la pieza que quiere articular · mantenga G para girar' : arcState.grouped ? 'La pieza está agrupada: desagrúpela para articularla' : !arcState.arcs ? 'Toque "Articular pieza" para ver sus arcos · mantenga G para girar' : arcState.sel < 0 ? 'Toque un arco naranja para elegirlo · mantenga G para girar' : 'Arrastre las líneas amarillas para mover los cortes · elija el tipo a la derecha y toque "Cortar" · mantenga G para girar') : t === 'hook' ? (hookPick ? 'Toque "Agregar gancho", o toque otro punto para moverlo · mantenga G para girar la vista' : 'Toque el punto de la pieza donde va el gancho del llavero · mantenga G para girar la vista') : t === 'repair' ? 'Toque cerca de un hueco o hilos sueltos para borrar esa zona y rellenarla · mantenga G para girar la vista' : 'Toque una zona: se pinta hasta los bordes marcados';
+  $('#hint').textContent = t === 'pick' ? 'Toque una pieza y arrástrela · arrastre en vacío para seleccionar con un recuadro · Shift o Ctrl suma a la selección' : t === 'move' ? (gPrevTool !== null ? 'Mueva el mouse para girar · suelte G para volver' : 'Arrastre para girar · rueda o pellizco para acercar · toque una pieza para seleccionarla · mantenga G para girar desde cualquier modo') : t === 'brush' ? 'Arrastre sobre el modelo para pintar · cambie a Girar para mover la vista' : t === 'joint' ? (!arcState ? 'Toque la pieza que quiere articular · mantenga G para girar' : arcState.grouped ? 'La pieza está agrupada: desagrúpela para articularla' : !arcState.arcs ? 'Toque "Articular pieza" para ver sus arcos · mantenga G para girar' : arcState.sel < 0 ? 'Toque un arco naranja para elegirlo · mantenga G para girar' : 'Arrastre las líneas amarillas para mover los cortes · elija el tipo a la derecha y toque "Cortar" · mantenga G para girar') : t === 'hook' ? (hookPick ? 'Toque "Agregar gancho", o toque otro punto para moverlo · mantenga G para girar la vista' : 'Toque el punto de la pieza donde va el gancho del llavero · mantenga G para girar la vista') : t === 'repair' ? 'Toque la pieza dañada: se limpia y se rellenan todos sus huecos por completo · mantenga G para girar la vista' : 'Toque una zona: se pinta hasta los bordes marcados';
 }
 document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { setTool(b.dataset.tool); if (b.dataset.tool === 'joint' && !arcState) status('Toque la pieza que quiere articular.'); }));
 document.querySelectorAll('[data-paintmode]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.paintmode)));
@@ -2896,66 +2895,68 @@ function rebuildPieceGeometry(i) {
 }
 // Fallback for when the ray doesn't land on any triangle at all — exactly what happens when the
 // user aims right at the middle of a real hole, since there's no surface there to raycast against.
-// Finds the piece (and the triangle on it) whose centroid passes closest to the click ray.
+// We only need to know WHICH piece was meant, so the nearest bounding sphere is enough.
 function nearestPieceHit(rayLine) {
   let best = null, bestD = Infinity;
   for (const m of pieceMeshes) {
     if (!m.visible) continue;
-    const g = m.geometry, posAttr = g.attributes.position; if (!posAttr) continue;
-    const pos = posAttr.array, nt = pos.length / 9;
-    const sphere = g.boundingSphere;
-    if (sphere) {
-      const c = sphere.center.clone().applyMatrix4(m.matrixWorld);
-      const cp = new THREE.Vector3(); rayLine.closestPointToPoint(c, cp);
-      if (cp.distanceTo(c) > sphere.radius + 60) continue; // muy lejos: ni vale la pena revisar sus triángulos
-    }
-    const wv = new THREE.Vector3(), cp2 = new THREE.Vector3();
-    for (let t = 0; t < nt; t++) {
-      const o = t * 9;
-      wv.set((pos[o] + pos[o + 3] + pos[o + 6]) / 3, (pos[o + 1] + pos[o + 4] + pos[o + 7]) / 3, (pos[o + 2] + pos[o + 5] + pos[o + 8]) / 3).applyMatrix4(m.matrixWorld);
-      rayLine.closestPointToPoint(wv, cp2);
-      const dd = cp2.distanceTo(wv);
-      if (dd < bestD) { bestD = dd; best = { object: m, faceIndex: t, point: wv.clone() }; }
-    }
+    const sphere = m.geometry.boundingSphere; if (!sphere) continue;
+    const c = sphere.center.clone().applyMatrix4(m.matrixWorld);
+    const cp = new THREE.Vector3(); rayLine.closestPointToPoint(c, cp);
+    const d = cp.distanceTo(c) - sphere.radius;
+    if (d < bestD) { bestD = d; best = { object: m }; }
   }
   return best;
 }
-function repairPieceAt(h) {
-  const i = h.object.userData.i, p = result.pieces[i];
-  const local = h.object.worldToLocal(h.point.clone());
-  const pos = p.pos, idx = p.idx, nt = idx.length / 3;
-  // adjacency by shared edge, rebuilt fresh each time (the piece's triangle count changes after
-  // every repair pass): same flood-by-connectivity technique as the paint brush, so the erase
-  // spreads along the touched surface and can't "tunnel through" to an unrelated nearby wall.
-  const tcenL = new Float32Array(nt * 3), em = new Map(), adjL = Array.from({ length: nt }, () => []);
+// Cleans a cut piece and fills every hole it has, all the way to each hole's own edge — not a
+// brush radius. A piece is one connected, watertight solid by construction (it comes out of a
+// boolean op), so: (a) any leftover "hilo"/dangling sliver always shows up as a non-manifold edge
+// (shared by more than 2 triangles) or a fully-isolated flap (all three of its edges open) — never
+// something legitimate to protect, so it's found and removed without needing a click location or
+// size at all; (b) any open edge left after that is, by the same logic, a real hole, and every one
+// gets closed, exactly like water filling to the brim, regardless of how big or oddly shaped it is.
+function cleanAndFillPiece(i) {
+  const p = result.pieces[i], pos = p.pos, idx = p.idx, nt = idx.length / 3;
+  const dirCount = new Map(), key = (a, b) => a + '_' + b;
   for (let t = 0; t < nt; t++) {
     const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
-    tcenL[t * 3] = (pos[a * 3] + pos[b * 3] + pos[c * 3]) / 3;
-    tcenL[t * 3 + 1] = (pos[a * 3 + 1] + pos[b * 3 + 1] + pos[c * 3 + 1]) / 3;
-    tcenL[t * 3 + 2] = (pos[a * 3 + 2] + pos[b * 3 + 2] + pos[c * 3 + 2]) / 3;
-    for (const [u, v] of [[a, b], [b, c], [c, a]]) { const k = u < v ? u + '_' + v : v + '_' + u; const o = em.get(k); if (o !== undefined) { adjL[t].push(o); adjL[o].push(t); } else em.set(k, t); }
+    for (const [p1, q1] of [[a, b], [b, c], [c, a]]) { const k = key(p1, q1); dirCount.set(k, (dirCount.get(k) || 0) + 1); }
   }
-  const t0 = h.faceIndex;
-  if (t0 == null || t0 < 0 || t0 >= nt) return;
-  const R = Math.max(0.1, +$('#repairBrush').value || 3), R2 = R * R;
-  const seen = new Set([t0]), q = [t0];
-  for (let k = 0; k < q.length; k++) {
-    const t = q[k];
-    for (const u of adjL[t]) {
-      if (seen.has(u)) continue; seen.add(u);
-      const dx = tcenL[u * 3] - local.x, dy = tcenL[u * 3 + 1] - local.y, dz = tcenL[u * 3 + 2] - local.z;
-      if (dx * dx + dy * dy + dz * dz <= R2) q.push(u);
+  const undirCount = new Map();
+  for (const [k, cnt] of dirCount) {
+    const [a, b] = k.split('_').map(Number), uk = a < b ? a + '_' + b : b + '_' + a;
+    undirCount.set(uk, (undirCount.get(uk) || 0) + cnt);
+  }
+  const bad = new Set();
+  for (let t = 0; t < nt; t++) {
+    const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
+    const ax = pos[a * 3], ay = pos[a * 3 + 1], az = pos[a * 3 + 2], bx = pos[b * 3], by = pos[b * 3 + 1], bz = pos[b * 3 + 2], cx = pos[c * 3], cy = pos[c * 3 + 1], cz = pos[c * 3 + 2];
+    const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
+    const area = 0.5 * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+    if (area < 1e-6) { bad.add(t); continue; } // triángulo degenerado
+    // se quita solo si NINGUNO de sus 3 bordes es un borde normal, bien compartido (usado por
+    // exactamente 2 triángulos): una aleta o hilo suelto no tiene ningún borde así, pero un
+    // triángulo sano vecino a ese defecto sí conserva sus otros bordes buenos, así que no se toca
+    // (la geometría sana no se abre en un hueco nuevo al limpiar el hilo).
+    let hasGoodEdge = false;
+    for (const [p1, q1] of [[a, b], [b, c], [c, a]]) {
+      const uk = p1 < q1 ? p1 + '_' + q1 : q1 + '_' + p1, cnt = undirCount.get(uk) || 0;
+      if (cnt === 2) { hasGoodEdge = true; break; }
     }
+    if (!hasGoodEdge) bad.add(t);
   }
-  if (seen.size >= nt) { status('El pincel borraría toda la pieza; use un tamaño menor.', true); return; }
   const keptIdx = [];
-  for (let t = 0; t < nt; t++) if (!seen.has(t)) keptIdx.push(idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]);
+  for (let t = 0; t < nt; t++) if (!bad.has(t)) keptIdx.push(idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]);
+  if (!keptIdx.length) { status('No se pudo limpiar esta pieza: quedaría vacía.', true); return; }
   pushRepairUndo(i);
   const { pos: newPos, idx: filledIdx, holesFilled } = repairPieceMesh(pos, Uint32Array.from(keptIdx));
   p.pos = newPos; p.idx = filledIdx; p.vol = meshVolume(newPos, filledIdx); p.thin = false; p.minWall = null;
   rebuildPieceGeometry(i);
   renderPiecesList();
-  status(holesFilled ? `Reparado: se quitaron ${seen.size} triángulo${seen.size === 1 ? '' : 's'} y se ${holesFilled === 1 ? 'rellenó 1 hueco' : `rellenaron ${holesFilled} huecos`}.` : `Se quitaron ${seen.size} triángulo${seen.size === 1 ? '' : 's'}; no quedó ningún hueco qué rellenar.`);
+  const parts = [];
+  if (bad.size) parts.push(`se quitaron ${bad.size} triángulo${bad.size === 1 ? '' : 's'} dañado${bad.size === 1 ? '' : 's'}`);
+  if (holesFilled) parts.push(`se ${holesFilled === 1 ? 'rellenó 1 hueco' : `rellenaron ${holesFilled} huecos`}`);
+  status(parts.length ? `Pieza reparada: ${parts.join(' y ')}.` : 'Esta pieza ya estaba bien: no se encontró nada que reparar.');
 }
 cv.addEventListener('pointerdown', e => {
   if (tool !== 'repair' || !result) return;
@@ -2966,10 +2967,10 @@ cv.addEventListener('pointerdown', e => {
     let h = ray.intersectObjects(pieceMeshes.filter(m => m.visible), false)[0];
     if (!h) h = nearestPieceHit(ray.ray); // el rayo puede no tocar ningún triángulo si se apunta justo al centro de un hueco real
     if (!h) { status('No se encontró ninguna pieza cerca de ese punto.', true); return; }
-    repairPieceAt(h);
+    cleanAndFillPiece(h.object.userData.i);
   } catch (err) {
     logErr('reparar superficie', err);
-    status('No se pudo reparar esa zona: ' + (err && err.message || err) + ' (errors.log guardado)', true);
+    status('No se pudo reparar esa pieza: ' + (err && err.message || err) + ' (errors.log guardado)', true);
   }
 });
 
