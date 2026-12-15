@@ -577,6 +577,8 @@ function updatedDate(node) {
 }
 
 let MANIFEST = null;
+let REPO = null; /* árbol de pavr1/vortex3D (main), sources/repo-tree.json; se regenera con tools/gen_repo_tree.py */
+const GH = "https://github.com/pavr1/vortex3D/blob/main/";
 let CATALOGO = null;
 
 async function init() {
@@ -584,6 +586,10 @@ async function init() {
   MANIFEST = await res.json();
   document.getElementById("header-meta").textContent =
     MANIFEST.fileCount + " archivos · " + human(MANIFEST.totalBytes) + " · generado " + MANIFEST.generated;
+
+  try { REPO = await (await fetch("sources/repo-tree.json")).json(); } catch (e) { REPO = null; }
+  if (REPO) document.getElementById("header-meta").textContent =
+    "GitHub pavr1/vortex3D · " + REPO.fileCount + " archivos · " + human(REPO.totalBytes) + " · árbol del " + REPO.generated;
 
   buildTree();
   selectFolder(rootFolderNode(), ["Vortex 3D"]);
@@ -601,7 +607,7 @@ async function init() {
 }
 
 function rootFolderNode() {
-  return { name: "Vortex 3D", type: "folder", children: MANIFEST.tree };
+  return { name: "Vortex 3D", type: "folder", children: (REPO || MANIFEST).tree };
 }
 
 /* ---------------- TREE ---------------- */
@@ -706,6 +712,21 @@ function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 
 /* ---------------- VIEWER ---------------- */
 async function openFile(node) {
+  let ghLink = "";
+  if (node.repo) {
+    /* archivo del repo: si el artifact aún guarda una copia (apps/nube/X ↔ X) se previsualiza; si no, se enlaza a GitHub */
+    const gh = GH + node.path.split("/").map(encodeURIComponent).join("/");
+    ghLink = '<a class="btn secondary" target="_blank" rel="noopener" href="' + gh + '">Ver en GitHub ↗</a>';
+    const local = node.path.startsWith("apps/nube/") ? findFile(node.path.slice(10)) : null;
+    if (local) node = Object.assign({}, node, { path: local.path, repo: false });
+    else {
+      document.getElementById("vb-title").textContent = node.name;
+      document.getElementById("vb-meta").textContent = human(node.size) + " · " + node.path;
+      document.getElementById("vb-body").innerHTML = '<div class="viewer-note">Este archivo vive en GitHub (pavr1/vortex3D, main).<br><br>' + ghLink + '</div>';
+      document.getElementById("viewer-overlay").classList.add("open");
+      return;
+    }
+  }
   const overlay = document.getElementById("viewer-overlay");
   const body = document.getElementById("vb-body");
   document.getElementById("vb-title").textContent = node.name;
