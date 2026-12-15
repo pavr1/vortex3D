@@ -130,6 +130,7 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
       <label class="f">Largo clavija (mm)<input id="pegLen" type="number" min="1" max="8" step="0.5" value="2"></label>
     </div>
     <button id="go" class="primary">Separar por color</button>
+    <button id="repair" class="hidden" style="flex:1.4 1 0;min-width:160px;min-height:40px;height:40px;margin:0">Reparar malla (agujeros detectados)</button>
     <div class="bar"><i id="prog"></i></div>
     <div class="msg" id="status"></div>
   </section>
@@ -1836,6 +1837,7 @@ function loadParsed(name, pr, wd) {
   $('#drop').classList.add('hidden');
   ['#sColors', '#sSettings'].forEach(s => $(s).classList.remove('hidden'));
   $('#sResult').classList.add('hidden');
+  $('#go').disabled = false; $('#repair').classList.add('hidden');
   /* Panel visible desde aquí, antes de cualquier cálculo posterior: con modelos muy pesados (cientos de miles de triángulos) un error en computeBoundingBox/frame/renderColors ya no deja el panel oculto en silencio. */
   try {
     modelMesh.geometry.computeBoundingBox(); frame(modelMesh.geometry.boundingBox);
@@ -2678,6 +2680,77 @@ function makeDemo(W, k) {
 let waitT = null;
 function showWait(t) { $('#waitTxt').textContent = t || 'Cargando imagen'; $('#wait').classList.add('on'); }
 function hideWait() { $('#wait').classList.remove('on'); }
+
+// ---------- mesh repair: fill small holes so the mesh becomes closed (Manifold-ready) ----------
+function isNonManifoldError(msg) { return /malla cerrada/i.test(msg || ''); }
+function boundaryEdgeInfo(idx) {
+  const nt = idx.length / 3, m = new Map();
+  for (let t = 0; t < nt; t++) {
+    const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
+    for (const [p, q] of [[a, b], [b, c], [c, a]]) { const k = p < q ? p + '_' + q : q + '_' + p; m.set(k, (m.get(k) || 0) + 1); }
+  }
+  let open = 0, nonManifold = 0;
+  for (const v of m.values()) { if (v === 1) open++; else if (v > 2) nonManifold++; }
+  return { open, nonManifold };
+}
+// detects open boundary loops (holes) from directed-edge pairing and fills each one:
+// a 3-vertex loop (one missing triangle, the common case) is closed directly; a larger
+// loop gets a centroid fan, same simplification trimesh's own fill_holes() uses.
+function repairMesh(m) {
+  const { pos, idx, triColor } = m, nt = idx.length / 3;
+  const dirCount = new Map(), dirOwner = new Map();
+  const key = (a, b) => a + '_' + b;
+  for (let t = 0; t < nt; t++) {
+    const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
+    for (const [p, q] of [[a, b], [b, c], [c, a]]) { const k = key(p, q); dirCount.set(k, (dirCount.get(k) || 0) + 1); if (!dirOwner.has(k)) dirOwner.set(k, t); }
+  }
+  const nextMap = new Map(), ownerOf = new Map();
+  for (const [k, cnt] of dirCount) {
+    if (cnt !== 1) continue;
+    const [a, b] = k.split('_').map(Number);
+    if ((dirCount.get(key(b, a)) || 0) !== 0) continue; // has its reverse edge: not a boundary edge
+    if (nextMap.has(b)) continue; // non-manifold boundary vertex: leave for manual repair
+    nextMap.set(b, a); ownerOf.set(b + '_' + a, dirOwner.get(k));
+  }
+  const visited = new Set(), loops = [];
+  for (const start of nextMap.keys()) {
+    if (visited.has(start)) continue;
+    const loop = [start]; visited.add(start);
+    let cur = nextMap.get(start), guard = 0, ok = false;
+    while (cur !== undefined && guard++ < nextMap.size + 2) {
+      if (cur === start) { ok = true; break; }
+      if (visited.has(cur)) break;
+      visited.add(cur); loop.push(cur); cur = nextMap.get(cur);
+    }
+    if (ok && loop.length >= 3) loops.push(loop);
+  }
+  const openBefore = boundaryEdgeInfo(idx).open;
+  if (!loops.length) return { holesFilled: 0, trianglesAdded: 0, openBefore, openAfter: openBefore };
+
+  const newPos = [], newIdx = [], newColors = [];
+  let vBase = pos.length / 3;
+  for (const loop of loops) {
+    const counts = new Map();
+    for (let i = 0; i < loop.length; i++) {
+      const owner = ownerOf.get(loop[i] + '_' + loop[(i + 1) % loop.length]);
+      if (owner !== undefined) counts.set(triColor[owner], (counts.get(triColor[owner]) || 0) + 1);
+    }
+    let fillColor = 0, best = -1;
+    for (const [c, n] of counts) if (n > best) { best = n; fillColor = c; }
+    if (loop.length === 3) { newIdx.push(loop[0], loop[1], loop[2]); newColors.push(fillColor); continue; }
+    let cx = 0, cy = 0, cz = 0;
+    for (const v of loop) { cx += pos[v * 3]; cy += pos[v * 3 + 1]; cz += pos[v * 3 + 2]; }
+    cx /= loop.length; cy /= loop.length; cz /= loop.length;
+    const cIdx = vBase++; newPos.push(cx, cy, cz);
+    for (let i = 0; i < loop.length; i++) { newIdx.push(loop[i], loop[(i + 1) % loop.length], cIdx); newColors.push(fillColor); }
+  }
+  const outPos = new Float32Array(pos.length + newPos.length); outPos.set(pos); outPos.set(newPos, pos.length);
+  const outIdx = new Uint32Array(idx.length + newIdx.length); outIdx.set(idx); outIdx.set(newIdx, idx.length);
+  const outColor = new Int32Array(triColor.length + newColors.length); outColor.set(triColor); outColor.set(newColors, triColor.length);
+  m.pos = outPos; m.idx = outIdx; m.triColor = outColor;
+  const openAfter = boundaryEdgeInfo(outIdx).open;
+  return { holesFilled: loops.length, trianglesAdded: newIdx.length / 3, openBefore, openAfter };
+}
 const paintFirst = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));
 function status(t, bad) { const s = $('#status'); s.textContent = t; s.style.color = bad ? 'var(--red)' : ''; const d = $('#dropMsg'); if (d) { d.textContent = t; d.style.color = bad ? 'var(--red)' : ''; } }
 
@@ -2719,10 +2792,39 @@ $('#go').addEventListener('click', async () => {
     const d = e.data;
     if (d.type === 'progress') { $('#prog').style.width = (d.p * 100).toFixed(0) + '%'; status(d.m + '…'); }
     else if (d.type === 'done') { hideWait(); $('#go').disabled = false; status(`Listo en ${((performance.now() - t0) / 1000).toFixed(1)} s.`); showResult(d.res); }
-    else if (d.type === 'error') { hideWait(); $('#go').disabled = false; $('#prog').style.width = '0'; logErr('separar', { message: d.message, stack: d.stack }, { tris: model.idx.length / 3, colors: model.colors.length, objetos: nObj }); status(d.message + ' (errors.log guardado)', true); }
+    else if (d.type === 'error') {
+      hideWait(); $('#prog').style.width = '0';
+      logErr('separar', { message: d.message, stack: d.stack }, { tris: model.idx.length / 3, colors: model.colors.length, objetos: nObj });
+      status(d.message + ' (errors.log guardado)', true);
+      if (isNonManifoldError(d.message)) { $('#repair').classList.remove('hidden'); } else { $('#go').disabled = false; }
+    }
   };
   w.onerror = e => { hideWait(); $('#go').disabled = false; logErr('motor 3D', e.message || 'error al iniciar'); status('Falló el motor 3D: ' + (e.message || 'error al iniciar'), true); };
   w.postMessage(job, [job.pos.buffer, job.idx.buffer, job.triColor.buffer]);
+});
+
+$('#repair').addEventListener('click', async () => {
+  if (!model) return;
+  await readyForEdit();
+  $('#repair').disabled = true; showWait('Reparando malla'); await paintFirst();
+  try {
+    snapshot();
+    const r = repairMesh(model);
+    adj = null; tcen = null; tnrm = null;
+    buildModelMesh(); renderColors();
+    hideWait(); $('#repair').disabled = false; $('#repair').classList.add('hidden'); $('#go').disabled = false;
+    if (r.holesFilled === 0) {
+      status('No se encontraron agujeros que reparar automáticamente; repare el modelo en Creality Print (Reparar modelo) y vuelva a intentarlo.', true);
+    } else if (r.openAfter === 0) {
+      status(`Malla reparada: se rellenaron ${r.holesFilled} agujero${r.holesFilled === 1 ? '' : 's'} (+${r.trianglesAdded} triángulo${r.trianglesAdded === 1 ? '' : 's'}). Ya puede separar por color.`);
+    } else {
+      status(`Se repararon ${r.holesFilled} agujero${r.holesFilled === 1 ? '' : 's'}, pero quedan ${r.openAfter} borde${r.openAfter === 1 ? '' : 's'} abierto${r.openAfter === 1 ? '' : 's'} que la reparación automática no pudo resolver. Repare el modelo en Creality Print (Reparar modelo) y vuelva a intentarlo.`, true);
+    }
+  } catch (e) {
+    hideWait(); $('#repair').disabled = false;
+    logErr('reparar malla', e, { tris: model.idx.length / 3 });
+    status('No se pudo reparar la malla: ' + e.message + ' (errors.log guardado)', true);
+  }
 });
 
 // ---------- result ----------
