@@ -1,93 +1,14 @@
 {
- "generated": "2026-12-13",
- "totalBytes": 24249171,
- "fileCount": 49,
+ "generated": "2026-12-15",
+ "totalBytes": 29646653,
+ "fileCount": 155,
  "tree": [
   {
-   "name": "apps",
-   "type": "folder",
-   "children": [
-    {
-     "name": "merger",
-     "type": "folder",
-     "children": [
-      {
-       "name": "index.html",
-       "type": "file",
-       "path": "apps/merger/index.html",
-       "size": 959004,
-       "ext": "html"
-      }
-     ]
-    },
-    {
-     "name": "webapp",
-     "type": "folder",
-     "children": [
-      {
-       "name": "docs",
-       "type": "folder",
-       "children": [
-        {
-         "name": "requirements.md",
-         "type": "file",
-         "path": "apps/webapp/docs/requirements.md",
-         "size": 11039,
-         "ext": "md"
-        }
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "name": "docs",
-   "type": "folder",
-   "children": [
-    {
-     "name": "Acabado Premium - Cobra lo que vale realmente tu pieza.pdf",
-     "type": "file",
-     "path": "docs/Acabado Premium - Cobra lo que vale realmente tu pieza.pdf",
-     "size": 2594234,
-     "ext": "pdf"
-    },
-    {
-     "name": "De la Impresora a la Primera venta..pdf",
-     "type": "file",
-     "path": "docs/De la Impresora a la Primera venta..pdf",
-     "size": 2709489,
-     "ext": "pdf"
-    },
-    {
-     "name": "Kit de Marketing y fotografia.pdf",
-     "type": "file",
-     "path": "docs/Kit de Marketing y fotografia.pdf",
-     "size": 2516248,
-     "ext": "pdf"
-    },
-    {
-     "name": "Kit del vendedor 3D.pdf",
-     "type": "file",
-     "path": "docs/Kit del vendedor 3D.pdf",
-     "size": 1993876,
-     "ext": "pdf"
-    },
-    {
-     "name": "Perfiles de Impresion listos.pdf",
-     "type": "file",
-     "path": "docs/Perfiles de Impresion listos.pdf",
-     "size": 2620432,
-     "ext": "pdf"
-    },
-    {
-     "name": "STLMegaBundl new 2026.pdf",
-     "type": "file",
-     "path": "docs/STLMegaBundl new 2026.pdf",
-     "size": 9438441,
-     "ext": "pdf"
-    }
-   ]
+   "name": "CLAUDE.md",
+   "type": "file",
+   "path": "CLAUDE.md",
+   "size": 7542,
+   "ext": "md"
   },
   {
    "name": "Litofanías",
@@ -203,6 +124,946 @@
    ]
   },
   {
+   "name": "STLs",
+   "type": "folder",
+   "children": [
+    {
+     "name": "Bump 70 STL Fechas",
+     "type": "folder",
+     "children": [
+      {
+       "name": "LEEME - COMO USAR LOS ARCHIVOS.txt",
+       "type": "file",
+       "path": "STLs/Bump 70 STL Fechas/LEEME - COMO USAR LOS ARCHIVOS.txt",
+       "size": 8281,
+       "ext": "txt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Vortex3D-como-pedir.jpg",
+   "type": "file",
+   "path": "Vortex3D-como-pedir.jpg",
+   "size": 236867,
+   "ext": "jpg"
+  },
+  {
+   "name": "Vortex3D-precios-simple.jpg",
+   "type": "file",
+   "path": "Vortex3D-precios-simple.jpg",
+   "size": 573364,
+   "ext": "jpg"
+  },
+  {
+   "name": "Vortex3D-precios.jpg",
+   "type": "file",
+   "path": "Vortex3D-precios.jpg",
+   "size": 312114,
+   "ext": "jpg"
+  },
+  {
+   "name": "apps",
+   "type": "folder",
+   "children": [
+    {
+     "name": "merger",
+     "type": "folder",
+     "children": [
+      {
+       "name": "index.html",
+       "type": "file",
+       "path": "apps/merger/index.html",
+       "size": 959004,
+       "ext": "html"
+      }
+     ]
+    },
+    {
+     "name": "seller",
+     "type": "folder",
+     "children": [
+      {
+       "name": ".dockerignore",
+       "type": "file",
+       "path": "apps/seller/.dockerignore",
+       "size": 68,
+       "ext": "dockerignore"
+      },
+      {
+       "name": ".env.example",
+       "type": "file",
+       "path": "apps/seller/.env.example",
+       "size": 196,
+       "ext": "example"
+      },
+      {
+       "name": ".gitignore",
+       "type": "file",
+       "path": "apps/seller/.gitignore",
+       "size": 21,
+       "ext": "gitignore"
+      },
+      {
+       "name": "README.md",
+       "type": "file",
+       "path": "apps/seller/README.md",
+       "size": 3330,
+       "ext": "md"
+      },
+      {
+       "name": "api",
+       "type": "folder",
+       "children": [
+        {
+         "name": "Dockerfile",
+         "type": "file",
+         "path": "apps/seller/api/Dockerfile",
+         "size": 460,
+         "ext": ""
+        },
+        {
+         "name": "go.mod",
+         "type": "file",
+         "path": "apps/seller/api/go.mod",
+         "size": 458,
+         "ext": "mod"
+        },
+        {
+         "name": "go.sum",
+         "type": "file",
+         "path": "apps/seller/api/go.sum",
+         "size": 2456,
+         "ext": "sum"
+        },
+        {
+         "name": "main.go",
+         "type": "file",
+         "path": "apps/seller/api/main.go",
+         "size": 2057,
+         "ext": "go"
+        },
+        {
+         "name": "router.go",
+         "type": "file",
+         "path": "apps/seller/api/router.go",
+         "size": 5774,
+         "ext": "go"
+        },
+        {
+         "name": "router_test.go",
+         "type": "file",
+         "path": "apps/seller/api/router_test.go",
+         "size": 902,
+         "ext": "go"
+        }
+       ]
+      },
+      {
+       "name": "be",
+       "type": "folder",
+       "children": [
+        {
+         "name": "embed.go",
+         "type": "file",
+         "path": "apps/seller/be/embed.go",
+         "size": 1979,
+         "ext": "go"
+        },
+        {
+         "name": "embed_test.go",
+         "type": "file",
+         "path": "apps/seller/be/embed_test.go",
+         "size": 887,
+         "ext": "go"
+        },
+        {
+         "name": "go.mod",
+         "type": "file",
+         "path": "apps/seller/be/go.mod",
+         "size": 381,
+         "ext": "mod"
+        },
+        {
+         "name": "go.sum",
+         "type": "file",
+         "path": "apps/seller/be/go.sum",
+         "size": 2456,
+         "ext": "sum"
+        },
+        {
+         "name": "pricing.go",
+         "type": "file",
+         "path": "apps/seller/be/pricing.go",
+         "size": 2424,
+         "ext": "go"
+        },
+        {
+         "name": "pricing_test.go",
+         "type": "file",
+         "path": "apps/seller/be/pricing_test.go",
+         "size": 1160,
+         "ext": "go"
+        },
+        {
+         "name": "search.go",
+         "type": "file",
+         "path": "apps/seller/be/search.go",
+         "size": 186,
+         "ext": "go"
+        },
+        {
+         "name": "seed.go",
+         "type": "file",
+         "path": "apps/seller/be/seed.go",
+         "size": 5716,
+         "ext": "go"
+        },
+        {
+         "name": "store.go",
+         "type": "file",
+         "path": "apps/seller/be/store.go",
+         "size": 11547,
+         "ext": "go"
+        },
+        {
+         "name": "util.go",
+         "type": "file",
+         "path": "apps/seller/be/util.go",
+         "size": 120,
+         "ext": "go"
+        }
+       ]
+      },
+      {
+       "name": "db",
+       "type": "folder",
+       "children": [
+        {
+         "name": "Dockerfile",
+         "type": "file",
+         "path": "apps/seller/db/Dockerfile",
+         "size": 155,
+         "ext": ""
+        },
+        {
+         "name": "init",
+         "type": "folder",
+         "children": [
+          {
+           "name": "001_schema.sql",
+           "type": "file",
+           "path": "apps/seller/db/init/001_schema.sql",
+           "size": 3252,
+           "ext": "sql"
+          }
+         ]
+        },
+        {
+         "name": "seed",
+         "type": "folder",
+         "children": [
+          {
+           "name": "build_seed.py",
+           "type": "file",
+           "path": "apps/seller/db/seed/build_seed.py",
+           "size": 4254,
+           "ext": "py"
+          },
+          {
+           "name": "catalog.json",
+           "type": "file",
+           "path": "apps/seller/db/seed/catalog.json",
+           "size": 54038,
+           "ext": "json"
+          },
+          {
+           "name": "catalogo-litofanias.json",
+           "type": "file",
+           "path": "apps/seller/db/seed/catalogo-litofanias.json",
+           "size": 1454,
+           "ext": "json"
+          },
+          {
+           "name": "catalogo-llaveros.json",
+           "type": "file",
+           "path": "apps/seller/db/seed/catalogo-llaveros.json",
+           "size": 11007,
+           "ext": "json"
+          },
+          {
+           "name": "legacy_build.py",
+           "type": "file",
+           "path": "apps/seller/db/seed/legacy_build.py",
+           "size": 570,
+           "ext": "py"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "docker-compose.yml",
+       "type": "file",
+       "path": "apps/seller/docker-compose.yml",
+       "size": 1713,
+       "ext": "yml"
+      },
+      {
+       "name": "docs",
+       "type": "folder",
+       "children": [
+        {
+         "name": "requirements.md",
+         "type": "file",
+         "path": "apps/seller/docs/requirements.md",
+         "size": 11039,
+         "ext": "md"
+        }
+       ]
+      },
+      {
+       "name": "fe",
+       "type": "folder",
+       "children": [
+        {
+         "name": ".dockerignore",
+         "type": "file",
+         "path": "apps/seller/fe/.dockerignore",
+         "size": 37,
+         "ext": "dockerignore"
+        },
+        {
+         "name": "Dockerfile",
+         "type": "file",
+         "path": "apps/seller/fe/Dockerfile",
+         "size": 254,
+         "ext": ""
+        },
+        {
+         "name": "Logo",
+         "type": "folder",
+         "children": [
+          {
+           "name": "Logo.jpeg",
+           "type": "file",
+           "path": "apps/seller/fe/Logo/Logo.jpeg",
+           "size": 70764,
+           "ext": "jpeg"
+          }
+         ]
+        },
+        {
+         "name": "app.js",
+         "type": "file",
+         "path": "apps/seller/fe/app.js",
+         "size": 18766,
+         "ext": "js"
+        },
+        {
+         "name": "img",
+         "type": "folder",
+         "children": [
+          {
+           "name": "chaveiros-abelha-articulada.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-abelha-articulada.webp",
+           "size": 95664,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-articulating-axolotl.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-articulating-axolotl.webp",
+           "size": 99168,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-baby-frog.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-baby-frog.webp",
+           "size": 109884,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-baby-girafa.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-baby-girafa.webp",
+           "size": 119034,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-baby-lesma-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-baby-lesma-flexivel.webp",
+           "size": 98266,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-baby-rato-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-baby-rato-articulado.webp",
+           "size": 48642,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-baby-rino.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-baby-rino.webp",
+           "size": 119858,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-bebe-hipopotamo-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-bebe-hipopotamo-articulado.webp",
+           "size": 99376,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-bicho-preguica-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-bicho-preguica-flexivel.webp",
+           "size": 117802,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-bison-articulated.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-bison-articulated.webp",
+           "size": 59394,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-cacatua-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-cacatua-flexivel.webp",
+           "size": 53994,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-cachorrinho-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-cachorrinho-articulado.webp",
+           "size": 105460,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-canguru-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-canguru-articulado.webp",
+           "size": 86706,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-capivara-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-capivara-flexivel.webp",
+           "size": 76578,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-cervo-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-cervo-articulado.webp",
+           "size": 56702,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-coelho-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-coelho-articulado.webp",
+           "size": 51710,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-coruja-articulada.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-coruja-articulada.webp",
+           "size": 79914,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-dino-bebe-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-dino-bebe-articulado.webp",
+           "size": 103594,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-dog-pastor-alemao.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-dog-pastor-alemao.webp",
+           "size": 26196,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-dog-poodle.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-dog-poodle.webp",
+           "size": 41496,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-dog-salsicha-2.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-dog-salsicha-2.webp",
+           "size": 102684,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-dog-salsicha.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-dog-salsicha.webp",
+           "size": 192576,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-elefante-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-elefante-articulado.webp",
+           "size": 32098,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-elefante-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-elefante-flexivel.webp",
+           "size": 39770,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-esquilo-flexivel-2.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-esquilo-flexivel-2.webp",
+           "size": 96164,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-esquilo-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-esquilo-flexivel.webp",
+           "size": 119070,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-estegossauro-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-estegossauro-flexivel.webp",
+           "size": 52366,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-estrela-do-mar-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-estrela-do-mar-flexivel.webp",
+           "size": 62274,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-filhote-de-bagre-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-filhote-de-bagre-articulado.webp",
+           "size": 17538,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-flamingo-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-flamingo-flexivel.webp",
+           "size": 76426,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-flexi-albert-einstein.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-flexi-albert-einstein.webp",
+           "size": 210084,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-flexi-jesus.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-flexi-jesus.webp",
+           "size": 138894,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-gatinho-das-sombras-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-gatinho-das-sombras-flexivel.webp",
+           "size": 43644,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-gato-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-gato-flexivel.webp",
+           "size": 36384,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-girafa-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-girafa-flexivel.webp",
+           "size": 36206,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-golden-retrivier-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-golden-retrivier-articulado.webp",
+           "size": 85986,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-golfinho-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-golfinho-flexivel.webp",
+           "size": 131828,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-guaxinim-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-guaxinim-flexivel.webp",
+           "size": 49006,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-iguana-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-iguana-flexivel.webp",
+           "size": 106508,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-lagartixa-articulada.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-lagartixa-articulada.webp",
+           "size": 51234,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-lagartixa-de-crista-articulada.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-lagartixa-de-crista-articulada.webp",
+           "size": 44536,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-largato-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-largato-articulado.webp",
+           "size": 46022,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-louva-deus-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-louva-deus-articulado.webp",
+           "size": 43638,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-macaco-bebe-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-macaco-bebe-articulado.webp",
+           "size": 43426,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-macaquinho-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-macaquinho-articulado.webp",
+           "size": 46908,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-mini-aguia.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-mini-aguia.webp",
+           "size": 48818,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-mini-capivara-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-mini-capivara-flexivel.webp",
+           "size": 43782,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-mini-ratinho-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-mini-ratinho-flexivel.webp",
+           "size": 53588,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-morcego-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-morcego-articulado.webp",
+           "size": 45446,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-ovelha-articulada.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-ovelha-articulada.webp",
+           "size": 95634,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-panda-vermelho.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-panda-vermelho.webp",
+           "size": 41652,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-papagaio-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-papagaio-flexivel.webp",
+           "size": 124744,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-passaro-colibri-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-passaro-colibri-flexivel.webp",
+           "size": 63082,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-peixe-koi-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-peixe-koi-articulado.webp",
+           "size": 106416,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-porquinho-flexivel.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-porquinho-flexivel.webp",
+           "size": 55058,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-pterodactilo-bebe-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-pterodactilo-bebe-articulado.webp",
+           "size": 43200,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-spider-skull-flexi.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-spider-skull-flexi.webp",
+           "size": 53642,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-tartaruga-articulada.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-tartaruga-articulada.webp",
+           "size": 93148,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-tigre-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-tigre-articulado.webp",
+           "size": 88528,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-tubarao-branco.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-tubarao-branco.webp",
+           "size": 115242,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-tubarao-martelo-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-tubarao-martelo-articulado.webp",
+           "size": 142644,
+           "ext": "webp"
+          },
+          {
+           "name": "chaveiros-tubaraozinho-fofo-articulado.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/chaveiros-tubaraozinho-fofo-articulado.webp",
+           "size": 122666,
+           "ext": "webp"
+          },
+          {
+           "name": "lamp-cil.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/lamp-cil.webp",
+           "size": 20598,
+           "ext": "webp"
+          },
+          {
+           "name": "lamp-luna.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/lamp-luna.webp",
+           "size": 29002,
+           "ext": "webp"
+          },
+          {
+           "name": "lito-1.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/lito-1.webp",
+           "size": 49038,
+           "ext": "webp"
+          },
+          {
+           "name": "lito-2.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/lito-2.webp",
+           "size": 43382,
+           "ext": "webp"
+          },
+          {
+           "name": "lito-3.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/lito-3.webp",
+           "size": 46534,
+           "ext": "webp"
+          },
+          {
+           "name": "lito-4.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/lito-4.webp",
+           "size": 43978,
+           "ext": "webp"
+          },
+          {
+           "name": "lito-5.webp",
+           "type": "file",
+           "path": "apps/seller/fe/img/lito-5.webp",
+           "size": 25242,
+           "ext": "webp"
+          }
+         ]
+        },
+        {
+         "name": "index.html",
+         "type": "file",
+         "path": "apps/seller/fe/index.html",
+         "size": 18051,
+         "ext": "html"
+        },
+        {
+         "name": "nginx",
+         "type": "folder",
+         "children": [
+          {
+           "name": "default.conf.template",
+           "type": "file",
+           "path": "apps/seller/fe/nginx/default.conf.template",
+           "size": 1784,
+           "ext": "template"
+          }
+         ]
+        },
+        {
+         "name": "tools",
+         "type": "folder",
+         "children": [
+          {
+           "name": "fotos_litofania.py",
+           "type": "file",
+           "path": "apps/seller/fe/tools/fotos_litofania.py",
+           "size": 4232,
+           "ext": "py"
+          },
+          {
+           "name": "lamparas_ilustrativas.py",
+           "type": "file",
+           "path": "apps/seller/fe/tools/lamparas_ilustrativas.py",
+           "size": 3762,
+           "ext": "py"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "webapp",
+     "type": "folder",
+     "children": [
+      {
+       "name": "docs",
+       "type": "folder",
+       "children": [
+        {
+         "name": "requirements.md",
+         "type": "file",
+         "path": "apps/webapp/docs/requirements.md",
+         "size": 11039,
+         "ext": "md"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "docs",
+   "type": "folder",
+   "children": [
+    {
+     "name": "Acabado Premium - Cobra lo que vale realmente tu pieza.pdf",
+     "type": "file",
+     "path": "docs/Acabado Premium - Cobra lo que vale realmente tu pieza.pdf",
+     "size": 2594234,
+     "ext": "pdf"
+    },
+    {
+     "name": "De la Impresora a la Primera venta..pdf",
+     "type": "file",
+     "path": "docs/De la Impresora a la Primera venta..pdf",
+     "size": 2709489,
+     "ext": "pdf"
+    },
+    {
+     "name": "Kit de Marketing y fotografia.pdf",
+     "type": "file",
+     "path": "docs/Kit de Marketing y fotografia.pdf",
+     "size": 2516248,
+     "ext": "pdf"
+    },
+    {
+     "name": "Kit del vendedor 3D.pdf",
+     "type": "file",
+     "path": "docs/Kit del vendedor 3D.pdf",
+     "size": 1993876,
+     "ext": "pdf"
+    },
+    {
+     "name": "Perfiles de Impresion listos.pdf",
+     "type": "file",
+     "path": "docs/Perfiles de Impresion listos.pdf",
+     "size": 2620432,
+     "ext": "pdf"
+    },
+    {
+     "name": "STLMegaBundl new 2026.pdf",
+     "type": "file",
+     "path": "docs/STLMegaBundl new 2026.pdf",
+     "size": 9438441,
+     "ext": "pdf"
+    }
+   ]
+  },
+  {
    "name": "respaldos",
    "type": "folder",
    "children": [
@@ -313,33 +1174,27 @@
    ]
   },
   {
+   "name": "rules.md",
+   "type": "file",
+   "path": "rules.md",
+   "size": 2843,
+   "ext": "md"
+  },
+  {
    "name": "sources",
    "type": "folder",
    "children": [
     {
+     "name": "catalogo.json",
+     "type": "file",
+     "path": "sources/catalogo.json",
+     "size": 3614,
+     "ext": "json"
+    },
+    {
      "name": "perfiles",
      "type": "folder",
      "children": [
-      {
-       "name": "respaldo-2026-12-11",
-       "type": "folder",
-       "children": [
-        {
-         "name": "Claude Litofanías.info",
-         "type": "file",
-         "path": "sources/perfiles/respaldo-2026-12-11/Claude Litofanías.info",
-         "size": 80,
-         "ext": "info"
-        },
-        {
-         "name": "Claude Litofanías.json",
-         "type": "file",
-         "path": "sources/perfiles/respaldo-2026-12-11/Claude Litofanías.json",
-         "size": 1016,
-         "ext": "json"
-        }
-       ]
-      },
       {
        "name": "Claude HD Fast.json",
        "type": "file",
@@ -388,123 +1243,37 @@
        "path": "sources/perfiles/Superficies Irregulares.json",
        "size": 1540,
        "ext": "json"
-      }
-     ]
-    },
-    {
-     "name": "catalogo.json",
-     "type": "file",
-     "path": "sources/catalogo.json",
-     "size": 3614,
-     "ext": "json"
-    }
-   ]
-  },
-  {
-   "name": "STLs",
-   "type": "folder",
-   "children": [
-    {
-     "name": "Bump 70 STL Fechas",
-     "type": "folder",
-     "children": [
+      },
       {
-       "name": "LEEME - COMO USAR LOS ARCHIVOS.txt",
-       "type": "file",
-       "path": "STLs/Bump 70 STL Fechas/LEEME - COMO USAR LOS ARCHIVOS.txt",
-       "size": 8281,
-       "ext": "txt"
+       "name": "respaldo-2026-12-11",
+       "type": "folder",
+       "children": [
+        {
+         "name": "Claude Litofanías.info",
+         "type": "file",
+         "path": "sources/perfiles/respaldo-2026-12-11/Claude Litofanías.info",
+         "size": 80,
+         "ext": "info"
+        },
+        {
+         "name": "Claude Litofanías.json",
+         "type": "file",
+         "path": "sources/perfiles/respaldo-2026-12-11/Claude Litofanías.json",
+         "size": 1016,
+         "ext": "json"
+        }
+       ]
       }
      ]
     }
    ]
-  },
-  {
-   "name": "CLAUDE.md",
-   "type": "file",
-   "path": "CLAUDE.md",
-   "size": 7542,
-   "ext": "md"
-  },
-  {
-   "name": "rules.md",
-   "type": "file",
-   "path": "rules.md",
-   "size": 2843,
-   "ext": "md"
-  },
-  {
-   "name": "Vortex3D-como-pedir.jpg",
-   "type": "file",
-   "path": "Vortex3D-como-pedir.jpg",
-   "size": 236867,
-   "ext": "jpg"
-  },
-  {
-   "name": "Vortex3D-precios-simple.jpg",
-   "type": "file",
-   "path": "Vortex3D-precios-simple.jpg",
-   "size": 573364,
-   "ext": "jpg"
-  },
-  {
-   "name": "Vortex3D-precios.jpg",
-   "type": "file",
-   "path": "Vortex3D-precios.jpg",
-   "size": 312114,
-   "ext": "jpg"
   }
  ],
  "files": [
   {
-   "path": "apps/merger/index.html",
-   "size": 959004,
-   "ext": "html"
-  },
-  {
-   "path": "apps/webapp/docs/requirements.md",
-   "size": 11039,
-   "ext": "md"
-  },
-  {
    "path": "CLAUDE.md",
    "size": 7542,
    "ext": "md"
-  },
-  {
-   "path": "docs/Acabado Premium - Cobra lo que vale realmente tu pieza.pdf",
-   "size": 2594234,
-   "ext": "pdf"
-  },
-  {
-   "path": "docs/De la Impresora a la Primera venta..pdf",
-   "size": 2709489,
-   "ext": "pdf"
-  },
-  {
-   "path": "docs/Kit de Marketing y fotografia.pdf",
-   "size": 2516248,
-   "ext": "pdf"
-  },
-  {
-   "path": "docs/Kit del vendedor 3D.pdf",
-   "size": 1993876,
-   "ext": "pdf"
-  },
-  {
-   "path": "docs/Perfiles de Impresion listos.pdf",
-   "size": 2620432,
-   "ext": "pdf"
-  },
-  {
-   "path": "docs/STLMegaBundl new 2026.pdf",
-   "size": 9438441,
-   "ext": "pdf"
-  },
-  {
-   "path": "Litofanías/gen_lito_v2.py",
-   "size": 5145,
-   "ext": "py"
   },
   {
    "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/Bambu Studio - Litofania 0.12mm.json",
@@ -542,6 +1311,11 @@
    "ext": "txt"
   },
   {
+   "path": "Litofanías/gen_lito_v2.py",
+   "size": 5145,
+   "ext": "py"
+  },
+  {
    "path": "Logo/Logo.jpeg",
    "size": 70764,
    "ext": "jpeg"
@@ -555,6 +1329,596 @@
    "path": "Logo/Vortex-Merger.svg",
    "size": 3584,
    "ext": "svg"
+  },
+  {
+   "path": "STLs/Bump 70 STL Fechas/LEEME - COMO USAR LOS ARCHIVOS.txt",
+   "size": 8281,
+   "ext": "txt"
+  },
+  {
+   "path": "Vortex3D-como-pedir.jpg",
+   "size": 236867,
+   "ext": "jpg"
+  },
+  {
+   "path": "Vortex3D-precios-simple.jpg",
+   "size": 573364,
+   "ext": "jpg"
+  },
+  {
+   "path": "Vortex3D-precios.jpg",
+   "size": 312114,
+   "ext": "jpg"
+  },
+  {
+   "path": "apps/merger/index.html",
+   "size": 959004,
+   "ext": "html"
+  },
+  {
+   "path": "apps/seller/.dockerignore",
+   "size": 68,
+   "ext": "dockerignore"
+  },
+  {
+   "path": "apps/seller/.env.example",
+   "size": 196,
+   "ext": "example"
+  },
+  {
+   "path": "apps/seller/.gitignore",
+   "size": 21,
+   "ext": "gitignore"
+  },
+  {
+   "path": "apps/seller/README.md",
+   "size": 3330,
+   "ext": "md"
+  },
+  {
+   "path": "apps/seller/api/Dockerfile",
+   "size": 460,
+   "ext": ""
+  },
+  {
+   "path": "apps/seller/api/go.mod",
+   "size": 458,
+   "ext": "mod"
+  },
+  {
+   "path": "apps/seller/api/go.sum",
+   "size": 2456,
+   "ext": "sum"
+  },
+  {
+   "path": "apps/seller/api/main.go",
+   "size": 2057,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/api/router.go",
+   "size": 5774,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/api/router_test.go",
+   "size": 902,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/be/embed.go",
+   "size": 1979,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/be/embed_test.go",
+   "size": 887,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/be/go.mod",
+   "size": 381,
+   "ext": "mod"
+  },
+  {
+   "path": "apps/seller/be/go.sum",
+   "size": 2456,
+   "ext": "sum"
+  },
+  {
+   "path": "apps/seller/be/pricing.go",
+   "size": 2424,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/be/pricing_test.go",
+   "size": 1160,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/be/search.go",
+   "size": 186,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/be/seed.go",
+   "size": 5716,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/be/store.go",
+   "size": 11547,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/be/util.go",
+   "size": 120,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/db/Dockerfile",
+   "size": 155,
+   "ext": ""
+  },
+  {
+   "path": "apps/seller/db/init/001_schema.sql",
+   "size": 3252,
+   "ext": "sql"
+  },
+  {
+   "path": "apps/seller/db/seed/build_seed.py",
+   "size": 4254,
+   "ext": "py"
+  },
+  {
+   "path": "apps/seller/db/seed/catalog.json",
+   "size": 54038,
+   "ext": "json"
+  },
+  {
+   "path": "apps/seller/db/seed/catalogo-litofanias.json",
+   "size": 1454,
+   "ext": "json"
+  },
+  {
+   "path": "apps/seller/db/seed/catalogo-llaveros.json",
+   "size": 11007,
+   "ext": "json"
+  },
+  {
+   "path": "apps/seller/db/seed/legacy_build.py",
+   "size": 570,
+   "ext": "py"
+  },
+  {
+   "path": "apps/seller/docker-compose.yml",
+   "size": 1713,
+   "ext": "yml"
+  },
+  {
+   "path": "apps/seller/docs/requirements.md",
+   "size": 11039,
+   "ext": "md"
+  },
+  {
+   "path": "apps/seller/fe/.dockerignore",
+   "size": 37,
+   "ext": "dockerignore"
+  },
+  {
+   "path": "apps/seller/fe/Dockerfile",
+   "size": 254,
+   "ext": ""
+  },
+  {
+   "path": "apps/seller/fe/Logo/Logo.jpeg",
+   "size": 70764,
+   "ext": "jpeg"
+  },
+  {
+   "path": "apps/seller/fe/app.js",
+   "size": 18766,
+   "ext": "js"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-abelha-articulada.webp",
+   "size": 95664,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-articulating-axolotl.webp",
+   "size": 99168,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-baby-frog.webp",
+   "size": 109884,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-baby-girafa.webp",
+   "size": 119034,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-baby-lesma-flexivel.webp",
+   "size": 98266,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-baby-rato-articulado.webp",
+   "size": 48642,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-baby-rino.webp",
+   "size": 119858,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-bebe-hipopotamo-articulado.webp",
+   "size": 99376,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-bicho-preguica-flexivel.webp",
+   "size": 117802,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-bison-articulated.webp",
+   "size": 59394,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-cacatua-flexivel.webp",
+   "size": 53994,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-cachorrinho-articulado.webp",
+   "size": 105460,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-canguru-articulado.webp",
+   "size": 86706,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-capivara-flexivel.webp",
+   "size": 76578,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-cervo-articulado.webp",
+   "size": 56702,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-coelho-articulado.webp",
+   "size": 51710,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-coruja-articulada.webp",
+   "size": 79914,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-dino-bebe-articulado.webp",
+   "size": 103594,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-dog-pastor-alemao.webp",
+   "size": 26196,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-dog-poodle.webp",
+   "size": 41496,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-dog-salsicha-2.webp",
+   "size": 102684,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-dog-salsicha.webp",
+   "size": 192576,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-elefante-articulado.webp",
+   "size": 32098,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-elefante-flexivel.webp",
+   "size": 39770,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-esquilo-flexivel-2.webp",
+   "size": 96164,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-esquilo-flexivel.webp",
+   "size": 119070,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-estegossauro-flexivel.webp",
+   "size": 52366,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-estrela-do-mar-flexivel.webp",
+   "size": 62274,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-filhote-de-bagre-articulado.webp",
+   "size": 17538,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-flamingo-flexivel.webp",
+   "size": 76426,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-flexi-albert-einstein.webp",
+   "size": 210084,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-flexi-jesus.webp",
+   "size": 138894,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-gatinho-das-sombras-flexivel.webp",
+   "size": 43644,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-gato-flexivel.webp",
+   "size": 36384,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-girafa-flexivel.webp",
+   "size": 36206,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-golden-retrivier-articulado.webp",
+   "size": 85986,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-golfinho-flexivel.webp",
+   "size": 131828,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-guaxinim-flexivel.webp",
+   "size": 49006,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-iguana-flexivel.webp",
+   "size": 106508,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-lagartixa-articulada.webp",
+   "size": 51234,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-lagartixa-de-crista-articulada.webp",
+   "size": 44536,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-largato-articulado.webp",
+   "size": 46022,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-louva-deus-articulado.webp",
+   "size": 43638,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-macaco-bebe-articulado.webp",
+   "size": 43426,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-macaquinho-articulado.webp",
+   "size": 46908,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-mini-aguia.webp",
+   "size": 48818,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-mini-capivara-flexivel.webp",
+   "size": 43782,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-mini-ratinho-flexivel.webp",
+   "size": 53588,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-morcego-articulado.webp",
+   "size": 45446,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-ovelha-articulada.webp",
+   "size": 95634,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-panda-vermelho.webp",
+   "size": 41652,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-papagaio-flexivel.webp",
+   "size": 124744,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-passaro-colibri-flexivel.webp",
+   "size": 63082,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-peixe-koi-articulado.webp",
+   "size": 106416,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-porquinho-flexivel.webp",
+   "size": 55058,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-pterodactilo-bebe-articulado.webp",
+   "size": 43200,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-spider-skull-flexi.webp",
+   "size": 53642,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-tartaruga-articulada.webp",
+   "size": 93148,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-tigre-articulado.webp",
+   "size": 88528,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-tubarao-branco.webp",
+   "size": 115242,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-tubarao-martelo-articulado.webp",
+   "size": 142644,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/chaveiros-tubaraozinho-fofo-articulado.webp",
+   "size": 122666,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/lamp-cil.webp",
+   "size": 20598,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/lamp-luna.webp",
+   "size": 29002,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/lito-1.webp",
+   "size": 49038,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/lito-2.webp",
+   "size": 43382,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/lito-3.webp",
+   "size": 46534,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/lito-4.webp",
+   "size": 43978,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/img/lito-5.webp",
+   "size": 25242,
+   "ext": "webp"
+  },
+  {
+   "path": "apps/seller/fe/index.html",
+   "size": 18051,
+   "ext": "html"
+  },
+  {
+   "path": "apps/seller/fe/nginx/default.conf.template",
+   "size": 1784,
+   "ext": "template"
+  },
+  {
+   "path": "apps/seller/fe/tools/fotos_litofania.py",
+   "size": 4232,
+   "ext": "py"
+  },
+  {
+   "path": "apps/seller/fe/tools/lamparas_ilustrativas.py",
+   "size": 3762,
+   "ext": "py"
+  },
+  {
+   "path": "apps/webapp/docs/requirements.md",
+   "size": 11039,
+   "ext": "md"
+  },
+  {
+   "path": "docs/Acabado Premium - Cobra lo que vale realmente tu pieza.pdf",
+   "size": 2594234,
+   "ext": "pdf"
+  },
+  {
+   "path": "docs/De la Impresora a la Primera venta..pdf",
+   "size": 2709489,
+   "ext": "pdf"
+  },
+  {
+   "path": "docs/Kit de Marketing y fotografia.pdf",
+   "size": 2516248,
+   "ext": "pdf"
+  },
+  {
+   "path": "docs/Kit del vendedor 3D.pdf",
+   "size": 1993876,
+   "ext": "pdf"
+  },
+  {
+   "path": "docs/Perfiles de Impresion listos.pdf",
+   "size": 2620432,
+   "ext": "pdf"
+  },
+  {
+   "path": "docs/STLMegaBundl new 2026.pdf",
+   "size": 9438441,
+   "ext": "pdf"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Claude HD Fast.info",
@@ -667,6 +2031,11 @@
    "ext": "json"
   },
   {
+   "path": "sources/perfiles/Superficies Irregulares.json",
+   "size": 1540,
+   "ext": "json"
+  },
+  {
    "path": "sources/perfiles/respaldo-2026-12-11/Claude Litofanías.info",
    "size": 80,
    "ext": "info"
@@ -675,31 +2044,6 @@
    "path": "sources/perfiles/respaldo-2026-12-11/Claude Litofanías.json",
    "size": 1016,
    "ext": "json"
-  },
-  {
-   "path": "sources/perfiles/Superficies Irregulares.json",
-   "size": 1540,
-   "ext": "json"
-  },
-  {
-   "path": "STLs/Bump 70 STL Fechas/LEEME - COMO USAR LOS ARCHIVOS.txt",
-   "size": 8281,
-   "ext": "txt"
-  },
-  {
-   "path": "Vortex3D-como-pedir.jpg",
-   "size": 236867,
-   "ext": "jpg"
-  },
-  {
-   "path": "Vortex3D-precios-simple.jpg",
-   "size": 573364,
-   "ext": "jpg"
-  },
-  {
-   "path": "Vortex3D-precios.jpg",
-   "size": 312114,
-   "ext": "jpg"
   }
  ]
 }

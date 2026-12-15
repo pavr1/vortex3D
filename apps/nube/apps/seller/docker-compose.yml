@@ -1,0 +1,51 @@
+# Vortex Seller: base de datos + API + front end. Uso:  docker compose up --build
+# Abrir http://localhost:8080
+name: vortex-seller
+
+services:
+  db:
+    build: ./db                       # PostgreSQL 17 + pgvector
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vortex
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-vortex-dev-password}
+      POSTGRES_DB: seller
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vortex -d seller"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    # Sin puertos publicados: solo el servicio api lo alcanza. Para mirarla desde tu Mac,
+    # descomenta la línea siguiente (solo accesible desde tu propia máquina).
+    # ports: ["127.0.0.1:5432:5432"]
+
+  api:                                # Go: capa be (negocio + datos) + REST
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://vortex:${DB_PASSWORD:-vortex-dev-password}@db:5432/seller
+      API_KEY: ${API_KEY:-dev-only-key-change-me-0123456789}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-localhost:8080,127.0.0.1:8080}
+      SEED_MODE: ${SEED_MODE:-if-empty}   # if-empty | always | off
+    expose: ["8080"]                  # solo red interna: el público entra por fe
+
+  fe:                                 # nginx: sirve la tienda y reenvía /api con la clave
+    build: ./fe
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_KEY: ${API_KEY:-dev-only-key-change-me-0123456789}
+      API_UPSTREAM: http://api:8080
+    ports:
+      - "8080:80"
+
+volumes:
+  dbdata:

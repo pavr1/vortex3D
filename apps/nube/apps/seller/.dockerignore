@@ -1,0 +1,7 @@
+fe
+.git
+docs
+db/seed/*.py
+db/seed/catalogo-*.json
+**/*_test.go
+.env

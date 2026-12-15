@@ -1,0 +1,2007 @@
+{
+ "settings": {
+  "brand": "Vertex 3D",
+  "whatsapp": "50661033136",
+  "free_shipping_min": 8000,
+  "currency": "CRC",
+  "made_to_order_min_days": 4,
+  "page_size": 24
+ },
+ "categories": [
+  {
+   "code": "01",
+   "slug": "llaveros",
+   "name": "Llaveros",
+   "sort": 1,
+   "description": "Llaveros de 6 cm, articulados y flexibles.",
+   "made_to_order": false,
+   "lead_days": 0,
+   "notice": null,
+   "tiers": [
+    {
+     "min_qty": 1,
+     "unit_price": 3000
+    },
+    {
+     "min_qty": 2,
+     "unit_price": 2500
+    },
+    {
+     "min_qty": 4,
+     "unit_price": 2000
+    }
+   ],
+   "media": []
+  },
+  {
+   "code": "02",
+   "slug": "litofanias",
+   "name": "Litofanías",
+   "sort": 2,
+   "description": "Tu foto hecha luz. Personalizadas, a pedido.",
+   "made_to_order": true,
+   "lead_days": 4,
+   "notice": "Cada litofanía es personalizada: se imprime después de que pedís y tarda mínimo 4 días.",
+   "tiers": [],
+   "media": [
+    {
+     "path": "img/lito-1.webp",
+     "caption": "Ejemplo real de litofanía encendida",
+     "illustrative": false
+    },
+    {
+     "path": "img/lito-4.webp",
+     "caption": "Ejemplo real de litofanía encendida",
+     "illustrative": false
+    },
+    {
+     "path": "img/lito-3.webp",
+     "caption": "Ejemplo real de litofanía encendida",
+     "illustrative": false
+    },
+    {
+     "path": "img/lito-2.webp",
+     "caption": "Ejemplo real de litofanía encendida",
+     "illustrative": false
+    },
+    {
+     "path": "img/lito-5.webp",
+     "caption": "Ejemplo real de litofanía encendida",
+     "illustrative": false
+    }
+   ]
+  }
+ ],
+ "products": [
+  {
+   "category": "llaveros",
+   "name": "Llavero Abeja Articulada",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#F7ED00",
+    "#000000",
+    "#FFFFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-abelha-articulada",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Abeja Articulada",
+   "featured": true,
+   "code": "vtx-01-001",
+   "image": "img/chaveiros-abelha-articulada.webp",
+   "images": [
+    "img/chaveiros-abelha-articulada.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Ajolote Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FF8BDE",
+    "#AB1418",
+    "#000000",
+    "#FCFFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-articulating-axolotl",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Ajolote Articulado",
+   "featured": true,
+   "code": "vtx-01-002",
+   "image": "img/chaveiros-articulating-axolotl.webp",
+   "images": [
+    "img/chaveiros-articulating-axolotl.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Ardilla Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#9D432C",
+    "#161616",
+    "#E4BD68",
+    "#FFFFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-esquilo-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Ardilla Flexible",
+   "featured": false,
+   "code": "vtx-01-003",
+   "image": "img/chaveiros-esquilo-flexivel.webp",
+   "images": [
+    "img/chaveiros-esquilo-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Ardilla Flexible 2",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#C12E1E",
+    "#FFFFFF",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-esquilo-flexivel-2",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Ardilla Flexible 2",
+   "featured": false,
+   "code": "vtx-01-004",
+   "image": "img/chaveiros-esquilo-flexivel-2.webp",
+   "images": [
+    "img/chaveiros-esquilo-flexivel-2.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Babosa Bebé Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#755F51",
+    "#000000",
+    "#B1937A"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-baby-lesma-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Babosa Bebé Flexible",
+   "featured": false,
+   "code": "vtx-01-005",
+   "image": "img/chaveiros-baby-lesma-flexivel.webp",
+   "images": [
+    "img/chaveiros-baby-lesma-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Bisonte Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#905A3C",
+    "#3E2316",
+    "#FFC477",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-bison-articulated",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Bisonte Articulado",
+   "featured": false,
+   "code": "vtx-01-006",
+   "image": "img/chaveiros-bison-articulated.webp",
+   "images": [
+    "img/chaveiros-bison-articulated.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Búho Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-coruja-articulada",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Búho Articulado",
+   "featured": false,
+   "code": "vtx-01-007",
+   "image": "img/chaveiros-coruja-articulada.webp",
+   "images": [
+    "img/chaveiros-coruja-articulada.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Cacatúa Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-cacatua-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Cacatúa Flexible",
+   "featured": false,
+   "code": "vtx-01-008",
+   "image": "img/chaveiros-cacatua-flexivel.webp",
+   "images": [
+    "img/chaveiros-cacatua-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Calavera Araña Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#161616",
+    "#D3C5A3",
+    "#808080"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-spider-skull-flexi",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Calavera Araña Flexible",
+   "featured": false,
+   "code": "vtx-01-009",
+   "image": "img/chaveiros-spider-skull-flexi.webp",
+   "images": [
+    "img/chaveiros-spider-skull-flexi.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Canguro Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#DAA56B",
+    "#000000",
+    "#825B2C",
+    "#FFF9F2"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-canguru-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Canguro Articulado",
+   "featured": false,
+   "code": "vtx-01-010",
+   "image": "img/chaveiros-canguru-articulado.webp",
+   "images": [
+    "img/chaveiros-canguru-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Capibara Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#D79264",
+    "#FFFFFF",
+    "#000000",
+    "#84593E",
+    "#FF8040"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-capivara-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Capibara Flexible",
+   "featured": false,
+   "code": "vtx-01-011",
+   "image": "img/chaveiros-capivara-flexivel.webp",
+   "images": [
+    "img/chaveiros-capivara-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Cerdito Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFC6F1",
+    "#000000",
+    "#FFFFFF",
+    "#DB607E"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-porquinho-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Cerdito Flexible",
+   "featured": false,
+   "code": "vtx-01-012",
+   "image": "img/chaveiros-porquinho-flexivel.webp",
+   "images": [
+    "img/chaveiros-porquinho-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Ciervo Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#DAA5C2",
+    "#000000",
+    "#EC0000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-cervo-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Ciervo Articulado",
+   "featured": false,
+   "code": "vtx-01-013",
+   "image": "img/chaveiros-cervo-articulado.webp",
+   "images": [
+    "img/chaveiros-cervo-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Colibrí Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-passaro-colibri-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Colibrí Flexible",
+   "featured": false,
+   "code": "vtx-01-014",
+   "image": "img/chaveiros-passaro-colibri-flexivel.webp",
+   "images": [
+    "img/chaveiros-passaro-colibri-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Conejo Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#AD794C",
+    "#FFFFED",
+    "#FFB6F4",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-coelho-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Conejo Articulado",
+   "featured": false,
+   "code": "vtx-01-015",
+   "image": "img/chaveiros-coelho-articulado.webp",
+   "images": [
+    "img/chaveiros-coelho-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Cría de Bagre Articulada",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#C0C0C0",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-filhote-de-bagre-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Cría de Bagre Articulada",
+   "featured": false,
+   "code": "vtx-01-016",
+   "image": "img/chaveiros-filhote-de-bagre-articulado.webp",
+   "images": [
+    "img/chaveiros-filhote-de-bagre-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Albert Einstein",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#E8AFCF",
+    "#6F5034",
+    "#FFFFFF",
+    "#000000",
+    "#F5547C"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-albert-einstein",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Albert Einstein",
+   "featured": false,
+   "code": "vtx-01-017",
+   "image": "img/chaveiros-flexi-albert-einstein.webp",
+   "images": [
+    "img/chaveiros-flexi-albert-einstein.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Jesús",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#D4B1DD",
+    "#F72323",
+    "#7C4B00",
+    "#FFFF00",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-jesus",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Jesús",
+   "featured": false,
+   "code": "vtx-01-018",
+   "image": "img/chaveiros-flexi-jesus.webp",
+   "images": [
+    "img/chaveiros-flexi-jesus.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Delfín Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#898989",
+    "#FFFFFF",
+    "#161616"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-golfinho-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Delfín Flexible",
+   "featured": false,
+   "code": "vtx-01-019",
+   "image": "img/chaveiros-golfinho-flexivel.webp",
+   "images": [
+    "img/chaveiros-golfinho-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Dino Bebé Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#000000",
+    "#A6D713",
+    "#F0E7CA",
+    "#FFFFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-dino-bebe-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Dino Bebé Articulado",
+   "featured": false,
+   "code": "vtx-01-020",
+   "image": "img/chaveiros-dino-bebe-articulado.webp",
+   "images": [
+    "img/chaveiros-dino-bebe-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Elefante Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#736A65",
+    "#000000",
+    "#FFFCF6"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-elefante-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Elefante Articulado",
+   "featured": false,
+   "code": "vtx-01-021",
+   "image": "img/chaveiros-elefante-articulado.webp",
+   "images": [
+    "img/chaveiros-elefante-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Elefante Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#C0C0C0",
+    "#000000",
+    "#FFFFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-elefante-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Elefante Flexible",
+   "featured": false,
+   "code": "vtx-01-022",
+   "image": "img/chaveiros-elefante-flexivel.webp",
+   "images": [
+    "img/chaveiros-elefante-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Estegosaurio Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#00B707",
+    "#FD9222",
+    "#FEFFFD",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-estegossauro-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Estegosaurio Flexible",
+   "featured": false,
+   "code": "vtx-01-023",
+   "image": "img/chaveiros-estegossauro-flexivel.webp",
+   "images": [
+    "img/chaveiros-estegossauro-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Estrella de Mar Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FF80C0",
+    "#FF00FF",
+    "#FFFFFF",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-estrela-do-mar-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Estrella de Mar Flexible",
+   "featured": false,
+   "code": "vtx-01-024",
+   "image": "img/chaveiros-estrela-do-mar-flexivel.webp",
+   "images": [
+    "img/chaveiros-estrela-do-mar-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Flamenco Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#000000",
+    "#EFB6EE",
+    "#D8BD8B"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flamingo-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Flamenco Flexible",
+   "featured": false,
+   "code": "vtx-01-025",
+   "image": "img/chaveiros-flamingo-flexivel.webp",
+   "images": [
+    "img/chaveiros-flamingo-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Gatito de las Sombras Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#161616",
+    "#FDF4C4",
+    "#D4B1DD",
+    "#FFF144",
+    "#B58846"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-gatinho-das-sombras-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Gatito de las Sombras Flexible",
+   "featured": false,
+   "code": "vtx-01-026",
+   "image": "img/chaveiros-gatinho-das-sombras-flexivel.webp",
+   "images": [
+    "img/chaveiros-gatinho-das-sombras-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Gato Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#FFDCFF",
+    "#000000",
+    "#80FFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-gato-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Gato Flexible",
+   "featured": false,
+   "code": "vtx-01-027",
+   "image": "img/chaveiros-gato-flexivel.webp",
+   "images": [
+    "img/chaveiros-gato-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Gecko Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#E7CD9F",
+    "#000000",
+    "#FFAA81",
+    "#FFFFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-lagartixa-articulada",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Gecko Articulado",
+   "featured": false,
+   "code": "vtx-01-028",
+   "image": "img/chaveiros-lagartixa-articulada.webp",
+   "images": [
+    "img/chaveiros-lagartixa-articulada.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Gecko Crestado Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#DAA5C2",
+    "#000000",
+    "#00FFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-lagartixa-de-crista-articulada",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Gecko Crestado Articulado",
+   "featured": false,
+   "code": "vtx-01-029",
+   "image": "img/chaveiros-lagartixa-de-crista-articulada.webp",
+   "images": [
+    "img/chaveiros-lagartixa-de-crista-articulada.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Golden Retriever Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#E4BD68",
+    "#000000",
+    "#F5547C"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-golden-retrivier-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Golden Retriever Articulado",
+   "featured": true,
+   "code": "vtx-01-030",
+   "image": "img/chaveiros-golden-retrivier-articulado.webp",
+   "images": [
+    "img/chaveiros-golden-retrivier-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Hipopótamo Bebé Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#808080",
+    "#FFFFFF",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-bebe-hipopotamo-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Hipopótamo Bebé Articulado",
+   "featured": false,
+   "code": "vtx-01-031",
+   "image": "img/chaveiros-bebe-hipopotamo-articulado.webp",
+   "images": [
+    "img/chaveiros-bebe-hipopotamo-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Iguana Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#EDE812",
+    "#804040",
+    "#00FF00",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-iguana-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Iguana Flexible",
+   "featured": false,
+   "code": "vtx-01-032",
+   "image": "img/chaveiros-iguana-flexivel.webp",
+   "images": [
+    "img/chaveiros-iguana-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Jirafa Bebé",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFF00",
+    "#804000",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-baby-girafa",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Jirafa Bebé",
+   "featured": false,
+   "code": "vtx-01-033",
+   "image": "img/chaveiros-baby-girafa.webp",
+   "images": [
+    "img/chaveiros-baby-girafa.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Jirafa Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#F4EE2A"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-girafa-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Jirafa Flexible",
+   "featured": false,
+   "code": "vtx-01-034",
+   "image": "img/chaveiros-girafa-flexivel.webp",
+   "images": [
+    "img/chaveiros-girafa-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Lagarto Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-largato-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Lagarto Articulado",
+   "featured": false,
+   "code": "vtx-01-035",
+   "image": "img/chaveiros-largato-articulado.webp",
+   "images": [
+    "img/chaveiros-largato-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Loro Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FF4242",
+    "#FFDC51",
+    "#17A8FF",
+    "#FFFFFF",
+    "#13EC18",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-papagaio-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Loro Flexible",
+   "featured": false,
+   "code": "vtx-01-036",
+   "image": "img/chaveiros-papagaio-flexivel.webp",
+   "images": [
+    "img/chaveiros-papagaio-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Mantis Religiosa Articulada",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#B5D537",
+    "#DEEF00"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-louva-deus-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Mantis Religiosa Articulada",
+   "featured": false,
+   "code": "vtx-01-037",
+   "image": "img/chaveiros-louva-deus-articulado.webp",
+   "images": [
+    "img/chaveiros-louva-deus-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Mapache Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#000000",
+    "#C0C0C0",
+    "#FFFFFF",
+    "#9CA3AF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-guaxinim-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Mapache Flexible",
+   "featured": false,
+   "code": "vtx-01-038",
+   "image": "img/chaveiros-guaxinim-flexivel.webp",
+   "images": [
+    "img/chaveiros-guaxinim-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Mini Capibara Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#000000",
+    "#8B4A34",
+    "#E09C69",
+    "#FFFFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-mini-capivara-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Mini Capibara Flexible",
+   "featured": false,
+   "code": "vtx-01-039",
+   "image": "img/chaveiros-mini-capivara-flexivel.webp",
+   "images": [
+    "img/chaveiros-mini-capivara-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Mini Ratoncito Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFC6F1",
+    "#000000",
+    "#FFFFFF",
+    "#DB607E"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-mini-ratinho-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Mini Ratoncito Flexible",
+   "featured": false,
+   "code": "vtx-01-040",
+   "image": "img/chaveiros-mini-ratinho-flexivel.webp",
+   "images": [
+    "img/chaveiros-mini-ratinho-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Mini Águila",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#7C4B00",
+    "#FFFFFF",
+    "#F98C36",
+    "#161616"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-mini-aguia",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Mini Águila",
+   "featured": false,
+   "code": "vtx-01-041",
+   "image": "img/chaveiros-mini-aguia.webp",
+   "images": [
+    "img/chaveiros-mini-aguia.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Monito Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#814D37",
+    "#000000",
+    "#FFFFFF",
+    "#EAA177",
+    "#FFEB36"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-macaquinho-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Monito Articulado",
+   "featured": false,
+   "code": "vtx-01-042",
+   "image": "img/chaveiros-macaquinho-articulado.webp",
+   "images": [
+    "img/chaveiros-macaquinho-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Mono Bebé Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFDDC8",
+    "#1C140F",
+    "#FF8A8A"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-macaco-bebe-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Mono Bebé Articulado",
+   "featured": false,
+   "code": "vtx-01-043",
+   "image": "img/chaveiros-macaco-bebe-articulado.webp",
+   "images": [
+    "img/chaveiros-macaco-bebe-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Murciélago Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#7E5643",
+    "#F3B9C1",
+    "#000000",
+    "#FFFBE9"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-morcego-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Murciélago Articulado",
+   "featured": false,
+   "code": "vtx-01-044",
+   "image": "img/chaveiros-morcego-articulado.webp",
+   "images": [
+    "img/chaveiros-morcego-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Oveja Articulada",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#DAA5C2",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-ovelha-articulada",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Oveja Articulada",
+   "featured": false,
+   "code": "vtx-01-045",
+   "image": "img/chaveiros-ovelha-articulada.webp",
+   "images": [
+    "img/chaveiros-ovelha-articulada.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Panda Rojo",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#F6822A",
+    "#000000",
+    "#F7FCFE",
+    "#9F4127"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-panda-vermelho",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Panda Rojo",
+   "featured": false,
+   "code": "vtx-01-046",
+   "image": "img/chaveiros-panda-vermelho.webp",
+   "images": [
+    "img/chaveiros-panda-vermelho.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Perezoso Flexible",
+   "description": "Llavero flexible de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#DCB58D",
+    "#523C27",
+    "#F1E8D3",
+    "#161616"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-bicho-preguica-flexivel",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Perezoso Flexible",
+   "featured": false,
+   "code": "vtx-01-047",
+   "image": "img/chaveiros-bicho-preguica-flexivel.webp",
+   "images": [
+    "img/chaveiros-bicho-preguica-flexivel.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Perrito Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#A67C4F",
+    "#47291D",
+    "#000000",
+    "#FFFFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-cachorrinho-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Perrito Articulado",
+   "featured": true,
+   "code": "vtx-01-048",
+   "image": "img/chaveiros-cachorrinho-articulado.webp",
+   "images": [
+    "img/chaveiros-cachorrinho-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Perro Caniche",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#000000",
+    "#D3B7A7"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-dog-poodle",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Perro Caniche",
+   "featured": false,
+   "code": "vtx-01-049",
+   "image": "img/chaveiros-dog-poodle.webp",
+   "images": [
+    "img/chaveiros-dog-poodle.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Perro Pastor Alemán",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#D59642"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-dog-pastor-alemao",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Perro Pastor Alemán",
+   "featured": false,
+   "code": "vtx-01-050",
+   "image": "img/chaveiros-dog-pastor-alemao.webp",
+   "images": [
+    "img/chaveiros-dog-pastor-alemao.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Perro Salchicha",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#9D432C"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-dog-salsicha",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Perro Salchicha",
+   "featured": false,
+   "code": "vtx-01-051",
+   "image": "img/chaveiros-dog-salsicha.webp",
+   "images": [
+    "img/chaveiros-dog-salsicha.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Perro Salchicha 2",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#5A2914",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-dog-salsicha-2",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Perro Salchicha 2",
+   "featured": false,
+   "code": "vtx-01-052",
+   "image": "img/chaveiros-dog-salsicha-2.webp",
+   "images": [
+    "img/chaveiros-dog-salsicha-2.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Pez Koi Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FF0000",
+    "#000000",
+    "#FFFFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-peixe-koi-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Pez Koi Articulado",
+   "featured": false,
+   "code": "vtx-01-053",
+   "image": "img/chaveiros-peixe-koi-articulado.webp",
+   "images": [
+    "img/chaveiros-peixe-koi-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Pterodáctilo Bebé Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#C0C0C0",
+    "#400040"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-pterodactilo-bebe-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Pterodáctilo Bebé Articulado",
+   "featured": false,
+   "code": "vtx-01-054",
+   "image": "img/chaveiros-pterodactilo-bebe-articulado.webp",
+   "images": [
+    "img/chaveiros-pterodactilo-bebe-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Ranita Bebé",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FF8080",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-baby-frog",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Ranita Bebé",
+   "featured": false,
+   "code": "vtx-01-055",
+   "image": "img/chaveiros-baby-frog.webp",
+   "images": [
+    "img/chaveiros-baby-frog.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Ratón Bebé Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#A37821",
+    "#1D1D1D",
+    "#FCDBBA"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-baby-rato-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Ratón Bebé Articulado",
+   "featured": false,
+   "code": "vtx-01-056",
+   "image": "img/chaveiros-baby-rato-articulado.webp",
+   "images": [
+    "img/chaveiros-baby-rato-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Rinoceronte Bebé",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#999999",
+    "#161616"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-baby-rino",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Rinoceronte Bebé",
+   "featured": false,
+   "code": "vtx-01-057",
+   "image": "img/chaveiros-baby-rino.webp",
+   "images": [
+    "img/chaveiros-baby-rino.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Tiburoncito Tierno Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#069BBB",
+    "#FFFFFF",
+    "#000000"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-tubaraozinho-fofo-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Tiburoncito Tierno Articulado",
+   "featured": false,
+   "code": "vtx-01-058",
+   "image": "img/chaveiros-tubaraozinho-fofo-articulado.webp",
+   "images": [
+    "img/chaveiros-tubaraozinho-fofo-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Tiburón Blanco",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#526974",
+    "#9A9A9A",
+    "#000000",
+    "#FFFFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-tubarao-branco",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Tiburón Blanco",
+   "featured": false,
+   "code": "vtx-01-059",
+   "image": "img/chaveiros-tubarao-branco.webp",
+   "images": [
+    "img/chaveiros-tubarao-branco.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Tiburón Martillo Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#3C5884",
+    "#ABBFC7",
+    "#3F3F3F",
+    "#FFFFFF"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-tubarao-martelo-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Tiburón Martillo Articulado",
+   "featured": false,
+   "code": "vtx-01-060",
+   "image": "img/chaveiros-tubarao-martelo-articulado.webp",
+   "images": [
+    "img/chaveiros-tubarao-martelo-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero Tigre Articulado",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#FFD9EC",
+    "#FFFFFF",
+    "#400040"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-tigre-articulado",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero Tigre Articulado",
+   "featured": true,
+   "code": "vtx-01-061",
+   "image": "img/chaveiros-tigre-articulado.webp",
+   "images": [
+    "img/chaveiros-tigre-articulado.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Tortuga Articulada",
+   "description": "Llavero articulado de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#E4BD68",
+    "#00B1B7",
+    "#FFFFFF",
+    "#F4EE2A"
+   ],
+   "sellable": true,
+   "licence": "si",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-tartaruga-articulada",
+   "source_path": "Vortex 3D/sources/Catalogo/Tortuga Articulada",
+   "featured": false,
+   "code": "vtx-01-062",
+   "image": "img/chaveiros-tartaruga-articulada.webp",
+   "images": [
+    "img/chaveiros-tartaruga-articulada.webp"
+   ]
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Batman",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#A6A9AA",
+    "#FEC600",
+    "#F7E6DE"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-batman",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Batman",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-063"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Desdentao",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#161616",
+    "#CA0000",
+    "#91FF91"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-toothless",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Desdentao",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-064"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de El Chavo",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#00AE42",
+    "#164B35",
+    "#C12E1F",
+    "#6F5034",
+    "#F7E6DE",
+    "#E8DBB7"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-el-chavo",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de El Chavo",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-065"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Garfield",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#F4EE2A",
+    "#F98C36"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-garfield",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Garfield",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-066"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Goku",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#FF9016",
+    "#000000",
+    "#F7E6DE",
+    "#0056B8"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-goku",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Goku",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-067"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Harry Potter",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#F2E8F4",
+    "#8E9089",
+    "#FEC600",
+    "#6F5034",
+    "#F5547C"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-harry-potter",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Harry Potter",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-068"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Hulk",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#00AE42",
+    "#161616",
+    "#482960",
+    "#FFFFFF"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-hulk",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Hulk",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-069"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Jerry",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#AE835B",
+    "#E8DBB7",
+    "#000000",
+    "#E8AFCF",
+    "#C12E1F"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-jerry",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Jerry",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-070"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Jessie (Toy Story)",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#F4EE2A",
+    "#DE4343",
+    "#F7E6DE",
+    "#0056B8",
+    "#6F5034"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-jessie-toy-story",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Jessie (Toy Story)",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-071"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Luigi",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#FFDDBB",
+    "#974B00",
+    "#008000",
+    "#0080FF",
+    "#FFFF00"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-luigi",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Luigi",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-072"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Mickey",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#F7E6DE",
+    "#FEC600",
+    "#C12E1F"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-mickey",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Mickey",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-073"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Minion",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#007CF9",
+    "#FEC600"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-minion",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Minion",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-074"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Minnie",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#F5547C",
+    "#000000",
+    "#E8AFCF",
+    "#F7E6DE"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-minnie",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Minnie",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-075"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Naruto",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#F98C36",
+    "#8E9089",
+    "#FEC600",
+    "#000000",
+    "#EAD7EE"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-naruto",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Naruto",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-076"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Pantera Rosa",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#E8AFCF",
+    "#FE07A2",
+    "#FFECFF",
+    "#FFFF00",
+    "#000000"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-pink-panther",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Pantera Rosa",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-077"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Pikachu",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FEC600",
+    "#FFFFFF",
+    "#000000",
+    "#C12E1F",
+    "#9D432C"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-pikachu",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Pikachu",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-078"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Shrek",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#BECF00",
+    "#FFFFFF",
+    "#6F5034",
+    "#000000"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-shrek",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Shrek",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-079"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Spider-Man",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#F72323",
+    "#2850E0",
+    "#000000",
+    "#FFFFFF"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-spider-man",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Spider-Man",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-080"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Super Mario",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#2850E0",
+    "#000000",
+    "#F72323",
+    "#D4B1DD",
+    "#6F5034",
+    "#FFF144"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-super-mario",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Super Mario",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-081"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Tom",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#545454",
+    "#F55A74",
+    "#E8AFCF",
+    "#F7D959",
+    "#00AE42"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-tom",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Tom",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-082"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Vegeta",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#0086D6",
+    "#F7E6DE",
+    "#FEC600"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-vegeta",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Vegeta",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-083"
+  },
+  {
+   "category": "llaveros",
+   "name": "Llavero de Woody (Toy Story)",
+   "description": "Llavero con movimiento de 6 cm impreso en 3D, a todo color y listo para usar.",
+   "colors": [
+    "#FFFFFF",
+    "#000000",
+    "#FEC600",
+    "#0078BF",
+    "#6F5034",
+    "#F7E6DE",
+    "#9D2235"
+   ],
+   "sellable": false,
+   "licence": "no",
+   "source": "Maestro 3D",
+   "source_ref": "chaveiros-flexi-woody-toy-story",
+   "source_path": "Vortex 3D/sources/Catalogo/Llavero de Woody (Toy Story)",
+   "featured": false,
+   "image": null,
+   "images": [],
+   "code": "vtx-01-084"
+  },
+  {
+   "code": "vtx-02-001",
+   "category": "litofanias",
+   "name": "Litofanía con tu foto 10x10 cm",
+   "title": null,
+   "description": "Panel de 10 x 10 cm con tu foto y luz LED, hecha a pedido.",
+   "size_label": "10 x 10 cm",
+   "price": 14500,
+   "colors": [],
+   "facts": null,
+   "image": "img/lito-5.webp",
+   "images": [
+    "img/lito-5.webp"
+   ],
+   "illustrative": false,
+   "sellable": true,
+   "licence": "si",
+   "source": "Vortex 3D",
+   "source_ref": null,
+   "source_path": null,
+   "featured": false
+  },
+  {
+   "code": "vtx-02-002",
+   "category": "litofanias",
+   "name": "Litofanía con tu foto 15x10 cm",
+   "title": null,
+   "description": "Panel de 15 x 10 cm con tu foto y luz LED, hecha a pedido.",
+   "size_label": "15 x 10 cm",
+   "price": 18500,
+   "colors": [],
+   "facts": null,
+   "image": "img/lito-1.webp",
+   "images": [
+    "img/lito-1.webp"
+   ],
+   "illustrative": false,
+   "sellable": true,
+   "licence": "si",
+   "source": "Vortex 3D",
+   "source_ref": null,
+   "source_path": null,
+   "featured": true
+  },
+  {
+   "code": "vtx-02-003",
+   "category": "litofanias",
+   "name": "Litofanía con tu foto 20x15 cm",
+   "title": null,
+   "description": "Panel de 20 x 15 cm con tu foto y luz LED, hecha a pedido.",
+   "size_label": "20 x 15 cm",
+   "price": 24500,
+   "colors": [],
+   "facts": null,
+   "image": "img/lito-3.webp",
+   "images": [
+    "img/lito-3.webp"
+   ],
+   "illustrative": false,
+   "sellable": true,
+   "licence": "si",
+   "source": "Vortex 3D",
+   "source_ref": null,
+   "source_path": null,
+   "featured": false
+  },
+  {
+   "code": "vtx-02-004",
+   "category": "litofanias",
+   "name": "Litofanía con tu foto 30x20 cm",
+   "title": null,
+   "description": "Panel de 30 x 20 cm con tu foto y luz LED, hecha a pedido.",
+   "size_label": "30 x 20 cm",
+   "price": 36000,
+   "colors": [],
+   "facts": null,
+   "image": "img/lito-2.webp",
+   "images": [
+    "img/lito-2.webp"
+   ],
+   "illustrative": false,
+   "sellable": true,
+   "licence": "si",
+   "source": "Vortex 3D",
+   "source_ref": null,
+   "source_path": null,
+   "featured": false
+  },
+  {
+   "code": "vtx-02-005",
+   "category": "litofanias",
+   "name": "Lámpara litofanía cilíndrica 15 cm",
+   "title": "Lámpara cilíndrica",
+   "description": "Lámpara de 15 cm con tu foto y luz LED, hecha a pedido.",
+   "size_label": "15 cm",
+   "price": 22500,
+   "colors": [],
+   "facts": [
+    "Cilindro de 15 cm con tu foto alrededor",
+    "Luz LED adentro, la foto aparece al encenderla",
+    "Hecha a pedido: mínimo 4 días"
+   ],
+   "image": "img/lamp-cil.webp",
+   "images": [
+    "img/lamp-cil.webp"
+   ],
+   "illustrative": true,
+   "sellable": true,
+   "licence": "si",
+   "source": "Vortex 3D",
+   "source_ref": null,
+   "source_path": null,
+   "featured": false
+  },
+  {
+   "code": "vtx-02-006",
+   "category": "litofanias",
+   "name": "Lámpara de luna con tu foto 15 cm",
+   "title": "Lámpara de luna",
+   "description": "Lámpara de 15 cm con tu foto y luz LED, hecha a pedido.",
+   "size_label": "15 cm",
+   "price": 19500,
+   "colors": [],
+   "facts": [
+    "Luna de 15 cm con tu foto",
+    "Luz LED adentro, la foto aparece al encenderla",
+    "Hecha a pedido: mínimo 4 días"
+   ],
+   "image": "img/lamp-luna.webp",
+   "images": [
+    "img/lamp-luna.webp"
+   ],
+   "illustrative": true,
+   "sellable": true,
+   "licence": "si",
+   "source": "Vortex 3D",
+   "source_ref": null,
+   "source_path": null,
+   "featured": false
+  }
+ ]
+}
