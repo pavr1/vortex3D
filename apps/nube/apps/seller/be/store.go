@@ -1,0 +1,375 @@
+// Package be es la capa de negocio de Vortex Seller: acceso a PostgreSQL (con pgvector),
+// búsqueda por similitud, precios por cantidad y carga de datos iniciales.
+package be
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+var ErrNotFound = errors.New("no encontrado")
+
+type Store struct{ pool *pgxpool.Pool }
+
+func Open(ctx context.Context, url string) (*Store, error) {
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		return nil, err
+	}
+	cfg.MaxConns = 10
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		return nil, err
+	}
+	if err := pool.Ping(ctx); err != nil {
+		pool.Close()
+		return nil, err
+	}
+	return &Store{pool: pool}, nil
+}
+
+func (s *Store) Close()                         { s.pool.Close() }
+func (s *Store) Ping(ctx context.Context) error { return s.pool.Ping(ctx) }
+
+type Media struct {
+	Path         string `json:"path"`
+	Caption      string `json:"caption"`
+	Illustrative bool   `json:"illustrative"`
+}
+
+type Category struct {
+	Code        string  `json:"code"`
+	Slug        string  `json:"slug"`
+	Name        string  `json:"name"`
+	Description string  `json:"description"`
+	MadeToOrder bool    `json:"made_to_order"`
+	LeadDays    int     `json:"lead_days"`
+	Notice      string  `json:"notice,omitempty"`
+	Count       int     `json:"count"`
+	Cover       string  `json:"cover"`
+	FromPrice   int     `json:"from_price"`
+	Tiers       []Tier  `json:"tiers"`
+	Media       []Media `json:"media"`
+}
+
+type Product struct {
+	Code         string   `json:"code"`
+	Category     string   `json:"category"`
+	CategoryName string   `json:"category_name"`
+	Name         string   `json:"name"`
+	Title        string   `json:"title,omitempty"`
+	Description  string   `json:"description"`
+	SizeLabel    string   `json:"size_label,omitempty"`
+	Price        int      `json:"price"`       // precio de 1 unidad
+	FixedPrice   bool     `json:"fixed_price"` // true: no cambia con la cantidad
+	Colors       []string `json:"colors"`
+	Facts        []string `json:"facts"`
+	Image        string   `json:"image"`
+	Images       []string `json:"images"`
+	Illustrative bool     `json:"illustrative"`
+	Featured     bool     `json:"featured"`
+	MadeToOrder  bool     `json:"made_to_order"`
+	LeadDays     int      `json:"lead_days"`
+	Score        float64  `json:"score,omitempty"`
+}
+
+type Filter struct {
+	Category string
+	Q        string
+	Featured bool
+	Sort     string // "code" (default), "random", "featured"
+	Limit    int
+	Offset   int
+}
+
+const productSelect = `
+SELECT p.code, c.slug, c.name, p.name, COALESCE(p.title,''), p.description, COALESCE(p.size_label,''),
+  COALESCE(p.price, (SELECT t.unit_price FROM price_tiers t WHERE t.category_id=c.id ORDER BY t.min_qty LIMIT 1), 0),
+  p.price IS NOT NULL, p.colors, p.facts, COALESCE(p.image,''),
+  ARRAY(SELECT i.path FROM product_images i WHERE i.product_id=p.id ORDER BY i.position),
+  p.illustrative, p.featured, c.made_to_order, c.lead_days`
+
+func scanProduct(row pgx.Row, extra ...any) (Product, error) {
+	var p Product
+	dest := []any{&p.Code, &p.Category, &p.CategoryName, &p.Name, &p.Title, &p.Description, &p.SizeLabel,
+		&p.Price, &p.FixedPrice, &p.Colors, &p.Facts, &p.Image, &p.Images,
+		&p.Illustrative, &p.Featured, &p.MadeToOrder, &p.LeadDays}
+	if err := row.Scan(append(dest, extra...)...); err != nil {
+		return p, err
+	}
+	if p.Colors == nil {
+		p.Colors = []string{}
+	}
+	if p.Facts == nil {
+		p.Facts = []string{}
+	}
+	if p.Images == nil || len(p.Images) == 0 {
+		p.Images = []string{}
+		if p.Image != "" {
+			p.Images = []string{p.Image}
+		}
+	}
+	return p, nil
+}
+
+// Products lista modelos públicos (vendibles y activos) con filtros, búsqueda y paginación.
+// Devuelve también el total sin paginar.
+func (s *Store) Products(ctx context.Context, f Filter) ([]Product, int, error) {
+	if f.Limit <= 0 || f.Limit > 100 {
+		f.Limit = 20
+	}
+	if f.Offset < 0 {
+		f.Offset = 0
+	}
+	args := []any{}
+	arg := func(v any) string { args = append(args, v); return fmt.Sprintf("$%d", len(args)) }
+	where := []string{"p.sellable", "p.active", "c.active"}
+	if f.Category != "" {
+		where = append(where, "c.slug = "+arg(f.Category))
+	}
+	if f.Featured {
+		where = append(where, "p.featured")
+	}
+	scoreExpr := "0::float8"
+	order := "p.code"
+	q := strings.TrimSpace(f.Q)
+	if len(q) > 80 {
+		q = q[:80]
+	}
+	if q != "" {
+		like := arg("%" + escapeLike(q) + "%")
+		vec := arg(VectorLiteral(Embed(q)))
+		scoreExpr = fmt.Sprintf("COALESCE(1 - (p.embedding <=> %s::vector), 0)::float8", vec)
+		where = append(where, fmt.Sprintf("(p.code ILIKE %[1]s OR p.name ILIKE %[1]s OR p.description ILIKE %[1]s OR %[2]s >= %[3]f)", like, scoreExpr, MinScore))
+		order = fmt.Sprintf("(p.code ILIKE %[1]s OR p.name ILIKE %[1]s) DESC, score DESC, p.code", like)
+	} else {
+		switch f.Sort {
+		case "random":
+			order = "random()"
+		case "featured":
+			order = "p.featured DESC, p.code"
+		case "name":
+			order = "p.name, p.code"
+		case "name_desc":
+			order = "p.name DESC, p.code"
+		}
+	}
+	lim, off := arg(f.Limit), arg(f.Offset)
+	sql := productSelect + ", " + scoreExpr + " AS score, count(*) OVER() AS total FROM products p JOIN categories c ON c.id=p.category_id WHERE " +
+		strings.Join(where, " AND ") + " ORDER BY " + order + " LIMIT " + lim + " OFFSET " + off
+	rows, err := s.pool.Query(ctx, sql, args...)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer rows.Close()
+	out := []Product{}
+	total := 0
+	for rows.Next() {
+		var score float64
+		var t int
+		p, err := scanProduct(rows, &score, &t)
+		if err != nil {
+			return nil, 0, err
+		}
+		if q != "" {
+			p.Score = score
+		}
+		total = t
+		out = append(out, p)
+	}
+	return out, total, rows.Err()
+}
+
+// Product devuelve un modelo público por código.
+func (s *Store) Product(ctx context.Context, code string) (Product, error) {
+	row := s.pool.QueryRow(ctx, productSelect+" FROM products p JOIN categories c ON c.id=p.category_id WHERE p.code=$1 AND p.sellable AND p.active AND c.active", code)
+	p, err := scanProduct(row)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return p, ErrNotFound
+	}
+	return p, err
+}
+
+// Similar devuelve los modelos más parecidos (vecinos más cercanos con pgvector).
+func (s *Store) Similar(ctx context.Context, code string, limit int) ([]Product, error) {
+	if limit <= 0 || limit > 20 {
+		limit = 6
+	}
+	rows, err := s.pool.Query(ctx, productSelect+`, 0::float8, 0 FROM products p JOIN categories c ON c.id=p.category_id
+ WHERE p.sellable AND p.active AND c.active AND p.code <> $1 AND p.embedding IS NOT NULL
+ ORDER BY p.embedding <=> (SELECT embedding FROM products WHERE code=$1) LIMIT $2`, code, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Product{}
+	for rows.Next() {
+		var sc float64
+		var t int
+		p, err := scanProduct(rows, &sc, &t)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, p)
+	}
+	return out, rows.Err()
+}
+
+// Categories lista las categorías activas con conteo, precios por cantidad y galería.
+func (s *Store) Categories(ctx context.Context) ([]Category, error) {
+	rows, err := s.pool.Query(ctx, `
+SELECT c.id, c.code, c.slug, c.name, c.description, c.made_to_order, c.lead_days, COALESCE(c.notice,''),
+ (SELECT count(*) FROM products p WHERE p.category_id=c.id AND p.sellable AND p.active),
+ COALESCE((SELECT p.image FROM products p WHERE p.category_id=c.id AND p.sellable AND p.active AND p.image IS NOT NULL ORDER BY p.featured DESC, p.code LIMIT 1),''),
+ COALESCE((SELECT min(p.price) FROM products p WHERE p.category_id=c.id AND p.sellable AND p.active),0)
+FROM categories c WHERE c.active ORDER BY c.sort, c.code`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Category
+	ids := map[int]*Category{}
+	var order []int
+	minFixed := map[int]int{}
+	for rows.Next() {
+		var id, mf int
+		var c Category
+		if err := rows.Scan(&id, &c.Code, &c.Slug, &c.Name, &c.Description, &c.MadeToOrder, &c.LeadDays, &c.Notice, &c.Count, &c.Cover, &mf); err != nil {
+			return nil, err
+		}
+		c.Tiers, c.Media = []Tier{}, []Media{}
+		out = append(out, c)
+		order = append(order, id)
+		minFixed[id] = mf
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	for i, id := range order {
+		ids[id] = &out[i]
+	}
+	tr, err := s.pool.Query(ctx, `SELECT category_id, min_qty, unit_price FROM price_tiers ORDER BY category_id, min_qty`)
+	if err != nil {
+		return nil, err
+	}
+	for tr.Next() {
+		var id int
+		var t Tier
+		if err := tr.Scan(&id, &t.MinQty, &t.UnitPrice); err != nil {
+			tr.Close()
+			return nil, err
+		}
+		if c := ids[id]; c != nil {
+			c.Tiers = append(c.Tiers, t)
+		}
+	}
+	tr.Close()
+	mr, err := s.pool.Query(ctx, `SELECT category_id, path, caption, illustrative FROM category_media ORDER BY category_id, position`)
+	if err != nil {
+		return nil, err
+	}
+	for mr.Next() {
+		var id int
+		var m Media
+		if err := mr.Scan(&id, &m.Path, &m.Caption, &m.Illustrative); err != nil {
+			mr.Close()
+			return nil, err
+		}
+		if c := ids[id]; c != nil {
+			c.Media = append(c.Media, m)
+		}
+	}
+	mr.Close()
+	for _, id := range order {
+		c := ids[id]
+		if len(c.Tiers) > 0 {
+			c.FromPrice = c.Tiers[0].UnitPrice
+			for _, t := range c.Tiers {
+				if t.UnitPrice < c.FromPrice {
+					c.FromPrice = t.UnitPrice
+				}
+			}
+		} else {
+			c.FromPrice = minFixed[id]
+		}
+	}
+	return out, nil
+}
+
+// Settings devuelve los ajustes públicos (marca, WhatsApp, envío gratis...).
+func (s *Store) Settings(ctx context.Context) (map[string]json.RawMessage, error) {
+	rows, err := s.pool.Query(ctx, `SELECT key, value FROM settings`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]json.RawMessage{}
+	for rows.Next() {
+		var k string
+		var v []byte
+		if err := rows.Scan(&k, &v); err != nil {
+			return nil, err
+		}
+		out[k] = v
+	}
+	return out, rows.Err()
+}
+
+// Quote calcula el precio de un pedido con los precios de la base (la fuente de verdad).
+func (s *Store) Quote(ctx context.Context, items []QuoteItem) (Quote, error) {
+	if len(items) == 0 || len(items) > 100 {
+		return Quote{}, errors.New("pedido vacío o demasiado grande")
+	}
+	codes := make([]string, 0, len(items))
+	for _, it := range items {
+		if it.Qty < 1 || it.Qty > 99 {
+			return Quote{}, fmt.Errorf("cantidad inválida para %s", it.Code)
+		}
+		codes = append(codes, it.Code)
+	}
+	rows, err := s.pool.Query(ctx, `
+SELECT p.code, p.name, c.slug, p.price, c.made_to_order, c.lead_days,
+ COALESCE((SELECT json_agg(json_build_object('min_qty', t.min_qty, 'unit_price', t.unit_price)) FROM price_tiers t WHERE t.category_id=c.id), '[]'::json)
+FROM products p JOIN categories c ON c.id=p.category_id
+WHERE p.code = ANY($1) AND p.sellable AND p.active AND c.active`, codes)
+	if err != nil {
+		return Quote{}, err
+	}
+	defer rows.Close()
+	info := map[string]priceItem{}
+	for rows.Next() {
+		var pi priceItem
+		var tj []byte
+		if err := rows.Scan(&pi.Code, &pi.Name, &pi.Category, &pi.Fixed, &pi.MadeToOrder, &pi.LeadDays, &tj); err != nil {
+			return Quote{}, err
+		}
+		if err := json.Unmarshal(tj, &pi.Tiers); err != nil {
+			return Quote{}, err
+		}
+		info[pi.Code] = pi
+	}
+	if err := rows.Err(); err != nil {
+		return Quote{}, err
+	}
+	for _, it := range items {
+		if _, ok := info[it.Code]; !ok {
+			return Quote{}, fmt.Errorf("modelo no disponible: %s", it.Code)
+		}
+	}
+	free := 8000
+	var raw []byte
+	if err := s.pool.QueryRow(ctx, `SELECT value FROM settings WHERE key='free_shipping_min'`).Scan(&raw); err == nil {
+		_ = json.Unmarshal(raw, &free)
+	}
+	return buildQuote(items, info, free), nil
+}
+
+func escapeLike(s string) string {
+	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
+}

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vortex Seller</title>
+<meta name="claude:search" content="Tienda de catálogo de llaveros impresos en 3D para clientes de Costa Rica. Se busca y filtra el catálogo, se arma un carrito con precio por cantidad y se envía el pedido por WhatsApp. Estilo morado y turquesa sobre fondo claro u oscuro. También conocida como Vortex Seller o Vertex 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Paleta: tinta índigo, morado de marca, turquesa de acento, lavanda suave. Layout: cabecera fija, franja de precios, rejilla de tarjetas, panel de carrito lateral. */
+:root{
+  --bg:#faf9fe; --card:#ffffff; --soft:#f0ecfa; --ink:#1e1535; --muted:#645d7a;
+  --brand:#5b3fcc; --brand-ink:#ffffff; --teal:#1aa5ba; --line:#e2dcf2; --ok:#16875a; --shadow:0 6px 24px rgba(40,24,90,.10);
+  --f-display:'Outfit',system-ui,sans-serif; --f-body:'Lato',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#120d24; --card:#1c1535; --soft:#261d47; --ink:#f1eeff; --muted:#aaa2c8;
+    --brand:#8f78ff; --brand-ink:#120d24; --teal:#3cc6da; --line:#33295a; --ok:#47c795; --shadow:0 6px 24px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#120d24; --card:#1c1535; --soft:#261d47; --ink:#f1eeff; --muted:#aaa2c8;
+  --brand:#8f78ff; --brand-ink:#120d24; --teal:#3cc6da; --line:#33295a; --ok:#47c795; --shadow:0 6px 24px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums}
+
+/* Cabecera */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.brand b{font-family:var(--f-display);font-size:22px;font-weight:800;line-height:1}
+.brand small{display:block;color:var(--teal);font-weight:700;font-size:12px;margin-top:2px}
+.spacer{flex:1}
+.cart-btn{display:flex;align-items:center;gap:8px;background:var(--brand);color:var(--brand-ink);border:0;border-radius:999px;padding:10px 16px;font-weight:900}
+.cart-btn .cnt{background:var(--brand-ink);color:var(--brand);border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;padding:0 6px}
+
+/* Marquesina */
+.marq{overflow:hidden;background:var(--soft);padding:14px 0;border-bottom:1px solid var(--line)}
+.track{display:flex;width:max-content;animation:slide 70s linear infinite}
+.marq:hover .track,.marq:focus-within .track{animation-play-state:paused}
+.grp{display:flex;gap:12px;padding-right:12px}
+@keyframes slide{to{transform:translateX(-50%)}}
+.mi{width:128px;height:128px;border-radius:14px;overflow:hidden;flex:none;border:0;padding:0;background:var(--card);position:relative}
+.mi img{width:100%;height:100%;object-fit:cover}
+.mi span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(18,13,36,.78));text-align:left;line-height:1.2}
+
+/* Inicio: categorías */
+.home{padding:26px 16px 34px}
+.home h1{font-size:30px;font-weight:800}
+.lead{color:var(--muted);margin:6px 0 18px;max-width:60ch}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.cat{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:var(--shadow);min-width:0}
+.cat:hover{border-color:var(--brand)}
+.mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:16/10;gap:2px;background:var(--line)}
+.mosaic img{width:100%;height:100%;object-fit:cover}
+.cat .cb{padding:14px 16px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cat h2{font-size:22px}
+.cat p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.go{background:var(--brand);color:var(--brand-ink);border-radius:999px;padding:9px 16px;font-weight:900;white-space:nowrap}
+.soon{color:var(--muted);margin-top:16px;font-size:15px}
+.crumbs{padding-top:18px}
+.crumbs a{color:var(--brand);font-weight:900;text-decoration:none}
+.crumbs h1{font-size:30px;font-weight:800;margin-top:6px}
+a.brand{text-decoration:none;color:inherit}
+
+/* Litofanías */
+.lito-note{background:linear-gradient(120deg,var(--brand),#7a5cf0);color:#fff;border-radius:16px;padding:16px 18px;display:grid;gap:4px;margin:6px 0 18px}
+.lito-note b.t{font-family:var(--f-display);font-size:24px;font-weight:800}
+.lito-note span{opacity:.96;max-width:70ch}
+.gh{font-size:20px;margin:6px 0 10px}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 12px;margin-bottom:10px}
+.gal button{flex:0 0 min(320px,80%);height:300px;scroll-snap-align:start;border:0;padding:0;border-radius:14px;overflow:hidden;background:#130e2a;min-width:0}
+.gal img{width:100%;height:100%;object-fit:contain}
+.cap{color:var(--muted);font-size:14px;margin:-2px 0 14px}
+.card.lito .ph{background:#130e2a}
+.card.lito .ph img{object-fit:contain}
+.tag2{position:absolute;left:10px;bottom:10px;background:rgba(18,13,36,.78);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
+.tag{position:absolute;left:10px;top:10px;background:var(--brand);color:var(--brand-ink);font-size:12px;font-weight:900;border-radius:999px;padding:4px 10px}
+.warn{background:var(--soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 12px;font-size:14px}
+.steps.mini{margin:6px 0 22px}
+.line .lp{font-size:13px;color:var(--muted)}
+
+/* Franja de precios */
+.strip{padding:18px 0 6px}
+.strip .grid{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.tiers{background:var(--soft);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;align-items:end}
+.tiers h2{grid-column:1/-1;font-size:15px;color:var(--muted);font-weight:700;font-family:var(--f-body)}
+.tier b{display:block;font-family:var(--f-display);font-size:26px;font-weight:800}
+.tier span{color:var(--muted);font-size:14px}
+.ship{background:linear-gradient(120deg,var(--teal),var(--brand));color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center}
+.ship b{font-family:var(--f-display);font-size:22px;font-weight:800}
+.ship span{font-size:14px;opacity:.95}
+
+/* Barra de herramientas */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0}
+.search{flex:1 1 240px;min-width:0;position:relative}
+.search input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sort{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:inherit}
+.count{color:var(--muted);font-size:14px;margin:0 0 10px}
+
+/* Tarjetas */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card .ph{position:relative;aspect-ratio:1/1;background:var(--soft);border:0;padding:0;width:100%}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:17px;font-weight:700;line-height:1.2}
+.code{color:var(--muted);font-size:12px;letter-spacing:.04em}
+.sw{display:flex;gap:4px;align-items:center}
+.sw i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);display:inline-block}
+.sw em{font-style:normal;font-size:12px;color:var(--muted);margin-left:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.price b{font-family:var(--f-display);font-size:20px;font-weight:800}
+.price small{display:block;color:var(--muted);font-size:12px}
+.add{background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:9px 14px;font-weight:900}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{background:var(--soft);border:0;width:34px;height:34px;font-size:18px;font-weight:900}
+.step span{min-width:30px;text-align:center;font-weight:900}
+.empty{padding:40px 0;color:var(--muted);text-align:center}
+
+/* Cómo pedir */
+.how{background:var(--soft);padding:32px 0 44px}
+.how h2{font-size:26px;margin-bottom:16px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;counter-reset:s}
+.steps li{background:var(--card);border-radius:14px;padding:14px 16px 14px 56px;position:relative;counter-increment:s;min-height:64px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:900}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:14px}
+footer{padding:20px 0 40px;color:var(--muted);font-size:14px}
+
+/* Detalle y carrito */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:18px;box-shadow:var(--shadow);max-width:min(760px,calc(100vw - 24px));width:100%}
+dialog::backdrop{background:rgba(18,13,36,.6)}
+.det{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.det .pic{background:var(--soft)}
+.det .pic img{width:100%;height:100%;object-fit:cover;aspect-ratio:1/1}
+.det .info{padding:22px;display:flex;flex-direction:column;gap:12px}
+.det h2{font-size:26px;line-height:1.1}
+.det p{margin:0;color:var(--muted)}
+.close{position:absolute;right:10px;top:10px;background:var(--card);border:1px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:18px}
+.facts{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}
+.facts li::before{content:"✓ ";color:var(--ok);font-weight:900}
+
+aside.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--card);box-shadow:var(--shadow);z-index:40;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s ease;border-left:1px solid var(--line)}
+aside.drawer.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(18,13,36,.5);z-index:30;display:none}
+.scrim.open{display:block}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:22px}
+.lines{flex:1;overflow:auto;padding:8px 18px}
+.line{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line img{width:64px;height:64px;border-radius:10px;object-fit:cover}
+.line h3{font-size:15px;font-weight:700}
+.line .r{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:8px}
+.rm{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px}
+.df{border-top:1px solid var(--line);padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.sum{display:flex;justify-content:space-between;gap:8px}
+.sum.t{font-family:var(--f-display);font-size:22px;font-weight:800}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--brand));width:0;transition:width .25s}
+.hint{font-size:13px;color:var(--muted)}
+.hint.ok{color:var(--ok);font-weight:700}
+.df input{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;width:100%}
+.wa{display:block;text-align:center;background:#1fa855;color:#fff;border-radius:12px;padding:13px;font-weight:900;text-decoration:none}
+.wa[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.ghost{background:var(--soft);border:0;border-radius:10px;padding:10px;font-weight:700}
+.msg{font-size:13px;color:var(--muted)}
+
+@media (max-width:720px){
+  .strip .grid{grid-template-columns:1fr}
+  .det{grid-template-columns:1fr}
+  .tier b{font-size:22px}
+  .brand small{display:none}
+}
+@media (prefers-reduced-motion:reduce){aside.drawer,.bar i{transition:none}.track{animation:none}.marq{overflow-x:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="Ir al inicio de Vertex 3D">
+      <img src="Logo/Logo.jpeg" alt="Logo de Vertex 3D" width="40" height="40">
+      <div><b>Vertex 3D</b><small>Impresiones en 3D</small></div>
+    </a>
+    <div class="spacer"></div>
+    <button class="cart-btn" id="openCart" type="button" aria-label="Abrir mi pedido">
+      <span>Mi pedido</span><span class="cnt num" id="cartCnt">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="marq" aria-label="Algunos de nuestros modelos"><div class="track" id="track"></div></section>
+
+<main>
+<div id="viewHome">
+  <section class="wrap home">
+    <h1>Elegí una categoría</h1>
+    <p class="lead">Impresiones en 3D hechas a mano en Costa Rica. Envío gratis en compras desde ₡8,000.</p>
+    <div class="cats" id="cats"></div>
+    <p class="soon">Pronto más categorías. ¿Buscás algo en especial? Escribinos al WhatsApp <span class="num">6103-3136</span>.</p>
+  </section>
+</div>
+
+<div id="viewCat" hidden>
+<div class="wrap crumbs"><a href="#inicio">← Todas las categorías</a><h1 id="catTitle"></h1></div>
+<div id="llTop"><section class="strip">
+  <div class="wrap grid">
+    <div class="tiers" id="tiers" aria-label="Precios por cantidad"></div>
+    <div class="ship" id="ship"></div>
+  </div>
+</section>
+</div>
+
+<section class="wrap" aria-label="Catálogo">
+  <div id="litoTop" hidden>
+    <div class="lito-note" id="litoNote"></div>
+    <h2 class="gh">Así se ven, encendidas</h2>
+    <p class="cap">Ejemplos reales de litofanías hechas por nosotros. La foto se ve al encender la luz.</p>
+    <div class="gal" id="gal"></div>
+    <h2 class="gh">Elegí el tamaño</h2>
+  </div>
+  <div id="llTools">
+  <div class="tools">
+    <div class="search"><label for="q" class="hint" style="position:absolute;left:-9999px">Buscar llavero</label><input id="q" type="search" placeholder="Buscá por nombre o código, por ejemplo: perro" autocomplete="off"></div>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
+    <label for="sort" class="hint" style="position:absolute;left:-9999px">Ordenar</label>
+    <select id="sort" class="sort"><option value="az">Orden A–Z</option><option value="za">Orden Z–A</option></select>
+  </div>
+  <p class="count num" id="count"></p>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div id="more" style="height:1px"></div>
+  <p class="empty" id="err" hidden>No pudimos cargar los modelos. Revisá tu conexión e intentá de nuevo.</p>
+  <div id="litoSteps" hidden>
+    <h2 class="gh" style="margin-top:22px">¿Cómo funciona?</h2>
+    <ol class="steps mini">
+      <li><b>Elegí el tamaño</b><span>Agregalo a Mi pedido y envialo por WhatsApp.</span></li>
+      <li><b>Mandanos tu foto</b><span>Por el mismo chat. Entre más nítida, mejor se ve.</span></li>
+      <li><b>Confirmamos y empezamos</b><span>Pagás el 50%, la imprimimos (<span data-lead>mínimo 4 días</span>) y te mandamos fotos y videos.</span></li>
+    </ol>
+  </div>
+  <noscript><p class="empty">Necesitás activar JavaScript para ver el catálogo.</p></noscript>
+  <p class="empty" id="empty" hidden>No encontramos llaveros con esa búsqueda. Probá con otra palabra.</p>
+</section>
+</div>
+
+<section class="how">
+  <div class="wrap">
+    <h2>¿Cómo pedir?</h2>
+    <ol class="steps">
+      <li><b>Elegí tus llaveros</b><span>Agregalos a Mi pedido y mandanos el pedido por WhatsApp.</span></li>
+      <li><b>Esperá nuestra confirmación</b><span>Te confirmamos disponibilidad y tiempo de entrega.</span></li>
+      <li><b>Pagá el 50% para empezar</b><span>Te damos los datos de pago; mandá el comprobante y empezamos a imprimir.</span></li>
+      <li><b>Mandá tus datos de envío</b><span>Nombre, cédula, teléfono, provincia, cantón, distrito y dirección con señas.</span></li>
+      <li><b>Mirá tu pieza terminada</b><span>Te mandamos fotos y videos antes de enviarla.</span></li>
+      <li><b>Cancelá el otro 50%</b><span>Lo enviamos por Correos de CR.</span></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Vertex 3D · WhatsApp <span class="num">6103-3136</span> · ¿Tenés otra idea? Contamos con miles de modelos, escribinos.</div></footer>
+
+<dialog id="dlg" aria-label="Detalle del llavero"></dialog>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Mi pedido" aria-hidden="true">
+  <div class="dh"><h2>Mi pedido</h2><button class="close" style="position:static" id="closeCart" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="lines" id="lines"></div>
+  <div class="df" id="df"></div>
+</aside>
+
+<script src="app.js" defer></script>
+</body>
+</html>

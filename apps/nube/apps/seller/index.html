@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vortex Seller</title>
+<meta name="claude:search" content="Tienda de catálogo de llaveros impresos en 3D para clientes de Costa Rica. Se busca y filtra el catálogo, se arma un carrito con precio por cantidad y se envía el pedido por WhatsApp. Estilo morado y turquesa sobre fondo claro u oscuro. También conocida como Vortex Seller o Vertex 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Paleta: tinta índigo, morado de marca, turquesa de acento, lavanda suave. Layout: cabecera fija, franja de precios, rejilla de tarjetas, panel de carrito lateral. */
+:root{
+  --bg:#faf9fe; --card:#ffffff; --soft:#f0ecfa; --ink:#1e1535; --muted:#645d7a;
+  --brand:#5b3fcc; --brand-ink:#ffffff; --teal:#1aa5ba; --line:#e2dcf2; --ok:#16875a; --shadow:0 6px 24px rgba(40,24,90,.10);
+  --f-display:'Outfit',system-ui,sans-serif; --f-body:'Lato',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#120d24; --card:#1c1535; --soft:#261d47; --ink:#f1eeff; --muted:#aaa2c8;
+    --brand:#8f78ff; --brand-ink:#120d24; --teal:#3cc6da; --line:#33295a; --ok:#47c795; --shadow:0 6px 24px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#120d24; --card:#1c1535; --soft:#261d47; --ink:#f1eeff; --muted:#aaa2c8;
+  --brand:#8f78ff; --brand-ink:#120d24; --teal:#3cc6da; --line:#33295a; --ok:#47c795; --shadow:0 6px 24px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums}
+
+/* Cabecera */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.brand b{font-family:var(--f-display);font-size:22px;font-weight:800;line-height:1}
+.brand small{display:block;color:var(--teal);font-weight:700;font-size:12px;margin-top:2px}
+.spacer{flex:1}
+.cart-btn{display:flex;align-items:center;gap:8px;background:var(--brand);color:var(--brand-ink);border:0;border-radius:999px;padding:10px 16px;font-weight:900}
+.cart-btn .cnt{background:var(--brand-ink);color:var(--brand);border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;padding:0 6px}
+
+/* Marquesina */
+.marq{overflow:hidden;background:var(--soft);padding:14px 0;border-bottom:1px solid var(--line)}
+.track{display:flex;width:max-content;animation:slide 70s linear infinite}
+.marq:hover .track,.marq:focus-within .track{animation-play-state:paused}
+.grp{display:flex;gap:12px;padding-right:12px}
+@keyframes slide{to{transform:translateX(-50%)}}
+.mi{width:128px;height:128px;border-radius:14px;overflow:hidden;flex:none;border:0;padding:0;background:var(--card);position:relative}
+.mi img{width:100%;height:100%;object-fit:cover}
+.mi span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(18,13,36,.78));text-align:left;line-height:1.2}
+
+/* Inicio: categorías */
+.home{padding:26px 16px 34px}
+.home h1{font-size:30px;font-weight:800}
+.lead{color:var(--muted);margin:6px 0 18px;max-width:60ch}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.cat{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:var(--shadow);min-width:0}
+.cat:hover{border-color:var(--brand)}
+.mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:16/10;gap:2px;background:var(--line)}
+.mosaic img{width:100%;height:100%;object-fit:cover}
+.cat .cb{padding:14px 16px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cat h2{font-size:22px}
+.cat p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.go{background:var(--brand);color:var(--brand-ink);border-radius:999px;padding:9px 16px;font-weight:900;white-space:nowrap}
+.soon{color:var(--muted);margin-top:16px;font-size:15px}
+.crumbs{padding-top:18px}
+.crumbs a{color:var(--brand);font-weight:900;text-decoration:none}
+.crumbs h1{font-size:30px;font-weight:800;margin-top:6px}
+a.brand{text-decoration:none;color:inherit}
+
+/* Litofanías */
+.lito-note{background:linear-gradient(120deg,var(--brand),#7a5cf0);color:#fff;border-radius:16px;padding:16px 18px;display:grid;gap:4px;margin:6px 0 18px}
+.lito-note b.t{font-family:var(--f-display);font-size:24px;font-weight:800}
+.lito-note span{opacity:.96;max-width:70ch}
+.gh{font-size:20px;margin:6px 0 10px}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 12px;margin-bottom:10px}
+.gal button{flex:0 0 min(320px,80%);height:300px;scroll-snap-align:start;border:0;padding:0;border-radius:14px;overflow:hidden;background:#130e2a;min-width:0}
+.gal img{width:100%;height:100%;object-fit:contain}
+.cap{color:var(--muted);font-size:14px;margin:-2px 0 14px}
+.card.lito .ph{background:#130e2a}
+.card.lito .ph img{object-fit:contain}
+.tag2{position:absolute;left:10px;bottom:10px;background:rgba(18,13,36,.78);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
+.tag{position:absolute;left:10px;top:10px;background:var(--brand);color:var(--brand-ink);font-size:12px;font-weight:900;border-radius:999px;padding:4px 10px}
+.warn{background:var(--soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 12px;font-size:14px}
+.steps.mini{margin:6px 0 22px}
+.line .lp{font-size:13px;color:var(--muted)}
+
+/* Franja de precios */
+.strip{padding:18px 0 6px}
+.strip .grid{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.tiers{background:var(--soft);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;align-items:end}
+.tiers h2{grid-column:1/-1;font-size:15px;color:var(--muted);font-weight:700;font-family:var(--f-body)}
+.tier b{display:block;font-family:var(--f-display);font-size:26px;font-weight:800}
+.tier span{color:var(--muted);font-size:14px}
+.ship{background:linear-gradient(120deg,var(--teal),var(--brand));color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center}
+.ship b{font-family:var(--f-display);font-size:22px;font-weight:800}
+.ship span{font-size:14px;opacity:.95}
+
+/* Barra de herramientas */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0}
+.search{flex:1 1 240px;min-width:0;position:relative}
+.search input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sort{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:inherit}
+.count{color:var(--muted);font-size:14px;margin:0 0 10px}
+
+/* Tarjetas */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card .ph{position:relative;aspect-ratio:1/1;background:var(--soft);border:0;padding:0;width:100%}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:17px;font-weight:700;line-height:1.2}
+.code{color:var(--muted);font-size:12px;letter-spacing:.04em}
+.sw{display:flex;gap:4px;align-items:center}
+.sw i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);display:inline-block}
+.sw em{font-style:normal;font-size:12px;color:var(--muted);margin-left:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.price b{font-family:var(--f-display);font-size:20px;font-weight:800}
+.price small{display:block;color:var(--muted);font-size:12px}
+.add{background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:9px 14px;font-weight:900}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{background:var(--soft);border:0;width:34px;height:34px;font-size:18px;font-weight:900}
+.step span{min-width:30px;text-align:center;font-weight:900}
+.empty{padding:40px 0;color:var(--muted);text-align:center}
+
+/* Cómo pedir */
+.how{background:var(--soft);padding:32px 0 44px}
+.how h2{font-size:26px;margin-bottom:16px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;counter-reset:s}
+.steps li{background:var(--card);border-radius:14px;padding:14px 16px 14px 56px;position:relative;counter-increment:s;min-height:64px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:900}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:14px}
+footer{padding:20px 0 40px;color:var(--muted);font-size:14px}
+
+/* Detalle y carrito */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:18px;box-shadow:var(--shadow);max-width:min(760px,calc(100vw - 24px));width:100%}
+dialog::backdrop{background:rgba(18,13,36,.6)}
+.det{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.det .pic{background:var(--soft)}
+.det .pic img{width:100%;height:100%;object-fit:cover;aspect-ratio:1/1}
+.det .info{padding:22px;display:flex;flex-direction:column;gap:12px}
+.det h2{font-size:26px;line-height:1.1}
+.det p{margin:0;color:var(--muted)}
+.close{position:absolute;right:10px;top:10px;background:var(--card);border:1px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:18px}
+.facts{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}
+.facts li::before{content:"✓ ";color:var(--ok);font-weight:900}
+
+aside.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--card);box-shadow:var(--shadow);z-index:40;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s ease;border-left:1px solid var(--line)}
+aside.drawer.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(18,13,36,.5);z-index:30;display:none}
+.scrim.open{display:block}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:22px}
+.lines{flex:1;overflow:auto;padding:8px 18px}
+.line{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line img{width:64px;height:64px;border-radius:10px;object-fit:cover}
+.line h3{font-size:15px;font-weight:700}
+.line .r{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:8px}
+.rm{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px}
+.df{border-top:1px solid var(--line);padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.sum{display:flex;justify-content:space-between;gap:8px}
+.sum.t{font-family:var(--f-display);font-size:22px;font-weight:800}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--brand));width:0;transition:width .25s}
+.hint{font-size:13px;color:var(--muted)}
+.hint.ok{color:var(--ok);font-weight:700}
+.df input{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;width:100%}
+.wa{display:block;text-align:center;background:#1fa855;color:#fff;border-radius:12px;padding:13px;font-weight:900;text-decoration:none}
+.wa[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.ghost{background:var(--soft);border:0;border-radius:10px;padding:10px;font-weight:700}
+.msg{font-size:13px;color:var(--muted)}
+
+@media (max-width:720px){
+  .strip .grid{grid-template-columns:1fr}
+  .det{grid-template-columns:1fr}
+  .tier b{font-size:22px}
+  .brand small{display:none}
+}
+@media (prefers-reduced-motion:reduce){aside.drawer,.bar i{transition:none}.track{animation:none}.marq{overflow-x:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="Ir al inicio de Vertex 3D">
+      <img src="Logo/Logo.jpeg" alt="Logo de Vertex 3D" width="40" height="40">
+      <div><b>Vertex 3D</b><small>Impresiones en 3D</small></div>
+    </a>
+    <div class="spacer"></div>
+    <button class="cart-btn" id="openCart" type="button" aria-label="Abrir mi pedido">
+      <span>Mi pedido</span><span class="cnt num" id="cartCnt">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="marq" aria-label="Algunos de nuestros modelos"><div class="track" id="track"></div></section>
+
+<main>
+<div id="viewHome">
+  <section class="wrap home">
+    <h1>Elegí una categoría</h1>
+    <p class="lead">Impresiones en 3D hechas a mano en Costa Rica. Envío gratis en compras desde ₡8,000.</p>
+    <div class="cats" id="cats"></div>
+    <p class="soon">Pronto más categorías. ¿Buscás algo en especial? Escribinos al WhatsApp <span class="num">6103-3136</span>.</p>
+  </section>
+</div>
+
+<div id="viewCat" hidden>
+<div class="wrap crumbs"><a href="#inicio">← Todas las categorías</a><h1 id="catTitle"></h1></div>
+<div id="llTop"><section class="strip">
+  <div class="wrap grid">
+    <div class="tiers" aria-label="Precios de llaveros de 6 cm">
+      <h2>Llaveros de 6 cm, mientras más pedís, menos pagás</h2>
+      <div class="tier"><b class="num">₡3,000</b><span>1 llavero</span></div>
+      <div class="tier"><b class="num">₡2,500</b><span>2 a 3, cada uno</span></div>
+      <div class="tier"><b class="num">₡2,000</b><span>4 o más, cada uno</span></div>
+    </div>
+    <div class="ship"><b>Envío gratis</b><span>en compras desde ₡8,000</span></div>
+  </div>
+</section>
+</div>
+
+<section class="wrap" aria-label="Catálogo">
+  <div id="litoTop" hidden>
+    <div class="lito-note"><b class="t">Hecha a pedido con tu foto</b><span>Cada litofanía es personalizada: se imprime después de que pedís y tarda <b>mínimo 4 días</b>. Si la necesitás para una fecha especial, escribinos con tiempo.</span></div>
+    <h2 class="gh">Así se ven, encendidas</h2>
+    <p class="cap">Ejemplos reales de litofanías hechas por nosotros. La foto se ve al encender la luz.</p>
+    <div class="gal" id="gal"></div>
+    <h2 class="gh">Elegí el tamaño</h2>
+  </div>
+  <div id="llTools">
+  <div class="tools">
+    <div class="search"><label for="q" class="hint" style="position:absolute;left:-9999px">Buscar llavero</label><input id="q" type="search" placeholder="Buscá por nombre o código, por ejemplo: perro" autocomplete="off"></div>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
+    <label for="sort" class="hint" style="position:absolute;left:-9999px">Ordenar</label>
+    <select id="sort" class="sort"><option value="az">Orden A–Z</option><option value="za">Orden Z–A</option></select>
+  </div>
+  <p class="count num" id="count"></p>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div id="litoSteps" hidden>
+    <h2 class="gh" style="margin-top:22px">¿Cómo funciona?</h2>
+    <ol class="steps mini">
+      <li><b>Elegí el tamaño</b><span>Agregalo a Mi pedido y envialo por WhatsApp.</span></li>
+      <li><b>Mandanos tu foto</b><span>Por el mismo chat. Entre más nítida, mejor se ve.</span></li>
+      <li><b>Confirmamos y empezamos</b><span>Pagás el 50%, la imprimimos (mínimo 4 días) y te mandamos fotos y videos.</span></li>
+    </ol>
+  </div>
+  <noscript><p class="empty">Necesitás activar JavaScript para ver el catálogo.</p></noscript>
+  <p class="empty" id="empty" hidden>No encontramos llaveros con esa búsqueda. Probá con otra palabra.</p>
+</section>
+</div>
+
+<section class="how">
+  <div class="wrap">
+    <h2>¿Cómo pedir?</h2>
+    <ol class="steps">
+      <li><b>Elegí tus llaveros</b><span>Agregalos a Mi pedido y mandanos el pedido por WhatsApp.</span></li>
+      <li><b>Esperá nuestra confirmación</b><span>Te confirmamos disponibilidad y tiempo de entrega.</span></li>
+      <li><b>Pagá el 50% para empezar</b><span>Te damos los datos de pago; mandá el comprobante y empezamos a imprimir.</span></li>
+      <li><b>Mandá tus datos de envío</b><span>Nombre, cédula, teléfono, provincia, cantón, distrito y dirección con señas.</span></li>
+      <li><b>Mirá tu pieza terminada</b><span>Te mandamos fotos y videos antes de enviarla.</span></li>
+      <li><b>Cancelá el otro 50%</b><span>Lo enviamos por Correos de CR.</span></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Vertex 3D · WhatsApp <span class="num">6103-3136</span> · ¿Tenés otra idea? Contamos con miles de modelos, escribinos.</div></footer>
+
+<dialog id="dlg" aria-label="Detalle del llavero"></dialog>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Mi pedido" aria-hidden="true">
+  <div class="dh"><h2>Mi pedido</h2><button class="close" style="position:static" id="closeCart" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="lines" id="lines"></div>
+  <div class="df" id="df"></div>
+</aside>
+
+<script>
+window.addEventListener('error',function(e){var c=document.getElementById('count');if(c){c.style.color='#c0392b';c.textContent='Error al cargar el catálogo: '+e.message;}});
+(function(){'use strict';
+/*DATA*/
+const CATALOG = [{"slug": "chaveiros-abelha-articulada", "name": "Llavero Abeja Articulada", "colors": ["#F7ED00", "#000000", "#FFFFFF"], "code": "vtx-01-001"}, {"slug": "chaveiros-articulating-axolotl", "name": "Llavero Ajolote Articulado", "colors": ["#FF8BDE", "#AB1418", "#000000", "#FCFFFF"], "code": "vtx-01-002"}, {"slug": "chaveiros-esquilo-flexivel", "name": "Llavero Ardilla Flexible", "colors": ["#9D432C", "#161616", "#E4BD68", "#FFFFFF"], "code": "vtx-01-003"}, {"slug": "chaveiros-esquilo-flexivel-2", "name": "Llavero Ardilla Flexible 2", "colors": ["#C12E1E", "#FFFFFF", "#000000"], "code": "vtx-01-004"}, {"slug": "chaveiros-baby-lesma-flexivel", "name": "Llavero Babosa Bebé Flexible", "colors": ["#755F51", "#000000", "#B1937A"], "code": "vtx-01-005"}, {"slug": "chaveiros-bison-articulated", "name": "Llavero Bisonte Articulado", "colors": ["#905A3C", "#3E2316", "#FFC477", "#000000"], "code": "vtx-01-006"}, {"slug": "chaveiros-coruja-articulada", "name": "Llavero Búho Articulado", "colors": [], "code": "vtx-01-007"}, {"slug": "chaveiros-cacatua-flexivel", "name": "Llavero Cacatúa Flexible", "colors": [], "code": "vtx-01-008"}, {"slug": "chaveiros-spider-skull-flexi", "name": "Llavero Calavera Araña Flexible", "colors": ["#161616", "#D3C5A3", "#808080"], "code": "vtx-01-009"}, {"slug": "chaveiros-canguru-articulado", "name": "Llavero Canguro Articulado", "colors": ["#DAA56B", "#000000", "#825B2C", "#FFF9F2"], "code": "vtx-01-010"}, {"slug": "chaveiros-capivara-flexivel", "name": "Llavero Capibara Flexible", "colors": ["#D79264", "#FFFFFF", "#000000", "#84593E", "#FF8040"], "code": "vtx-01-011"}, {"slug": "chaveiros-porquinho-flexivel", "name": "Llavero Cerdito Flexible", "colors": ["#FFC6F1", "#000000", "#FFFFFF", "#DB607E"], "code": "vtx-01-012"}, {"slug": "chaveiros-cervo-articulado", "name": "Llavero Ciervo Articulado", "colors": ["#FFFFFF", "#DAA5C2", "#000000", "#EC0000"], "code": "vtx-01-013"}, {"slug": "chaveiros-passaro-colibri-flexivel", "name": "Llavero Colibrí Flexible", "colors": [], "code": "vtx-01-014"}, {"slug": "chaveiros-coelho-articulado", "name": "Llavero Conejo Articulado", "colors": ["#AD794C", "#FFFFED", "#FFB6F4", "#000000"], "code": "vtx-01-015"}, {"slug": "chaveiros-filhote-de-bagre-articulado", "name": "Llavero Cría de Bagre Articulada", "colors": ["#C0C0C0", "#000000"], "code": "vtx-01-016"}, {"slug": "chaveiros-flexi-albert-einstein", "name": "Llavero de Albert Einstein", "colors": ["#E8AFCF", "#6F5034", "#FFFFFF", "#000000", "#F5547C"], "code": "vtx-01-017"}, {"slug": "chaveiros-flexi-jesus", "name": "Llavero de Jesús", "colors": ["#FFFFFF", "#D4B1DD", "#F72323", "#7C4B00", "#FFFF00", "#000000"], "code": "vtx-01-018"}, {"slug": "chaveiros-golfinho-flexivel", "name": "Llavero Delfín Flexible", "colors": ["#898989", "#FFFFFF", "#161616"], "code": "vtx-01-019"}, {"slug": "chaveiros-dino-bebe-articulado", "name": "Llavero Dino Bebé Articulado", "colors": ["#000000", "#A6D713", "#F0E7CA", "#FFFFFF"], "code": "vtx-01-020"}, {"slug": "chaveiros-elefante-articulado", "name": "Llavero Elefante Articulado", "colors": ["#736A65", "#000000", "#FFFCF6"], "code": "vtx-01-021"}, {"slug": "chaveiros-elefante-flexivel", "name": "Llavero Elefante Flexible", "colors": ["#C0C0C0", "#000000", "#FFFFFF"], "code": "vtx-01-022"}, {"slug": "chaveiros-estegossauro-flexivel", "name": "Llavero Estegosaurio Flexible", "colors": ["#00B707", "#FD9222", "#FEFFFD", "#000000"], "code": "vtx-01-023"}, {"slug": "chaveiros-estrela-do-mar-flexivel", "name": "Llavero Estrella de Mar Flexible", "colors": ["#FF80C0", "#FF00FF", "#FFFFFF", "#000000"], "code": "vtx-01-024"}, {"slug": "chaveiros-flamingo-flexivel", "name": "Llavero Flamenco Flexible", "colors": ["#000000", "#EFB6EE", "#D8BD8B"], "code": "vtx-01-025"}, {"slug": "chaveiros-gatinho-das-sombras-flexivel", "name": "Llavero Gatito de las Sombras Flexible", "colors": ["#161616", "#FDF4C4", "#D4B1DD", "#FFF144", "#B58846"], "code": "vtx-01-026"}, {"slug": "chaveiros-gato-flexivel", "name": "Llavero Gato Flexible", "colors": ["#FFFFFF", "#FFDCFF", "#000000", "#80FFFF"], "code": "vtx-01-027"}, {"slug": "chaveiros-lagartixa-articulada", "name": "Llavero Gecko Articulado", "colors": ["#E7CD9F", "#000000", "#FFAA81", "#FFFFFF"], "code": "vtx-01-028"}, {"slug": "chaveiros-lagartixa-de-crista-articulada", "name": "Llavero Gecko Crestado Articulado", "colors": ["#FFFFFF", "#DAA5C2", "#000000", "#00FFFF"], "code": "vtx-01-029"}, {"slug": "chaveiros-golden-retrivier-articulado", "name": "Llavero Golden Retriever Articulado", "colors": ["#E4BD68", "#000000", "#F5547C"], "code": "vtx-01-030"}, {"slug": "chaveiros-bebe-hipopotamo-articulado", "name": "Llavero Hipopótamo Bebé Articulado", "colors": ["#808080", "#FFFFFF", "#000000"], "code": "vtx-01-031"}, {"slug": "chaveiros-iguana-flexivel", "name": "Llavero Iguana Flexible", "colors": ["#EDE812", "#804040", "#00FF00", "#000000"], "code": "vtx-01-032"}, {"slug": "chaveiros-baby-girafa", "name": "Llavero Jirafa Bebé", "colors": ["#FFFF00", "#804000", "#000000"], "code": "vtx-01-033"}, {"slug": "chaveiros-girafa-flexivel", "name": "Llavero Jirafa Flexible", "colors": ["#F4EE2A"], "code": "vtx-01-034"}, {"slug": "chaveiros-largato-articulado", "name": "Llavero Lagarto Articulado", "colors": [], "code": "vtx-01-035"}, {"slug": "chaveiros-papagaio-flexivel", "name": "Llavero Loro Flexible", "colors": ["#FF4242", "#FFDC51", "#17A8FF", "#FFFFFF", "#13EC18", "#000000"], "code": "vtx-01-036"}, {"slug": "chaveiros-louva-deus-articulado", "name": "Llavero Mantis Religiosa Articulada", "colors": ["#B5D537", "#DEEF00"], "code": "vtx-01-037"}, {"slug": "chaveiros-guaxinim-flexivel", "name": "Llavero Mapache Flexible", "colors": ["#000000", "#C0C0C0", "#FFFFFF", "#9CA3AF"], "code": "vtx-01-038"}, {"slug": "chaveiros-mini-capivara-flexivel", "name": "Llavero Mini Capibara Flexible", "colors": ["#000000", "#8B4A34", "#E09C69", "#FFFFFF"], "code": "vtx-01-039"}, {"slug": "chaveiros-mini-ratinho-flexivel", "name": "Llavero Mini Ratoncito Flexible", "colors": ["#FFC6F1", "#000000", "#FFFFFF", "#DB607E"], "code": "vtx-01-040"}, {"slug": "chaveiros-mini-aguia", "name": "Llavero Mini Águila", "colors": ["#7C4B00", "#FFFFFF", "#F98C36", "#161616"], "code": "vtx-01-041"}, {"slug": "chaveiros-macaquinho-articulado", "name": "Llavero Monito Articulado", "colors": ["#814D37", "#000000", "#FFFFFF", "#EAA177", "#FFEB36"], "code": "vtx-01-042"}, {"slug": "chaveiros-macaco-bebe-articulado", "name": "Llavero Mono Bebé Articulado", "colors": ["#FFDDC8", "#1C140F", "#FF8A8A"], "code": "vtx-01-043"}, {"slug": "chaveiros-morcego-articulado", "name": "Llavero Murciélago Articulado", "colors": ["#7E5643", "#F3B9C1", "#000000", "#FFFBE9"], "code": "vtx-01-044"}, {"slug": "chaveiros-ovelha-articulada", "name": "Llavero Oveja Articulada", "colors": ["#FFFFFF", "#DAA5C2", "#000000"], "code": "vtx-01-045"}, {"slug": "chaveiros-panda-vermelho", "name": "Llavero Panda Rojo", "colors": ["#F6822A", "#000000", "#F7FCFE", "#9F4127"], "code": "vtx-01-046"}, {"slug": "chaveiros-bicho-preguica-flexivel", "name": "Llavero Perezoso Flexible", "colors": ["#DCB58D", "#523C27", "#F1E8D3", "#161616"], "code": "vtx-01-047"}, {"slug": "chaveiros-cachorrinho-articulado", "name": "Llavero Perrito Articulado", "colors": ["#A67C4F", "#47291D", "#000000", "#FFFFFF"], "code": "vtx-01-048"}, {"slug": "chaveiros-dog-poodle", "name": "Llavero Perro Caniche", "colors": ["#000000", "#D3B7A7"], "code": "vtx-01-049"}, {"slug": "chaveiros-dog-pastor-alemao", "name": "Llavero Perro Pastor Alemán", "colors": ["#FFFFFF", "#000000", "#D59642"], "code": "vtx-01-050"}, {"slug": "chaveiros-dog-salsicha", "name": "Llavero Perro Salchicha", "colors": ["#FFFFFF", "#000000", "#9D432C"], "code": "vtx-01-051"}, {"slug": "chaveiros-dog-salsicha-2", "name": "Llavero Perro Salchicha 2", "colors": ["#5A2914", "#000000"], "code": "vtx-01-052"}, {"slug": "chaveiros-peixe-koi-articulado", "name": "Llavero Pez Koi Articulado", "colors": ["#FF0000", "#000000", "#FFFFFF"], "code": "vtx-01-053"}, {"slug": "chaveiros-pterodactilo-bebe-articulado", "name": "Llavero Pterodáctilo Bebé Articulado", "colors": ["#C0C0C0", "#400040"], "code": "vtx-01-054"}, {"slug": "chaveiros-baby-frog", "name": "Llavero Ranita Bebé", "colors": ["#FF8080", "#000000"], "code": "vtx-01-055"}, {"slug": "chaveiros-baby-rato-articulado", "name": "Llavero Ratón Bebé Articulado", "colors": ["#A37821", "#1D1D1D", "#FCDBBA"], "code": "vtx-01-056"}, {"slug": "chaveiros-baby-rino", "name": "Llavero Rinoceronte Bebé", "colors": ["#FFFFFF", "#999999", "#161616"], "code": "vtx-01-057"}, {"slug": "chaveiros-tubaraozinho-fofo-articulado", "name": "Llavero Tiburoncito Tierno Articulado", "colors": ["#069BBB", "#FFFFFF", "#000000"], "code": "vtx-01-058"}, {"slug": "chaveiros-tubarao-branco", "name": "Llavero Tiburón Blanco", "colors": ["#526974", "#9A9A9A", "#000000", "#FFFFFF"], "code": "vtx-01-059"}, {"slug": "chaveiros-tubarao-martelo-articulado", "name": "Llavero Tiburón Martillo Articulado", "colors": ["#3C5884", "#ABBFC7", "#3F3F3F", "#FFFFFF"], "code": "vtx-01-060"}, {"slug": "chaveiros-tigre-articulado", "name": "Llavero Tigre Articulado", "colors": ["#FFFFFF", "#FFD9EC", "#FFFFFF", "#400040"], "code": "vtx-01-061"}, {"slug": "chaveiros-tartaruga-articulada", "name": "Tortuga Articulada", "colors": ["#E4BD68", "#00B1B7", "#FFFFFF", "#F4EE2A"], "code": "vtx-01-062"}, {"slug": "lito-5", "name": "Litofanía con tu foto 10x10 cm", "size": "10 x 10 cm", "price": 14500, "code": "vtx-02-001", "colors": [], "cat": "litofanias"}, {"slug": "lito-1", "name": "Litofanía con tu foto 15x10 cm", "size": "15 x 10 cm", "price": 18500, "code": "vtx-02-002", "colors": [], "cat": "litofanias"}, {"slug": "lito-3", "name": "Litofanía con tu foto 20x15 cm", "size": "20 x 15 cm", "price": 24500, "code": "vtx-02-003", "colors": [], "cat": "litofanias"}, {"slug": "lito-2", "name": "Litofanía con tu foto 30x20 cm", "size": "30 x 20 cm", "price": 36000, "code": "vtx-02-004", "colors": [], "cat": "litofanias"}, {"slug": "lamp-cil", "name": "Lámpara litofanía cilíndrica 15 cm", "title": "Lámpara cilíndrica", "size": "15 cm", "price": 22500, "code": "vtx-02-005", "colors": [], "cat": "litofanias", "ilus": true, "facts": ["Cilindro de 15 cm con tu foto alrededor", "Luz LED adentro, la foto aparece al encenderla", "Hecha a pedido: mínimo 4 días"]}, {"slug": "lamp-luna", "name": "Lámpara de luna con tu foto 15 cm", "title": "Lámpara de luna", "size": "15 cm", "price": 19500, "code": "vtx-02-006", "colors": [], "cat": "litofanias", "ilus": true, "facts": ["Luna de 15 cm con tu foto", "Luz LED adentro, la foto aparece al encenderla", "Hecha a pedido: mínimo 4 días"]}];
+const WA = '50661033136';
+const FREE_SHIP = 8000;
+const TIERS = [[4,2000],[2,2500],[1,3000]];
+const FILTERS = [['todos','Todos',()=>true],['art','Articulados',n=>/articulad/i.test(n)],['flex','Flexibles',n=>/flexible/i.test(n)],['bebe','Bebé',n=>/beb[eé]/i.test(n)]];
+
+const qs=s=>document.querySelector(s);
+const fmt=n=>'₡'+Math.round(n).toLocaleString('en-US');
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const byCode=Object.fromEntries(CATALOG.map(p=>[p.code,p]));
+CATALOG.forEach(p=>{p.cat=p.cat||'llaveros';});
+const GALLERY=['lito-1','lito-4','lito-3','lito-2','lito-5'];
+const CATEGORIES=[{id:'llaveros',name:'Llaveros',from:2000},{id:'litofanias',name:'Litofanías',from:14500}];
+let curCat=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let cart={}; let filter='todos';
+try{const s=JSON.parse(localStorage.getItem('vx-cart')||'{}'); for(const k in s) if(byCode[k]&&s[k]>0) cart[k]=s[k]; }catch(e){}
+let who='';
+try{who=localStorage.getItem('vx-name')||''}catch(e){}
+
+const total=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const unit=q=>q<1?TIERS[2][1]:TIERS.find(t=>q>=t[0])[1];
+const isLL=p=>p.cat==='llaveros';
+const nLL=()=>Object.entries(cart).reduce((n,[c,q])=>n+(isLL(byCode[c])?q:0),0);
+const lineUnit=(p,n)=>p.price!=null?p.price:unit(n);
+const subtotal=()=>{const n=nLL();return Object.entries(cart).reduce((s,[c,q])=>s+q*lineUnit(byCode[c],n),0);};
+const hasLito=()=>Object.keys(cart).some(c=>!isLL(byCode[c]));
+function save(){try{localStorage.setItem('vx-cart',JSON.stringify(cart))}catch(e){}}
+function setQty(code,q){ if(q<=0) delete cart[code]; else cart[code]=Math.min(q,99); save(); renderAll(); }
+
+function swatches(p){
+  if(!p.colors.length) return '';
+  return '<div class="sw" title="Colores del llavero">'+p.colors.map(c=>`<i style="background:${c}"></i>`).join('')+`<em>${p.colors.length} ${p.colors.length>1?'colores':'color'}</em></div>`;
+}
+function cardHTML(p){
+  const q=cart[p.code]||0;
+  const act=q?`<span class="step"><button data-dec="${p.code}" aria-label="Quitar uno">−</button><span class="num">${q}</span><button data-inc="${p.code}" aria-label="Agregar uno">+</button></span>`
+              :`<button class="add" data-inc="${p.code}">Agregar</button>`;
+  if(!isLL(p)) return `<article class="card lito"><button class="ph" data-open="${p.code}" aria-label="Ver ${p.name}"><img src="img/${p.slug}.webp" alt="${p.name}" loading="lazy" width="600" height="600"><span class="tag">Hecha a pedido</span>${p.ilus?'<span class="tag2">Imagen ilustrativa</span>':''}</button>
+  <div class="body"><h3>${p.title||'Litofanía '+p.size}</h3><span class="code">${p.code} · mínimo 4 días</span>
+  <div class="row"><div class="price"><b class="num">${fmt(p.price)}</b><small>con tu foto</small></div>${act}</div></div></article>`;
+  return `<article class="card"><button class="ph" data-open="${p.code}" aria-label="Ver ${p.name}"><img src="img/${p.slug}.webp" alt="${p.name}" loading="lazy" width="600" height="600"></button>
+  <div class="body"><h3>${p.name}</h3><span class="code">${p.code}</span>${swatches(p)}
+  <div class="row"><div class="price"><b class="num">${fmt(3000)}</b><small>desde ${fmt(2000)} c/u</small></div>${act}</div></div></article>`;
+}
+function renderCards(){
+  if(curCat==='litofanias'){qs('#cards').innerHTML=CATALOG.filter(p=>p.cat==='litofanias').map(cardHTML).join('');qs('#empty').hidden=true;return;}
+  const q=norm(qs('#q').value.trim()); const f=FILTERS.find(x=>x[0]===filter)[2];
+  let list=CATALOG.filter(p=>p.cat===curCat&&f(p.name)&&(!q||norm(p.name+' '+p.code).includes(q)));
+  list.sort((a,b)=>a.name.localeCompare(b.name,'es')*(qs('#sort').value==='za'?-1:1));
+  qs('#cards').innerHTML=list.map(cardHTML).join('');
+  qs('#count').textContent=list.length+' de '+CATALOG.filter(p=>p.cat===curCat).length+' llaveros';
+  qs('#empty').hidden=list.length>0;
+}
+function renderChips(){
+  qs('#chips').innerHTML=FILTERS.map(f=>`<button class="chip" type="button" data-f="${f[0]}" aria-pressed="${f[0]===filter}">${f[1]}</button>`).join('');
+}
+function message(){
+  const n=nLL(), sub=subtotal();
+  const lines=Object.entries(cart).map(([c,q])=>{const p=byCode[c];return `- ${q} x ${p.name} (${c}) = ${fmt(q*lineUnit(p,n))}`;});
+  let m='Hola Vertex 3D, quiero hacer este pedido:\n'+lines.join('\n')+`\n\nTotal: ${fmt(sub)}`;
+  m+= sub>=FREE_SHIP?' (envío gratis)':' (más envío)';
+  if(hasLito()) m+='\n\nLa litofanía es personalizada, te mando la foto por este chat.';
+  if(who.trim()) m+='\nMi nombre: '+who.trim();
+  return m;
+}
+function renderCart(){
+  const t=total(), n=nLL(), u=unit(n), sub=subtotal();
+  qs('#cartCnt').textContent=t;
+  const codes=Object.keys(cart);
+  qs('#lines').innerHTML=codes.length?codes.map(c=>{const p=byCode[c];return `<div class="line"><img src="img/${p.slug}.webp" alt="" width="64" height="64"><div><h3>${p.name}</h3><span class="code">${c}</span><span class="lp num">${cart[c]} × ${fmt(lineUnit(p,n))} = ${fmt(cart[c]*lineUnit(p,n))}</span><div class="r"><span class="step"><button data-dec="${c}" aria-label="Quitar uno">−</button><span class="num">${cart[c]}</span><button data-inc="${c}" aria-label="Agregar uno">+</button></span><button class="rm" data-rm="${c}">Quitar</button></div></div></div>`}).join('')
+    :'<p class="empty">Tu pedido está vacío. Agregá productos del catálogo.</p>';
+  const pct=Math.min(100,sub/FREE_SHIP*100);
+  const falta=FREE_SHIP-sub;
+  const next=TIERS.slice().reverse().find(x=>x[0]>n);
+  qs('#df').innerHTML=t?`
+    <div class="sum"><span>Subtotal</span><b class="num">${fmt(sub)}</b></div>
+    ${n>0&&n<4&&next?`<div class="hint">Llaveros: con ${next[0]-n} más, cada uno baja a ${fmt(next[1])}.</div>`:''}
+    ${hasLito()?'<div class="warn"><b>Litofanía a pedido:</b> es personalizada y tarda mínimo 4 días. Después de enviar el pedido, mandanos tu foto por WhatsApp.</div>':''}
+    <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="hint ${falta<=0?'ok':''}">${falta<=0?'¡Tu envío es gratis!':'Te faltan '+fmt(falta)+' para envío gratis.'}</div>
+    <div class="sum t"><span>Total</span><span class="num">${fmt(sub)}</span></div>
+    <label for="who" class="hint">Tu nombre (opcional)</label><input id="who" value="${who.replace(/"/g,'&quot;')}" autocomplete="name">
+    <a class="wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(message())}">Pedir por WhatsApp</a>
+    <button class="ghost" id="copy" type="button">Copiar pedido</button>
+    <div class="msg" id="msg">Te respondemos para confirmar el pedido. No se cobra nada en esta página.</div>`
+    :'<div class="msg">Escribinos al WhatsApp <span class="num">6103-3136</span> si querés algo que no está en el catálogo.</div>';
+}
+function renderAll(){if(curCat)renderCards();renderCart();}
+function buildMarquee(){
+  const items=shuffle(CATALOG.filter(isLL).slice(0,200).map(p=>({slug:p.slug,label:p.name.replace(/^Llavero (de )?/,''),a:`data-open="${p.code}"`,n:p.name})).sort(()=>Math.random()-.5).slice(0,17).concat(shuffle(GALLERY).slice(0,3).map(s=>({slug:s,label:'Litofanía con tu foto',a:'data-go="litofanias"',n:'Litofanías'}))));
+  const grp=(hidden)=>'<div class="grp"'+(hidden?' aria-hidden="true"':'')+'>'+items.map(p=>`<button class="mi" type="button" ${p.a}${hidden?' tabindex="-1"':''} aria-label="Ver ${p.n}"><img src="img/${p.slug}.webp" alt="" width="128" height="128"><span>${p.label}</span></button>`).join('')+'</div>';
+  qs('#track').innerHTML=grp(false)+grp(true);
+}
+function buildCats(){
+  qs('#cats').innerHTML=CATEGORIES.map(c=>{
+    const items=CATALOG.filter(p=>p.cat===c.id); const lit=c.id==='litofanias';
+    const m=lit?shuffle(GALLERY).slice(0,4):shuffle(items).slice(0,4).map(p=>p.slug);
+    const line=lit?`Con tu foto · desde <span class="num">${fmt(c.from)}</span> · mínimo 4 días`:`${items.length} modelos · desde <span class="num">${fmt(c.from)}</span> c/u`;
+    return `<a class="cat" href="#${c.id}"><div class="mosaic">${m.map(s=>`<img src="img/${s}.webp" alt="" loading="lazy">`).join('')}</div><div class="cb"><div><h2>${c.name}</h2><p>${line}</p></div><span class="go">Ver</span></div></a>`;
+  }).join('');
+}
+function route(){
+  const h=location.hash.replace('#',''); const c=CATEGORIES.find(x=>x.id===h);
+  curCat=c?c.id:null;
+  qs('#viewHome').hidden=!!c; qs('#viewCat').hidden=!c;
+  if(c){const lit=c.id==='litofanias'; qs('#catTitle').textContent=c.name; filter='todos'; qs('#q').value='';
+    qs('#llTop').hidden=lit; qs('#llTools').hidden=lit; qs('#litoTop').hidden=!lit; qs('#litoSteps').hidden=!lit;
+    renderChips(); renderCards();}
+  window.scrollTo(0,0);
+}
+
+function openDetail(code){
+  const p=byCode[code], q=cart[code]||0;
+  const d=qs('#dlg');
+  d.innerHTML=`<div style="position:relative"><button class="close" data-close type="button" aria-label="Cerrar">✕</button><div class="det"><div class="pic"><img src="img/${p.slug}.webp" alt="${p.name}"></div>
+  <div class="info"><span class="code">${p.code}</span><h2>${isLL(p)?p.name:(p.title||'Litofanía')+' '+p.size}</h2>${swatches(p)}
+  ${isLL(p)?`<ul class="facts"><li>Llavero de 6 cm</li><li>Impreso en 3D, listo para usar</li><li>Acabado limpio, sin pintar a mano</li></ul>
+  <div class="price"><b class="num">${fmt(3000)}</b><small>1 llavero · ${fmt(2500)} c/u desde 2 · ${fmt(2000)} c/u desde 4</small></div>`
+  :`<ul class="facts">${(p.facts||['Panel de '+p.size+' con tu foto','Base con luz LED, la foto aparece al encenderla','Hecha a pedido: mínimo 4 días']).map(x=>`<li>${x}</li>`).join('')}</ul>${p.ilus?'<p class="hint">Imagen ilustrativa: el resultado depende de tu foto.</p>':''}
+  <div class="price"><b class="num">${fmt(p.price)}</b><small>Después de pedir, mandanos tu foto por WhatsApp</small></div>`}
+  <div class="row">${q?`<span class="step"><button data-dec="${p.code}" aria-label="Quitar uno">−</button><span class="num">${q}</span><button data-inc="${p.code}" aria-label="Agregar uno">+</button></span>`:`<button class="add" data-inc="${p.code}">Agregar a mi pedido</button>`}<button class="ghost" data-close data-cart type="button">Ver mi pedido</button></div></div></div></div>`;
+  d.dataset.code=code; if(!d.open) d.showModal();
+}
+function openZoom(slug){
+  const d=qs('#dlg'); d.dataset.code='';
+  d.innerHTML=`<div style="position:relative"><button class="close" data-close type="button" aria-label="Cerrar">✕</button><img src="img/${slug}.webp" alt="Ejemplo de litofanía encendida" style="width:100%;max-height:86vh;object-fit:contain;background:#130e2a;border-radius:18px"></div>`;
+  if(!d.open) d.showModal();
+}
+function buildGallery(){ qs('#gal').innerHTML=GALLERY.map((s,i)=>`<button type="button" data-zoom="${s}" aria-label="Ampliar ejemplo ${i+1}"><img src="img/${s}.webp" alt="Ejemplo real de litofanía ${i+1}" loading="lazy"></button>`).join(''); }
+function cartOpen(o){ qs('#drawer').classList.toggle('open',o); qs('#scrim').classList.toggle('open',o); qs('#drawer').setAttribute('aria-hidden',!o); if(o) qs('#closeCart').focus(); }
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a'); if(!b) return;
+  if(b.dataset.inc){setQty(b.dataset.inc,(cart[b.dataset.inc]||0)+1); if(qs('#dlg').open&&qs('#dlg').dataset.code===b.dataset.inc) openDetail(b.dataset.inc);}
+  else if(b.dataset.dec){setQty(b.dataset.dec,(cart[b.dataset.dec]||0)-1); if(qs('#dlg').open&&qs('#dlg').dataset.code===b.dataset.dec) openDetail(b.dataset.dec);}
+  else if(b.dataset.rm) setQty(b.dataset.rm,0);
+  else if(b.dataset.open) openDetail(b.dataset.open);
+  else if(b.dataset.zoom) openZoom(b.dataset.zoom);
+  else if(b.dataset.go){location.hash=b.dataset.go;}
+  else if(b.dataset.f){filter=b.dataset.f;renderChips();renderCards();}
+  else if('close' in b.dataset){ qs('#dlg').close(); if('cart' in b.dataset) cartOpen(true); }
+  else if(b.id==='openCart') cartOpen(true);
+  else if(b.id==='closeCart') cartOpen(false);
+  else if(b.id==='copy'){
+    const m=message(); const done=ok=>{qs('#msg').textContent=ok?'Pedido copiado. Pegalo en WhatsApp al 6103-3136.':'No se pudo copiar. Usá el botón verde de WhatsApp.';};
+    try{navigator.clipboard.writeText(m).then(()=>done(true),()=>done(false));}catch(err){done(false);}
+  }
+});
+qs('#scrim').addEventListener('click',()=>cartOpen(false));
+qs('#dlg').addEventListener('click',e=>{if(e.target===qs('#dlg')) qs('#dlg').close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape') cartOpen(false);});
+qs('#q').addEventListener('input',renderCards);
+qs('#sort').addEventListener('change',renderCards);
+document.addEventListener('input',e=>{ if(e.target.id==='who'){ who=e.target.value; try{localStorage.setItem('vx-name',who)}catch(err){} const a=qs('#wa'); if(a) a.href=`https://wa.me/${WA}?text=${encodeURIComponent(message())}`; }});
+buildGallery(); buildMarquee(); buildCats(); renderChips(); renderCart(); route();
+window.addEventListener('hashchange',route);
+})();
+</script>
+</body>
+</html>
