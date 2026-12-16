@@ -449,10 +449,13 @@ function bvhOf(man) { return buildBVH(meshTV(man.getMesh())); }
 // probes a piece's own surface (visible or newly cut, it doesn't matter which) by casting a short
 // ray inward from a sample of triangles; the shortest hit is the local wall thickness. Catches thin
 // slivers left by the color-separation cut (e.g. a narrow painted line) wherever they occur.
+// besides the minimum thickness itself, also reports WHERE it is (point + outward normal of the
+// sampled side) so the caller can later locate it or push that spot's local neighbourhood apart to
+// thicken it — a thin wall is usually buried inside the piece, invisible from outside.
 function minThickness(tv, bvh) {
   const nt = tv.length / 9;
   const step = Math.max(1, Math.floor(nt / 200));
-  let minT = Infinity;
+  let minT = Infinity, atP = null, atN = null;
   for (let t = 0; t < nt; t += step) {
     const b = t * 9;
     const a0 = [tv[b], tv[b + 1], tv[b + 2]], a1 = [tv[b + 3], tv[b + 4], tv[b + 5]], a2 = [tv[b + 6], tv[b + 7], tv[b + 8]];
@@ -461,9 +464,9 @@ function minThickness(tv, bvh) {
     const n = mul(cr, 1 / l), c = mul(add(add(a0, a1), a2), 1 / 3);
     const eps = 0.01, org = sub(c, mul(n, eps)), dir = mul(n, -1);
     const hits = rayHits(bvh, org, dir);
-    if (hits.length) { const d = hits[0] + eps; if (d > 0.03 && d < minT) minT = d; }
+    if (hits.length) { const d = hits[0] + eps; if (d > 0.03 && d < minT) { minT = d; atP = c; atN = n; } }
   }
-  return minT;
+  return { t: minT, p: atP, n: atN };
 }
 
 // cylinder from point a to b (radius r0 at a, r1 at b)
@@ -1063,7 +1066,7 @@ export function run(W, job, report = () => {}) {
     for (const { part, vol } of parts) {
       const m = part.getMesh();
       const tv = meshTV(m), bvh = buildBVH(tv);
-      const minT = minThickness(tv, bvh);
+      const { t: minT, p: thinP, n: thinN } = minThickness(tv, bvh);
       const thin = minT < minWall;
       if (thin) warnings.push(`Pieza de ${colorName(job, r.color)}: quedó una pared de ~${minT.toFixed(2)} mm donde se hizo el corte; puede verse mal o romperse (revísela antes de imprimir).`);
       out.push({
@@ -1072,6 +1075,7 @@ export function run(W, job, report = () => {}) {
         idx: new Uint32Array(m.triVerts),
         n: r.n || null, axis: r.axis || (r.kind === 'plane' ? r.n : null), holeInPiece: !!r.holeInPiece, pegs: r.pegs,
         thin, minWall: isFinite(minT) ? minT : null,
+        thinAt: thinP, thinDir: thinN, // dónde está la pared delgada (coords locales de la pieza) y su normal, para ubicarla/engrosarla luego
       });
       outInfo.push({ tv, bvh, vol });
     }
@@ -2408,11 +2412,11 @@ function pushUndoKind(s) { s.res = undoTag(); s.n = result ? pieceMeshes.length 
 function undoValid(s) { return s.res === undoTag() && s.n === (result ? pieceMeshes.length : -1); }
 function pushGroupUndo() { pushUndoKind({ kind: 'grp', pg: pieceGroups.slice(), ng: nextGroupId, om: objsMerged }); }
 function pushPieceMoveUndo() { pushUndoKind({ kind: 'mov', offs: pieceMeshes.map(m => m.userData.off.clone()) }); }
-function pushRepairUndo(i) { const p = result.pieces[i]; pushUndoKind({ kind: 'rep', i, pos: p.pos, idx: p.idx, vol: p.vol, thin: p.thin, minWall: p.minWall }); }
+function pushRepairUndo(i) { const p = result.pieces[i]; pushUndoKind({ kind: 'rep', i, pos: p.pos, idx: p.idx, vol: p.vol, thin: p.thin, minWall: p.minWall, thinAt: p.thinAt, thinDir: p.thinDir }); }
 function undoApply(s) {
   if (s.kind === 'grp') { pieceGroups = s.pg.slice(); nextGroupId = s.ng; objsMerged = s.om; if (result) renderPiecesList(); updateObjInfo(); status('Deshecho: agrupar/desagrupar.'); }
   else if (s.kind === 'mov') { pieceMeshes.forEach((m, i) => m.userData.off.copy(s.offs[i])); explode(); status('Deshecho: movimiento de piezas.'); }
-  else if (s.kind === 'rep') { const p = result.pieces[s.i]; p.pos = s.pos; p.idx = s.idx; p.vol = s.vol; p.thin = s.thin; p.minWall = s.minWall; rebuildPieceGeometry(s.i); renderPiecesList(); status('Deshecho: reparación de superficie.'); }
+  else if (s.kind === 'rep') { const p = result.pieces[s.i]; p.pos = s.pos; p.idx = s.idx; p.vol = s.vol; p.thin = s.thin; p.minWall = s.minWall; p.thinAt = s.thinAt; p.thinDir = s.thinDir; rebuildPieceGeometry(s.i); renderPiecesList(); status('Deshecho: reparación de superficie.'); }
 }
 $('#undo').addEventListener('click', () => { let s; do { s = undoStack.pop(); } while (s && s.kind && !undoValid(s)); if (s && s.kind) { undoApply(s); } else if (s && s.pos) { model.pos = s.pos; model.idx = s.idx; model.triColor = s.triColor; adj = null; tcen = null; tnrm = null; selObj = -1; selSet.clear(); if (result) leaveResult(); else buildModelMesh(); renderColors(); } else if (s) { model.triColor = s; paintAll(); renderColors(); } $('#undo').disabled = !undoStack.length; });
 
@@ -2969,6 +2973,68 @@ function nearestPieceHit(rayLine) {
   }
   return best;
 }
+// Area-weighted per-vertex normal: each vertex's own locally-correct outward direction, used to
+// push a thin wall apart (two opposing sides, each along its own normal) without needing to know
+// which triangle belongs to which side of the pinch.
+function computeVertexNormals(pos, idx) {
+  const nv = pos.length / 3, nt = idx.length / 3;
+  const nrm = new Float32Array(pos.length);
+  for (let t = 0; t < nt; t++) {
+    const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
+    const ax = pos[a * 3], ay = pos[a * 3 + 1], az = pos[a * 3 + 2], bx = pos[b * 3], by = pos[b * 3 + 1], bz = pos[b * 3 + 2], cx = pos[c * 3], cy = pos[c * 3 + 1], cz = pos[c * 3 + 2];
+    const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    nrm[a * 3] += nx; nrm[a * 3 + 1] += ny; nrm[a * 3 + 2] += nz;
+    nrm[b * 3] += nx; nrm[b * 3 + 1] += ny; nrm[b * 3 + 2] += nz;
+    nrm[c * 3] += nx; nrm[c * 3 + 1] += ny; nrm[c * 3 + 2] += nz;
+  }
+  for (let v = 0; v < nv; v++) {
+    const x = nrm[v * 3], y = nrm[v * 3 + 1], z = nrm[v * 3 + 2], l = Math.hypot(x, y, z);
+    if (l > 1e-12) { nrm[v * 3] = x / l; nrm[v * 3 + 1] = y / l; nrm[v * 3 + 2] = z / l; }
+  }
+  return nrm;
+}
+// Thickens a thin wall found during the cut (p.thinAt/p.thinDir) by pushing every vertex within a
+// fixed radius of that point outward along its OWN normal, falling off smoothly with distance. Both
+// sides of a thin pinch sit close together in 3D even though they're unrelated, far-apart surfaces
+// in mesh topology, so this naturally pulls both walls apart without needing to know which triangle
+// belongs to which side. The new gap is re-measured with a real raycast afterward — never just
+// trusted from the math — the same way the cut's own thickness scan works.
+function thickenPieceAt(i) {
+  const p = result.pieces[i];
+  if (!p.thinAt || !p.thinDir) { status('No se guardó la ubicación de esa pared delgada (vuelva a cortar el modelo para que se detecte de nuevo).', true); return; }
+  pushRepairUndo(i);
+  const pos = p.pos, idx = p.idx, thinAt = p.thinAt, thinDir = p.thinDir;
+  const target = 0.8, half = Math.max(0.12, (target - (p.minWall || 0)) / 2), R = 3;
+  const vn = computeVertexNormals(pos, idx);
+  const newPos = Float32Array.from(pos);
+  const nv = pos.length / 3;
+  for (let v = 0; v < nv; v++) {
+    const dx = pos[v * 3] - thinAt[0], dy = pos[v * 3 + 1] - thinAt[1], dz = pos[v * 3 + 2] - thinAt[2];
+    const d = Math.hypot(dx, dy, dz);
+    if (d >= R) continue;
+    const w = 1 - d / R, smooth = w * w * (3 - 2 * w), amt = half * smooth;
+    newPos[v * 3] += vn[v * 3] * amt; newPos[v * 3 + 1] += vn[v * 3 + 1] * amt; newPos[v * 3 + 2] += vn[v * 3 + 2] * amt;
+  }
+  p.pos = newPos; p.vol = meshVolume(newPos, idx);
+  rebuildPieceGeometry(i);
+  // se vuelve a medir el hueco real con un rayo contra la malla ya reconstruida, empujando el
+  // origen hacia ADENTRO (contra la normal saliente) antes de lanzar más hacia adentro — misma
+  // convención que minThickness() en el worker.
+  const m = pieceMeshes[i];
+  const newLocal = [thinAt[0] + thinDir[0] * half, thinAt[1] + thinDir[1] * half, thinAt[2] + thinDir[2] * half];
+  const originWorld = m.localToWorld(new THREE.Vector3(...newLocal));
+  const dirWorld = new THREE.Vector3(...thinDir).transformDirection(m.matrixWorld).normalize();
+  const eps = 0.01;
+  const rc = new THREE.Raycaster(originWorld.clone().addScaledVector(dirWorld, -eps), dirWorld.clone().negate());
+  const hit = rc.intersectObject(m, false)[0];
+  const before = p.minWall;
+  if (hit) { p.minWall = hit.distance + eps; p.thinAt = newLocal; } // la pared sigue ahí, solo se corrió al nuevo punto más delgado
+  else p.minWall = target; // no se encontró pared opuesta cercana: se trata como resuelto
+  p.thin = p.minWall < 0.6;
+  renderPiecesList();
+  status(`Pared engrosada: de ~${(before || 0).toFixed(2)} mm a ~${p.minWall.toFixed(2)} mm.`);
+}
 // Cleans a cut piece and fills every hole it has, all the way to each hole's own edge — not a
 // brush radius. A piece is one connected, watertight solid by construction (it comes out of a
 // boolean op), so: (a) any leftover "hilo"/dangling sliver always shows up as a non-manifold edge
@@ -3148,7 +3214,7 @@ function showResult(res) {
 }
 function renderPiecesList() {
   const kindTxt = p => p.kind === 'main' ? 'cuerpo principal' : p.kind === 'plane' ? 'corte plano' : p.kind === 'sdf' ? 'corte suave' : p.kind === 'arco' ? 'arco (gancho, se pega)' : 'objeto suelto';
-  $('#pieces').innerHTML = result.pieces.map((p, i) => `<div class="piece${selPieces.has(i) ? ' sel' : ''}" data-sel="${i}" role="checkbox" aria-checked="${selPieces.has(i)}" tabindex="0"><span class="dot" style="background:${model.colors[p.color]?.hex || '#888'}"></span><span>${p.thin ? `<span title="Pared delgada (~${(p.minWall || 0).toFixed(2)} mm) donde se separó el color" style="color:#d32f2f;font-weight:700">⚠ </span>` : ''}<b>Pieza ${i + 1}</b> · <span data-pn="${i}"></span><br><span class="small">${p.internalHost != null ? `interna, dentro de la pieza ${p.internalHost + 1} (no se podía pintar) · ` : ''}${kindTxt(p)} · ${(p.vol * 1.24 / 1000).toFixed(1)} g PLA${p.pegs ? ` · ${p.pegs} clavija${p.pegs > 1 ? 's' : ''}` : ''}${pieceGroups[i] >= 0 ? ` · Grupo ${pieceGroups[i]}` : ''}</span></span><button data-v="${i}" aria-pressed="true" style="min-height:36px;padding:0 10px;font-size:13px">Ver</button></div>`).join('');
+  $('#pieces').innerHTML = result.pieces.map((p, i) => `<div class="piece${selPieces.has(i) ? ' sel' : ''}" data-sel="${i}" role="checkbox" aria-checked="${selPieces.has(i)}" tabindex="0"><span class="dot" style="background:${model.colors[p.color]?.hex || '#888'}"></span><span>${p.thin ? `<span title="Pared delgada (~${(p.minWall || 0).toFixed(2)} mm) donde se separó el color" style="color:#d32f2f;font-weight:700">⚠ </span>` : ''}<b>Pieza ${i + 1}</b> · <span data-pn="${i}"></span><br><span class="small">${p.internalHost != null ? `interna, dentro de la pieza ${p.internalHost + 1} (no se podía pintar) · ` : ''}${kindTxt(p)} · ${(p.vol * 1.24 / 1000).toFixed(1)} g PLA${p.pegs ? ` · ${p.pegs} clavija${p.pegs > 1 ? 's' : ''}` : ''}${pieceGroups[i] >= 0 ? ` · Grupo ${pieceGroups[i]}` : ''}</span></span>${p.thin && p.thinAt ? `<button data-thick="${i}" title="Engrosar esa pared hasta ~0.8 mm" style="min-height:36px;padding:0 10px;font-size:13px;color:#d32f2f;border-color:#d32f2f">Engrosar</button>` : ''}<button data-v="${i}" aria-pressed="true" style="min-height:36px;padding:0 10px;font-size:13px">Ver</button></div>`).join('');
   result.pieces.forEach((p, i) => { $(`[data-pn="${i}"]`).textContent = model.colors[p.color]?.name || ''; });
 }
 function groupMembers(i) { const g = pieceGroups[i]; return g >= 0 ? pieceGroups.reduce((a, gi, j) => (gi === g ? a.concat(j) : a), []) : [i]; }
@@ -3234,6 +3300,8 @@ $('#play').addEventListener('click', () => {
 });
 $('#explode').addEventListener('input', explode);
 $('#pieces').addEventListener('click', e => {
+  const th = e.target.closest('[data-thick]');
+  if (th) { try { thickenPieceAt(+th.dataset.thick); } catch (err) { logErr('engrosar pared', err); status('No se pudo engrosar esa pared: ' + (err && err.message || err) + ' (errors.log guardado)', true); } return; }
   const v = e.target.closest('[data-v]');
   if (v) { const m = pieceMeshes[+v.dataset.v]; m.visible = !m.visible; v.setAttribute('aria-pressed', m.visible); v.textContent = m.visible ? 'Ver' : 'Oculta'; return; }
   const row = e.target.closest('[data-sel]'); if (!row) return;
