@@ -2,9 +2,17 @@
 
 Este repo es el respaldo en GitHub del trabajo hecho en los artifacts de Claude para el proyecto Vortex 3D (negocio de impresión 3D de Pablo).
 
-## Regla importante: commit y push por cada tarea
+## Regla importante: flujo de trabajo por tarea
 
-De ahora en adelante, después de completar cada tarea y de actualizar/guardar los artifacts en la nube, se debe hacer `git commit` y `git push` a este repositorio antes de continuar. Esto evita perder trabajo entre sesiones. No dejar cambios sin commitear ni commits sin pushear al terminar una tarea.
+Para cada tarea o sesión, sin excepciones (aplica a código y a documentación):
+
+1. Crear una rama nueva desde `main`.
+2. Hacer los cambios en esa rama.
+3. Dejar que Pablo los pruebe manualmente y esperar su aprobación o rechazo.
+4. Si aprueba: `git commit` y `git push` (sin Pull/Merge Requests).
+5. Si rechaza: retrabajar en la misma rama y esperar nueva aprobación.
+
+Nunca hacer commit/push de cambios sin aprobación. Ver regla 8 en `apps/nube/rules.md`.
 
 ## Estructura
 
