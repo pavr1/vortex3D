@@ -193,7 +193,7 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
         <button id="jointCut" class="primary" disabled style="width:100%;margin-top:4px">Cortar</button>
       </div>
       <div id="hookPanel" class="hidden">
-        <p class="small">Toque en la vista 3D el punto donde va el gancho del llavero. Queda pegado a esa pieza y se imprime con ella, del mismo color.</p>
+        <p class="small">Toque en la vista 3D el punto donde va el gancho del llavero. Queda pegado a esa pieza y se imprime con ella, del mismo color. Después puede ajustar su posición y giro con los campos de abajo.</p>
         <div class="seg" role="group" aria-label="Tipo de gancho" style="margin-bottom:8px">
           <button data-hookkind="aro" aria-pressed="true">Medio aro</button>
           <button data-hookkind="tunel" aria-pressed="false">Túnel</button>
@@ -201,7 +201,9 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
         <p class="small" id="hookKindNote"></p>
         <label class="f">Diámetro del hueco (mm)<input id="hookHole" type="number" min="2" max="10" step="0.5" value="3.5"></label>
         <label class="f" id="hookWallLbl">Grosor del aro (mm)<input id="hookWall" type="number" min="1.2" max="5" step="0.1" value="2.5"></label>
-        <label class="chk"><input id="hookTurn" type="checkbox"> Girar el gancho 90°</label>
+        <label class="f">Mover horizontal (mm)<input id="hookMoveH" type="number" min="-25" max="25" step="0.5" value="0"></label>
+        <label class="f">Mover vertical (mm)<input id="hookMoveV" type="number" min="-25" max="25" step="0.5" value="0"></label>
+        <label class="f">Girar el gancho (°)<input id="hookRot" type="number" min="0" max="360" step="5" value="0"></label>
         <button id="hookClear" disabled style="width:100%">Quitar punto</button>
         <button id="hookAdd" class="primary" disabled style="width:100%;margin-top:4px">Agregar gancho</button>
       </div>
@@ -1590,7 +1592,7 @@ let objsMerged = true; // true: los objetos sueltos que ya traía el archivo se 
 let selPieces = new Set(); // selected pieces (after cutting)
 let result = null;       // {pieces, warnings}
 let pieceGroups = [], nextGroupId = 1; // group id por índice de pieza (-1 = sin grupo); un grupo se exporta como un solo "solid" en el STL
-let hookPick = null, hookMesh = null, hookKind = 'aro'; // Gancho para llavero: punto elegido, vista previa y tipo ('aro' | 'tunel')
+let hookPick = null, hookBase = null, hookMesh = null, hookKind = 'aro'; // Gancho para llavero: punto elegido (tras mover/girar), punto base del toque, vista previa y tipo ('aro' | 'tunel')
 let arcState = null, arcViz = [], arcDrag = null, arcBusy = 0; // Articular: pieza revisada, sus arcos, el elegido y la vista previa
 
 // ---------- 3D view ----------
@@ -2311,17 +2313,46 @@ function appendParts(parts) {
 }
 // ---------- gancho para llavero ----------
 function clearHook(silent) {
-  hookPick = null;
+  hookPick = null; hookBase = null;
   if (hookMesh) { hookMesh.parent && hookMesh.parent.remove(hookMesh); hookMesh.geometry.dispose(); hookMesh.material.dispose(); hookMesh = null; }
   const a = $('#hookAdd'), c = $('#hookClear'); if (a) a.disabled = true; if (c) c.disabled = true;
+  ['#hookMoveH', '#hookMoveV', '#hookRot'].forEach(s => { const el = $(s); if (el) el.value = 0; });
 }
-function hookDir() { // dirección del gancho sobre la superficie: horizontal en pantalla, o girada 90°
-  const n = hookPick.n, right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+function tangentRight(n) { // "derecha" en pantalla proyectada sobre el plano tangente a la superficie en n
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
   let d = right.clone().sub(n.clone().multiplyScalar(right.dot(n)));
   if (d.lengthSq() < 1e-8) d = new THREE.Vector3(0, 0, 1).cross(n);
-  d.normalize();
-  if ($('#hookTurn').checked) d = new THREE.Vector3().crossVectors(n, d).normalize();
-  return d;
+  return d.normalize();
+}
+function hookDir() { // dirección del gancho sobre la superficie: horizontal en pantalla, girada el ángulo elegido
+  const n = hookPick.n, d = tangentRight(n);
+  const ang = (+$('#hookRot').value || 0) * Math.PI / 180;
+  return ang ? d.applyAxisAngle(n, ang).normalize() : d;
+}
+function projectToSurface(p, n, preferObj) { // busca el punto más cercano sobre la malla real, a lo largo de la normal
+  const eps = 50, origin = p.clone().addScaledVector(n, eps);
+  const rc = new THREE.Raycaster(origin, n.clone().negate());
+  rc.far = eps * 4;
+  const hits = rc.intersectObject(modelMesh, false);
+  if (!hits.length) return null;
+  if (objId && preferObj !== undefined) { const h = hits.find(h => objId[h.faceIndex] === preferObj); if (h) return h; }
+  return hits[0];
+}
+function recomputeHookPoint() { // aplica el desplazamiento horizontal/vertical sobre el punto base, pegado a la superficie real
+  if (!hookBase) return;
+  const right = tangentRight(hookBase.n), up = new THREE.Vector3().crossVectors(hookBase.n, right);
+  const mh = +$('#hookMoveH').value || 0, mv = +$('#hookMoveV').value || 0;
+  const cand = hookBase.p.clone().addScaledVector(right, mh).addScaledVector(up, mv);
+  const h = projectToSurface(cand, hookBase.n, hookBase.obj);
+  if (h) {
+    const n = h.face.normal.clone().normalize();
+    if (n.dot(hookBase.n) < 0) n.negate();
+    hookPick = { p: modelMesh.worldToLocal(h.point.clone()), n, obj: objId ? objId[h.faceIndex] : 0 };
+  } else {
+    hookPick = { p: cand, n: hookBase.n.clone(), obj: hookBase.obj };
+    status('El punto se salió del borde de la pieza; reduzca el desplazamiento.', true);
+  }
+  drawHook();
 }
 function hookDims() {
   const hole = Math.min(10, Math.max(2, +$('#hookHole').value || 3.5)), wall = Math.min(5, Math.max(1.2, +$('#hookWall').value || 2.5));
@@ -2350,7 +2381,8 @@ function drawHook() {
 }
 document.querySelectorAll('[data-hookkind]').forEach(b => b.addEventListener('click', () => { hookKind = b.dataset.hookkind; updateHookUI(); }));
 ['#hookHole', '#hookWall'].forEach(s => $(s).addEventListener('input', () => updateHookUI()));
-$('#hookTurn').addEventListener('change', drawHook);
+['#hookMoveH', '#hookMoveV'].forEach(s => $(s).addEventListener('input', recomputeHookPoint));
+$('#hookRot').addEventListener('input', drawHook);
 $('#hookClear').addEventListener('click', () => { clearHook(); setTool('hook'); status('Punto quitado. Toque otro punto de la pieza.'); });
 cv.addEventListener('pointerdown', e => {
   if (tool !== 'hook' || !model || result) return;
@@ -2358,9 +2390,11 @@ cv.addEventListener('pointerdown', e => {
   const n = h.face.normal.clone().normalize();
   if (n.dot(ray.ray.direction) > 0) n.negate(); // que apunte hacia afuera, del lado que se ve
   hookPick = { p: modelMesh.worldToLocal(h.point.clone()), n, obj: objId ? objId[h.faceIndex] : 0 };
+  hookBase = { p: hookPick.p.clone(), n: hookPick.n.clone(), obj: hookPick.obj };
+  ['#hookMoveH', '#hookMoveV', '#hookRot'].forEach(s => { const el = $(s); if (el) el.value = 0; });
   $('#hookAdd').disabled = false; $('#hookClear').disabled = false;
   drawHook(); setTool('hook');
-  status('Punto elegido (gancho en naranja). Ajuste el tamaño si quiere y toque "Agregar gancho".');
+  status('Punto elegido (gancho en naranja). Puede moverlo o girarlo con los campos de abajo, y luego tocar "Agregar gancho".');
 });
 $('#hookAdd').addEventListener('click', async () => {
   if (!hookPick || !model || result) return;
