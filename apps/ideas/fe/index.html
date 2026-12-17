@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vortex Ideas</title>
+<meta name="claude:search" content="Lista de ideas del proyecto Vortex 3D guardada en PostgreSQL: se anotan, se marcan como pendientes, implementadas o canceladas, y se borran. Tema oscuro morado y turquesa con el encabezado de Vortex 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Nunito+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Misma paleta que Vortex 3D nube: noche #1b1033, turquesa #25b7c4, violeta #5b3fb3, magenta #e0358f. */
+:root {
+  color-scheme: light dark;
+  --teal: #25b7c4;
+  --mag: #e0358f;
+  --bg: light-dark(#f6f5fb, #120a24);
+  --surface: light-dark(#ffffff, #1e1438);
+  --surface-2: light-dark(#efecf8, #2a1f4a);
+  --border: light-dark(#e2ddf2, #33275c);
+  --text: light-dark(#1b1033, #efeafc);
+  --text-dim: light-dark(#5e5878, #aba3c9);
+  --accent: light-dark(#5b3fb3, #a08cf0);
+  --accent-ink: light-dark(#ffffff, #120a24);
+  --accent-soft: light-dark(#ebe5fb, #2d2156);
+  --grad: linear-gradient(90deg, #25b7c4, #5b3fb3);
+  --radius: 10px;
+  --font-display: "Exo 2", "Segoe UI", sans-serif;
+  --font-body: "Nunito Sans", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); }
+main { padding: 26px 28px 50px; }
+.page-head { margin-bottom: 20px; }
+.page-head h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 6px; }
+.page-head p { color: var(--text-dim); font-size: 0.94rem; margin: 0; max-width: 62ch; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--grad); color: #fff;
+  font-family: var(--font-body); font-weight: 700; font-size: 0.84rem;
+  border: none; border-radius: 8px; padding: 9px 12px;
+  cursor: pointer;
+}
+.btn:hover { filter: brightness(1.06); }
+
+.idea-box { margin: 0 0 8px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
+.idea-box textarea { width: 100%; min-height: 130px; resize: vertical; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; line-height: 1.5; }
+.idea-box textarea:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.idea-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.idea-row .btn { min-height: 44px; padding: 9px 22px; font-size: .92rem; }
+.idea-row .btn:disabled { opacity: .5; cursor: default; }
+.idea-note { font-size: .86rem; color: var(--text-dim); flex: 1 1 240px; }
+.ideas-h { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-display); font-size: 1.1rem; margin: 26px 0 10px; }
+.ideas-h .n { font-family: var(--font-body); font-size: .8rem; font-weight: 700; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 1px 9px; }
+.ideas-h.done .n { background: var(--teal); color: #0c0620; }
+table.ideas { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; font-size: .9rem; }
+table.ideas th { text-align: left; font-size: .76rem; font-weight: 700; color: var(--text-dim); background: var(--surface-2); padding: 9px 12px; white-space: nowrap; }
+table.ideas td { padding: 10px 12px; border-top: 1px solid var(--border); vertical-align: top; }
+table.ideas td.tx { width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+table.ideas td.dt { white-space: nowrap; color: var(--text-dim); font-size: .84rem; }
+table.ideas td.ac { white-space: nowrap; }
+.est { display: inline-block; font-size: .76rem; font-weight: 700; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.est.pending { background: var(--accent-soft); color: var(--accent); }
+.est.implemented { background: color-mix(in srgb, var(--teal) 22%, transparent); color: light-dark(#0e6f78, #6fe0ea); }
+.est.cancelled { background: color-mix(in srgb, var(--mag) 16%, transparent); color: light-dark(#a01d62, #f48cbf); }
+.ia { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.ia button { appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: .8rem; font-weight: 600; border-radius: 7px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
+.ia button:hover { border-color: var(--accent); }
+.ia button:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.ia button.ok { background: var(--grad); color: #fff; border-color: transparent; }
+.ia button.del.sure { background: var(--mag); color: #fff; border-color: transparent; }
+.ia button:disabled { opacity: .55; cursor: default; }
+.ideas-empty { color: var(--text-dim); font-size: .9rem; padding: 16px; border: 1px dashed var(--border); border-radius: var(--radius); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ideas-empty .btn { margin: 0; }
+details.ideas-cx { margin-top: 26px; }
+details.ideas-cx summary { cursor: pointer; font-family: var(--font-display); font-size: 1rem; color: var(--text-dim); padding: 6px 0; }
+details.ideas-cx table.ideas { margin-top: 8px; }
+@media (max-width: 640px) {
+  main { padding: 20px 16px 40px; }
+  table.ideas thead { display: none; }
+  table.ideas, table.ideas tbody, table.ideas tr, table.ideas td { display: block; width: 100%; }
+  table.ideas tr { padding: 10px 12px; border-top: 1px solid var(--border); }
+  table.ideas tr:first-child { border-top: none; }
+  table.ideas td { border: none; padding: 3px 0; }
+  table.ideas td.dt { white-space: normal; }
+  table.ideas td.dt::before, table.ideas td.st::before { content: attr(data-l) ": "; font-weight: 600; }
+  table.ideas td.tx { font-size: .95rem; color: var(--text); padding-bottom: 6px; }
+  table.ideas td.ac { padding-top: 8px; }
+}
+</style>
+</head>
+<body>
+<script src="vx-header.js" data-vx-tab="apps"></script>
+
+<main>
+  <div class="page-head">
+    <h2>Ideas</h2>
+    <p>Anota aquí cada idea que se te ocurra. Se guardan en la base de datos (PostgreSQL) del proyecto.</p>
+  </div>
+  <form class="idea-box" id="idea-form">
+    <textarea id="idea-text" maxlength="2000" placeholder="Escribe tu idea…" aria-label="Nueva idea"></textarea>
+    <div class="idea-row">
+      <button class="btn" id="idea-add" type="submit">Agregar</button>
+      <span class="idea-note" id="idea-note" role="status">Ctrl + Enter también la agrega.</span>
+    </div>
+  </form>
+  <h3 class="ideas-h">Pendientes <span class="n" id="n-pend">0</span></h3>
+  <div id="ideas-pend"><div class="ideas-empty">Cargando…</div></div>
+  <h3 class="ideas-h done">Implementadas <span class="n" id="n-impl">0</span></h3>
+  <div id="ideas-impl"></div>
+  <details class="ideas-cx" id="ideas-cx" hidden>
+    <summary>Canceladas (<span id="n-canc">0</span>)</summary>
+    <div id="ideas-canc"></div>
+  </details>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

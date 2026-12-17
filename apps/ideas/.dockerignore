@@ -1,0 +1,6 @@
+fe
+db
+.git
+docs
+**/*_test.go
+.env

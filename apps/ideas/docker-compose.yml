@@ -1,0 +1,54 @@
+# Vortex Ideas: base de datos + API + front end. Uso:  docker compose up --build
+# Abrir http://localhost:8081
+name: vortex-ideas
+
+services:
+  db:
+    build: ./db                       # PostgreSQL 17 con el esquema de db/init
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vortex
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-vortex-dev-password}
+      POSTGRES_DB: ideas
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vortex -d ideas"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    # Sin puertos publicados: solo el servicio api lo alcanza. Para mirarla desde tu compu,
+    # descomenta la línea siguiente (solo accesible desde tu propia máquina).
+    # ports: ["127.0.0.1:5432:5432"]
+
+  api:                                # Go: capa be (reglas + datos) + REST
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://vortex:${DB_PASSWORD:-vortex-dev-password}@db:5432/ideas
+      API_KEY: ${API_KEY:-dev-only-key-change-me-0123456789}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-localhost:8081,127.0.0.1:8081}
+      # Ideas viejas del artifact (una sola vez, solo si la tabla está vacía y el archivo existe). Ver db/seed/README.md
+      IMPORT_FILE: /seed/ideas-export.json
+    volumes:
+      - ./db/seed:/seed:ro
+    expose: ["8080"]                  # solo red interna: el navegador entra por fe
+
+  fe:                                 # nginx: sirve la pantalla y reenvía /api con la clave
+    build: ./fe
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_KEY: ${API_KEY:-dev-only-key-change-me-0123456789}
+      API_UPSTREAM: http://api:8080
+    ports:
+      - "127.0.0.1:8081:80"           # solo tu compu; para abrirla a la red hay que agregar login antes (ver README)
+
+volumes:
+  dbdata:

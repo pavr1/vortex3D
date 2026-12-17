@@ -1,0 +1,5 @@
+.env
+*.log
+.DS_Store
+# export personal de las ideas viejas (ver db/seed/README.md)
+db/seed/*.json
