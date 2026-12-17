@@ -5,7 +5,9 @@
 Negocio de impresión 3D de Pablo (Costa Rica). Este repo (https://github.com/pavr1/vortex3D) es el respaldo en GitHub del trabajo hecho en los artifacts de Claude. Nunca decir que no existe; si la sesión no lo tiene, usar `add_repo` (owner `pavr1`, repo `vortex3d`, access `push`) y clonarlo. El flujo de trabajo para todo cambio (rama, prueba manual, aprobación, commit y push) está en la regla 8 de `rules.md`.
 
 ## Estructura del repo
-- Raíz: panel principal "Vortex 3D nube" (`index.html`, `manifest.json`) con `docs/` (PDF de expertos), `sources/` (`catalogo.json`, `perfiles/`), `respaldos/`, `shared/` (encabezado compartido), `Logo/`, `Litofanías/` (kit y generador), `STLs/`.
+- `apps/index.html` — panel principal "Vortex 3D nube" y entrada del artifact (pestañas Directorio, Apps, Catálogo, Documentos, Ideas, Precios, Respaldos). Dentro de `apps/` también viven lo que el panel lee: `manifest.json`, `docs/` (PDF de expertos), `sources/` (`catalogo.json`, `perfiles/`), `Logo/` e imágenes `Vortex3D-*.jpg`. Sus links a las apps son `merger/index.html` y `seller/index.html`.
+- Raíz: `respaldos/`, `shared/` (encabezado compartido), `Litofanías/` (kit y generador), `STLs/`, `CLAUDE.md`, `rules.md`.
+- `tools/generar_manifest.py` regenera `apps/manifest.json` (rutas desde la raíz del repo, solo archivos versionados). Lo corre solo el workflow `.github/workflows/actualizar-manifest.yml` (diario 11:17 UTC, a mano desde Actions, y en cada push a `main`) y sube el cambio a `main` si hay diferencias. Local: `python tools/generar_manifest.py`.
 - `apps/merger/` — Vortex Merger (genera el panel de litofanía y separa por color).
 - `apps/seller/` — Vortex Seller, tienda para clientes (Go + frontend + Postgres, con Docker).
 - `apps/webapp/` — documentación de requisitos de la web app.
@@ -24,7 +26,7 @@ Consultor y asistente de decisiones para un principiante en impresión 3D. Siemp
 - Requisitos: superficie visible con acabado profesional (énfasis del negocio: acabados premium); interior sellado, poco denso y rápido (ahorrar material y tiempo); tiempos de impresión razonables sin perder calidad.
 
 ## Perfiles de Creality Print (K2 Pro)
-Respaldo en `sources/perfiles/` (JSON por perfil) y `respaldos/perfiles-costuras-2026-12-12/`. Claude elige el perfil según el modelo:
+Respaldo en `apps/sources/perfiles/` (JSON por perfil) y `respaldos/perfiles-costuras-2026-12-12/`. Claude elige el perfil según el modelo:
 - **Claude HD Pro** (0.16 mm, 3 paredes, relleno 8% zig-zag con infill_combination, sin ironing, pared ext 70 mm/s, interior 300 mm/s, soportes de árbol con menos ramas): figuras y piezas de detalle fino. Prueba control PS5 (60 mm): Figuras HD Pro 1h17m / 13,05 g vs Claude HD Pro 54m / 11,16 g.
 - **Claude HD Fast** (0.20 mm, 2 paredes, relleno 6%, pared ext 100 mm/s, precise_outer_wall): piezas pequeñas o delgadas, tiras y accesorios rápidos con superficie limpia. Sin ironing (solo mejora caras planas superiores; activarlo por objeto si hay una importante). Prueba Michael Jackson zombie, bandeja 1: Claude HD Pro 2h06m / 22,6 g → HD Fast 1h38m / 18,9 g (-22%).
 - **Llaveros HD Pro** (0.12 mm, 3 paredes, relleno 12% zig-zag, ironing solo en la superficie superior, pared ext 60 mm/s): llaveros estándar de 6 cm. Antes 0.08 mm, causa probable de los tiempos de un día. Pendiente: prueba real comparando tiempo contra los llaveros anteriores.
