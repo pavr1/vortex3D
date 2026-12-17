@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-17",
- "totalBytes": 20995363,
+ "totalBytes": 20995882,
  "fileCount": 183,
  "tree": [
   {
@@ -1519,7 +1519,7 @@
    "name": "rules.md",
    "type": "file",
    "path": "rules.md",
-   "size": 8543,
+   "size": 9062,
    "ext": "md"
   },
   {
@@ -2446,7 +2446,7 @@
   },
   {
    "path": "rules.md",
-   "size": 8543,
+   "size": 9062,
    "ext": "md"
   },
   {
