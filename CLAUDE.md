@@ -1,5 +1,17 @@
 @rules.md
 
+# MANDATORY: one branch per task or session
+
+`rules.md` is the main rules file (read it first). Rule 8 there applies to EVERY task or session, with no exceptions, for code and documentation alike:
+
+1. Create a new branch from `main` before touching any file.
+2. Make the changes on that branch.
+3. Let Pablo test them manually and wait for his approval or rejection.
+4. If approved: `git commit` and `git push` (no Pull/Merge Requests).
+5. If rejected: rework on the same branch and wait for a new approval.
+
+Never commit or push a change Pablo has not approved.
+
 # Vortex 3D - Contexto del proyecto
 
 Negocio de impresión 3D de Pablo (Costa Rica). Este repo (https://github.com/pavr1/vortex3D) es el respaldo en GitHub del trabajo hecho en los artifacts de Claude. Nunca decir que no existe; si la sesión no lo tiene, usar `add_repo` (owner `pavr1`, repo `vortex3d`, access `push`) y clonarlo. El flujo de trabajo para todo cambio (rama, prueba manual, aprobación, commit y push) está en la regla 8 de `rules.md`.
