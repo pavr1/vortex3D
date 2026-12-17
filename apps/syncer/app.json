@@ -1,0 +1,6 @@
+{
+ "name": "Vortex Syncer",
+ "description": "Syncs the local models folder (category/model with info.json, images and STL) with the server catalog. In design: only its requirements exist in apps/syncer/docs/.",
+ "icon": "🔄",
+ "entry": null
+}

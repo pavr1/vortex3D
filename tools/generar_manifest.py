@@ -37,6 +37,22 @@ def archivos_versionados():
         yield ruta
 
 
+def leer_apps(archivos):
+    """Una app = carpeta apps/<id>/ con un app.json (name, description, icon, entry, featured, link).
+    El panel arma la pestana Apps con esta lista, sin escribir cada app a mano."""
+    apps = []
+    for a in archivos:
+        partes = a["path"].split("/")
+        if len(partes) == 3 and partes[0] == "apps" and partes[2] == "app.json":
+            try:
+                datos = json.loads((ROOT / a["path"]).read_text(encoding="utf-8"))
+            except ValueError:
+                print("app.json invalido: " + a["path"], file=sys.stderr)
+                continue
+            apps.append({"id": partes[1], **datos})
+    return apps
+
+
 def construir():
     raiz = {"children": {}}
     archivos = []
@@ -65,6 +81,7 @@ def construir():
     return {
         "totalBytes": total,
         "fileCount": len(archivos),
+        "apps": leer_apps(archivos),
         "tree": a_lista(raiz),
         "files": archivos,
     }
