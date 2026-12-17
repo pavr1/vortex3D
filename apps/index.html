@@ -719,10 +719,10 @@ async function openFile(node) {
       '<div class="viewer-note">Esta es una app completa — se abre mejor en su propia pestaña.<br><br>' +
       '<a class="btn" style="margin-top:14px" target="_blank" rel="noopener" href="' + appUrl(node.path) + '">Abrir "' + esc(node.name) + '" en pestaña nueva ↗</a></div>';
   } else if (IMG_EXT.has(ext)) {
-    body.innerHTML = '<img src="' + encodeURI(node.path) + '" alt="' + esc(node.name) + '">';
+    body.innerHTML = '<img src="' + encodeURI(rp(node.path)) + '" alt="' + esc(node.name) + '">';
   } else if (ext === "pdf") {
     try {
-      const res = await fetch(node.path);
+      const res = await fetch(rp(node.path));
       if (!res.ok) throw new Error("http " + res.status);
       const blob = new Blob([await res.arrayBuffer()], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
@@ -732,11 +732,11 @@ async function openFile(node) {
         '<span class="fc-meta">Si no se ve aquí, usa uno de los botones.</span></div>' +
         '<iframe title="' + esc(node.name) + '" src="' + url + '"></iframe></div>';
     } catch (e) {
-      body.innerHTML = '<div class="viewer-note">No se pudo cargar el PDF aquí.<br><br><a class="btn" target="_blank" rel="noopener" href="' + encodeURI(node.path) + '">Abrir en pestaña nueva ↗</a></div>';
+      body.innerHTML = '<div class="viewer-note">No se pudo cargar el PDF aquí.<br><br><a class="btn" target="_blank" rel="noopener" href="' + encodeURI(rp(node.path)) + '">Abrir en pestaña nueva ↗</a></div>';
     }
   } else if (TEXT_EXT.has(ext)) {
     try {
-      const res = await fetch(node.path);
+      const res = await fetch(rp(node.path));
       const text = await res.text();
       const pre = document.createElement("pre");
       pre.textContent = text;
@@ -747,7 +747,7 @@ async function openFile(node) {
     }
   } else {
     body.innerHTML =
-      '<div class="viewer-note"><a class="btn" href="' + encodeURI(node.path) + '" target="_blank">Abrir "' + esc(node.name) + '"</a></div>';
+      '<div class="viewer-note"><a class="btn" href="' + encodeURI(rp(node.path)) + '" target="_blank">Abrir "' + esc(node.name) + '"</a></div>';
   }
 }
 
@@ -782,6 +782,14 @@ tabFromHash();
 
 /* ---------------- abrir apps en pestaña nueva ---------------- */
 /* URL completa del archivo, con los mismos parámetros de la página, para que la pestaña nueva cargue la app sola */
+/* este index.html vive en apps/ y es la raíz del artifact. Las rutas del manifest son relativas a la raíz del repo; rp() las convierte a rutas relativas a esta página:
+   apps/X -> X ; Logo/, docs/, sources/, manifest.json y Vortex3D-*.jpg viven en apps/ -> igual ; lo demás (Litofanías/, STLs/, respaldos/, CLAUDE.md...) está fuera de apps/ -> ../ ; rutas absolutas (/_blob/…) y URLs quedan igual. */
+function rp(p) {
+  if (/^([a-z]+:)?\/\//i.test(p) || p.startsWith("/")) return p;
+  if (p.startsWith("apps/")) return p.slice(5);
+  if (/^(Logo\/|docs\/|sources\/|manifest\.json$|Vortex3D-[^\/]*\.jpg$)/.test(p)) return p;
+  return "../" + p;
+}
 /* cada app tiene su propia página en claude.ai: un enlace a otra página se abre fuera del panel, en pestaña nueva */
 const APP_LINKS = {
   "Litofanías/Kit Litofanias/03 - BONOS/BONO 1 - GENERADOR DE PANELES (abre el link).html": "https://generador-litofanias.netlify.app",
@@ -791,12 +799,12 @@ function appUrl(path) {
   /* ruta relativa simple (igual que PDFs/imágenes en esta misma página): más confiable que reconstruir con location.href, que no siempre coincide con la <base> real del artifact.
      Se le agrega ?v=<timestamp> para romper caché del navegador/CDN en apps .html, que se abren en pestaña nueva y pueden quedar pegadas a una copia vieja. */
   const bust = path.endsWith(".html") ? (path.includes("?") ? "&" : "?") + "v=" + Date.now() : "";
-  return encodeURI(path).replace(/"/g, "%22") + bust;
+  return encodeURI(rp(path)).replace(/"/g, "%22") + bust;
 }
 
 /* ---------------- helpers to find files by path ---------------- */
 function findFile(path) {
-  return MANIFEST.files.find(f => f.path === path);
+  return MANIFEST.files.find(f => f.path === path || f.path === "apps/" + path); /* el manifest guarda rutas desde la raíz del repo; docs/, sources/, Logo/… ahora viven en apps/ */
 }
 
 /* ---------------- APPLICATIONS ---------------- */
@@ -892,7 +900,7 @@ function buildPrecios() {
   icard.className = "img-card";
   icard.style.cursor = "pointer";
   icard.innerHTML =
-    '<img src="' + encodeURI(im.path) + '" alt="' + esc(im.name) + '">' +
+    '<img src="' + encodeURI(rp(im.path)) + '" alt="' + esc(im.name) + '">' +
     '<div class="ic-name">' + esc(im.name) + '</div>' +
     '<div class="fc-meta">' + human(f ? f.size : 0) + '</div>';
   icard.addEventListener("click", () => openFile({ name: im.name, path: im.path, ext: "jpg", size: f ? f.size : 0 }));
@@ -1185,7 +1193,7 @@ function buildDocumentos() {
 function buildRespaldos() {
   const groups = [
     { title: "respaldos / perfiles-costuras-2026-12-12", prefix: "respaldos/perfiles-costuras-2026-12-12/" },
-    { title: "sources / perfiles / respaldo-2026-12-11", prefix: "sources/perfiles/respaldo-2026-12-11/" },
+    { title: "sources / perfiles / respaldo-2026-12-11", prefix: "apps/sources/perfiles/respaldo-2026-12-11/" },
   ];
   const wrap = document.getElementById("respaldos-list");
   wrap.innerHTML = "";

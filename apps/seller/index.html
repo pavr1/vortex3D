@@ -334,10 +334,10 @@ function cardHTML(p){
   const q=cart[p.code]||0;
   const act=q?`<span class="step"><button data-dec="${p.code}" aria-label="Quitar uno">−</button><span class="num">${q}</span><button data-inc="${p.code}" aria-label="Agregar uno">+</button></span>`
               :`<button class="add" data-inc="${p.code}">Agregar</button>`;
-  if(!isLL(p)) return `<article class="card lito"><button class="ph" data-open="${p.code}" aria-label="Ver ${p.name}"><img src="img/${p.slug}.webp" alt="${p.name}" loading="lazy" width="600" height="600"><span class="tag">Hecha a pedido</span>${p.ilus?'<span class="tag2">Imagen ilustrativa</span>':''}</button>
+  if(!isLL(p)) return `<article class="card lito"><button class="ph" data-open="${p.code}" aria-label="Ver ${p.name}"><img src="fe/img/${p.slug}.webp" alt="${p.name}" loading="lazy" width="600" height="600"><span class="tag">Hecha a pedido</span>${p.ilus?'<span class="tag2">Imagen ilustrativa</span>':''}</button>
   <div class="body"><h3>${p.title||'Litofanía '+p.size}</h3><span class="code">${p.code} · mínimo 4 días</span>
   <div class="row"><div class="price"><b class="num">${fmt(p.price)}</b><small>con tu foto</small></div>${act}</div></div></article>`;
-  return `<article class="card"><button class="ph" data-open="${p.code}" aria-label="Ver ${p.name}"><img src="img/${p.slug}.webp" alt="${p.name}" loading="lazy" width="600" height="600"></button>
+  return `<article class="card"><button class="ph" data-open="${p.code}" aria-label="Ver ${p.name}"><img src="fe/img/${p.slug}.webp" alt="${p.name}" loading="lazy" width="600" height="600"></button>
   <div class="body"><h3>${p.name}</h3><span class="code">${p.code}</span>${swatches(p)}
   <div class="row"><div class="price"><b class="num">${fmt(3000)}</b><small>desde ${fmt(2000)} c/u</small></div>${act}</div></div></article>`;
 }
@@ -366,7 +366,7 @@ function renderCart(){
   const t=total(), n=nLL(), u=unit(n), sub=subtotal();
   qs('#cartCnt').textContent=t;
   const codes=Object.keys(cart);
-  qs('#lines').innerHTML=codes.length?codes.map(c=>{const p=byCode[c];return `<div class="line"><img src="img/${p.slug}.webp" alt="" width="64" height="64"><div><h3>${p.name}</h3><span class="code">${c}</span><span class="lp num">${cart[c]} × ${fmt(lineUnit(p,n))} = ${fmt(cart[c]*lineUnit(p,n))}</span><div class="r"><span class="step"><button data-dec="${c}" aria-label="Quitar uno">−</button><span class="num">${cart[c]}</span><button data-inc="${c}" aria-label="Agregar uno">+</button></span><button class="rm" data-rm="${c}">Quitar</button></div></div></div>`}).join('')
+  qs('#lines').innerHTML=codes.length?codes.map(c=>{const p=byCode[c];return `<div class="line"><img src="fe/img/${p.slug}.webp" alt="" width="64" height="64"><div><h3>${p.name}</h3><span class="code">${c}</span><span class="lp num">${cart[c]} × ${fmt(lineUnit(p,n))} = ${fmt(cart[c]*lineUnit(p,n))}</span><div class="r"><span class="step"><button data-dec="${c}" aria-label="Quitar uno">−</button><span class="num">${cart[c]}</span><button data-inc="${c}" aria-label="Agregar uno">+</button></span><button class="rm" data-rm="${c}">Quitar</button></div></div></div>`}).join('')
     :'<p class="empty">Tu pedido está vacío. Agregá productos del catálogo.</p>';
   const pct=Math.min(100,sub/FREE_SHIP*100);
   const falta=FREE_SHIP-sub;
@@ -387,7 +387,7 @@ function renderCart(){
 function renderAll(){if(curCat)renderCards();renderCart();}
 function buildMarquee(){
   const items=shuffle(CATALOG.filter(isLL).slice(0,200).map(p=>({slug:p.slug,label:p.name.replace(/^Llavero (de )?/,''),a:`data-open="${p.code}"`,n:p.name})).sort(()=>Math.random()-.5).slice(0,17).concat(shuffle(GALLERY).slice(0,3).map(s=>({slug:s,label:'Litofanía con tu foto',a:'data-go="litofanias"',n:'Litofanías'}))));
-  const grp=(hidden)=>'<div class="grp"'+(hidden?' aria-hidden="true"':'')+'>'+items.map(p=>`<button class="mi" type="button" ${p.a}${hidden?' tabindex="-1"':''} aria-label="Ver ${p.n}"><img src="img/${p.slug}.webp" alt="" width="128" height="128"><span>${p.label}</span></button>`).join('')+'</div>';
+  const grp=(hidden)=>'<div class="grp"'+(hidden?' aria-hidden="true"':'')+'>'+items.map(p=>`<button class="mi" type="button" ${p.a}${hidden?' tabindex="-1"':''} aria-label="Ver ${p.n}"><img src="fe/img/${p.slug}.webp" alt="" width="128" height="128"><span>${p.label}</span></button>`).join('')+'</div>';
   qs('#track').innerHTML=grp(false)+grp(true);
 }
 function buildCats(){
@@ -395,7 +395,7 @@ function buildCats(){
     const items=CATALOG.filter(p=>p.cat===c.id); const lit=c.id==='litofanias';
     const m=lit?shuffle(GALLERY).slice(0,4):shuffle(items).slice(0,4).map(p=>p.slug);
     const line=lit?`Con tu foto · desde <span class="num">${fmt(c.from)}</span> · mínimo 4 días`:`${items.length} modelos · desde <span class="num">${fmt(c.from)}</span> c/u`;
-    return `<a class="cat" href="#${c.id}"><div class="mosaic">${m.map(s=>`<img src="img/${s}.webp" alt="" loading="lazy">`).join('')}</div><div class="cb"><div><h2>${c.name}</h2><p>${line}</p></div><span class="go">Ver</span></div></a>`;
+    return `<a class="cat" href="#${c.id}"><div class="mosaic">${m.map(s=>`<img src="fe/img/${s}.webp" alt="" loading="lazy">`).join('')}</div><div class="cb"><div><h2>${c.name}</h2><p>${line}</p></div><span class="go">Ver</span></div></a>`;
   }).join('');
 }
 function route(){
@@ -411,7 +411,7 @@ function route(){
 function openDetail(code){
   const p=byCode[code], q=cart[code]||0;
   const d=qs('#dlg');
-  d.innerHTML=`<div style="position:relative"><button class="close" data-close type="button" aria-label="Cerrar">✕</button><div class="det"><div class="pic"><img src="img/${p.slug}.webp" alt="${p.name}"></div>
+  d.innerHTML=`<div style="position:relative"><button class="close" data-close type="button" aria-label="Cerrar">✕</button><div class="det"><div class="pic"><img src="fe/img/${p.slug}.webp" alt="${p.name}"></div>
   <div class="info"><span class="code">${p.code}</span><h2>${isLL(p)?p.name:(p.title||'Litofanía')+' '+p.size}</h2>${swatches(p)}
   ${isLL(p)?`<ul class="facts"><li>Llavero de 6 cm</li><li>Impreso en 3D, listo para usar</li><li>Acabado limpio, sin pintar a mano</li></ul>
   <div class="price"><b class="num">${fmt(3000)}</b><small>1 llavero · ${fmt(2500)} c/u desde 2 · ${fmt(2000)} c/u desde 4</small></div>`
@@ -422,10 +422,10 @@ function openDetail(code){
 }
 function openZoom(slug){
   const d=qs('#dlg'); d.dataset.code='';
-  d.innerHTML=`<div style="position:relative"><button class="close" data-close type="button" aria-label="Cerrar">✕</button><img src="img/${slug}.webp" alt="Ejemplo de litofanía encendida" style="width:100%;max-height:86vh;object-fit:contain;background:#130e2a;border-radius:18px"></div>`;
+  d.innerHTML=`<div style="position:relative"><button class="close" data-close type="button" aria-label="Cerrar">✕</button><img src="fe/img/${slug}.webp" alt="Ejemplo de litofanía encendida" style="width:100%;max-height:86vh;object-fit:contain;background:#130e2a;border-radius:18px"></div>`;
   if(!d.open) d.showModal();
 }
-function buildGallery(){ qs('#gal').innerHTML=GALLERY.map((s,i)=>`<button type="button" data-zoom="${s}" aria-label="Ampliar ejemplo ${i+1}"><img src="img/${s}.webp" alt="Ejemplo real de litofanía ${i+1}" loading="lazy"></button>`).join(''); }
+function buildGallery(){ qs('#gal').innerHTML=GALLERY.map((s,i)=>`<button type="button" data-zoom="${s}" aria-label="Ampliar ejemplo ${i+1}"><img src="fe/img/${s}.webp" alt="Ejemplo real de litofanía ${i+1}" loading="lazy"></button>`).join(''); }
 function cartOpen(o){ qs('#drawer').classList.toggle('open',o); qs('#scrim').classList.toggle('open',o); qs('#drawer').setAttribute('aria-hidden',!o); if(o) qs('#closeCart').focus(); }
 
 document.addEventListener('click',e=>{

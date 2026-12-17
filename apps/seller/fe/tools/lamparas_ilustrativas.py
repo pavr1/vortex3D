@@ -1,6 +1,7 @@
+import os
 import numpy as np, cv2
 from PIL import Image, ImageFilter
-D="/Users/macbookpro/Documents/3D Printer/Vortex 3D/apps/seller/img/"
+D=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "img") + os.sep
 def panel(name):
     im=Image.open(D+name).convert("RGB"); a=np.array(im).astype(np.float32)
     g=a.mean(2); H,W=g.shape
