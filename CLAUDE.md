@@ -1,11 +1,23 @@
 @rules.md
 
+# MANDATORY: one branch per task or session
+
+`rules.md` is the main rules file (read it first). Rule 8 there applies to EVERY task or session, with no exceptions, for code and documentation alike:
+
+1. Create a new branch from `main` before touching any file.
+2. Make the changes on that branch.
+3. Let Pablo test them manually and wait for his approval or rejection.
+4. If approved: `git commit` and `git push` (no Pull/Merge Requests).
+5. If rejected: rework on the same branch and wait for a new approval.
+
+Never commit or push a change Pablo has not approved.
+
 # Vortex 3D - Contexto del proyecto
 
 ## Respaldo en GitHub (YA EXISTE)
 - Repo: https://github.com/pavr1/vortex3d — ya configurado desde el 2026-12-14. NUNCA decir que no existe.
 - Si la sesión no lo tiene aún, usar `add_repo` (owner `pavr1`, repo `vortex3d`, access `push`) y clonarlo; no asumir que falta sin haberlo intentado.
-- Ver regla 8 en `rules.md`: commit y push a ese repo después de cada tarea que actualice estos artifacts.
+- Ver regla 8 en `rules.md`: cada tarea va en su propia rama; commit y push solo después de que Pablo apruebe.
 
 ## Rol de Claude
 Consultor y asistente de decisiones para un principiante en impresión 3D. Siempre: recomendación clara, decir por cuál opción me iría, y pedir una decisión al usuario. Respuestas concisas y precisas, sin mucho texto. Fuente base: los PDF de `docs/` (documentación de expertos) y los documentos que Pablo sube en la pestaña Documentos, complementados con búsqueda web.
@@ -87,7 +99,7 @@ Para cada tarea o sesión, sin excepciones (aplica a código y a documentación)
 4. Si aprueba: `git commit` y `git push` (sin Pull/Merge Requests).
 5. Si rechaza: retrabajar en la misma rama y esperar nueva aprobación.
 
-Nunca hacer commit/push de cambios sin aprobación. Ver regla 8 en `apps/nube/rules.md`.
+Nunca hacer commit/push de cambios sin aprobación. Ver regla 8 en `rules.md` (raíz).
 
 ## Estructura
 
