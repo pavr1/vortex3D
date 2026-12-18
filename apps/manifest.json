@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-17",
- "totalBytes": 20998658,
- "fileCount": 187,
+ "generated": "2026-12-18",
+ "totalBytes": 21045711,
+ "fileCount": 188,
  "apps": [
   {
    "id": "ideas",
@@ -513,10 +513,23 @@
        "ext": "json"
       },
       {
+       "name": "docs",
+       "type": "folder",
+       "children": [
+        {
+         "name": "requirements.md",
+         "type": "file",
+         "path": "apps/merger/docs/requirements.md",
+         "size": 3983,
+         "ext": "md"
+        }
+       ]
+      },
+      {
        "name": "index.html",
        "type": "file",
        "path": "apps/merger/index.html",
-       "size": 1041413,
+       "size": 1084483,
        "ext": "html"
       },
       {
@@ -1854,8 +1867,13 @@
    "ext": "json"
   },
   {
+   "path": "apps/merger/docs/requirements.md",
+   "size": 3983,
+   "ext": "md"
+  },
+  {
    "path": "apps/merger/index.html",
-   "size": 1041413,
+   "size": 1084483,
    "ext": "html"
   },
   {
