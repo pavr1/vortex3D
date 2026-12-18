@@ -4,7 +4,7 @@ name: vortex-portal
 services:
   web:
     build:
-      context: ..                     # the apps/ folder
+      context: ..                     # the repo root
       dockerfile: portal/Dockerfile
     restart: unless-stopped
     ports:

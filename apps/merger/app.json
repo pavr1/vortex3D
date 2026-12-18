@@ -1,7 +1,7 @@
 {
  "name": "Vortex Merger",
  "description": "The main app: generates the complete lithophane panel and splits models by color.",
- "icon": "Logo/Vortex-Merger.svg",
+ "icon": "../Logo/Vortex-Merger.svg",
  "entry": "apps/merger/index.html",
  "featured": true
 }

@@ -1,0 +1,14 @@
+# Whitelist: only the panel, its resources and the nginx config go into the portal image.
+*
+!apps
+!Logo
+!docs
+!sources
+!portal/nginx.conf
+# apps with a backend run in their own containers
+apps/seller
+apps/ideas
+apps/syncer
+apps/webapp
+apps/dev.ps1
+**/.env

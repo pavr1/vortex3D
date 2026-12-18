@@ -1,9 +1,0 @@
-# Only the panel and the static apps go into the portal image.
-seller
-ideas
-syncer
-webapp
-dev.ps1
-**/.env
-portal/docker-compose.yml
-portal/Dockerfile*

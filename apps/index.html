@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+el li<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -411,10 +411,10 @@ details.ideas-cx table.ideas { margin-top: 8px; }
 <body>
 
 <header>
-  <img class="cover" src="Logo/Portada2.jpeg" alt="">
+  <img class="cover" src="../Logo/Portada2.jpeg" alt="">
   <div class="header-top">
     <div class="brand">
-      <img class="logo" src="Logo/Logo.jpeg" alt="Logo de Vortex 3D" width="56" height="56">
+      <img class="logo" src="../Logo/Logo.jpeg" alt="Logo de Vortex 3D" width="56" height="56">
       <div>
         <h1>Vortex 3D</h1>
         <p>Todo el proyecto en la nube</p>
@@ -601,13 +601,13 @@ let CATALOGO = null;
 async function init() {
   const res = await fetch("manifest.json");
   MANIFEST = await res.json();
-  try { REPO = await (await fetch("sources/repo-tree.json")).json(); } catch (e) { REPO = null; }
+  try { REPO = await (await fetch("../sources/repo-tree.json")).json(); } catch (e) { REPO = null; }
   updateHeaderMeta();
 
   buildTree();
   selectFolder(rootFolderNode(), ["Vortex 3D"]);
   try {
-    const cres = await fetch("sources/catalogo.json");
+    const cres = await fetch("../sources/catalogo.json");
     CATALOGO = await cres.json();
   } catch (e) {
     CATALOGO = null;
@@ -628,11 +628,12 @@ function updateHeaderMeta() {
 /* ---------------- REFRESH (Directorio) ----------------
    Vuelve a leer el manifest (y el árbol del repo) desde GitHub, sin caché, y redibuja el Directorio.
    Si GitHub no responde, intenta la copia publicada con el artifact. Si todo falla, conserva lo que ya se mostraba. */
-const GH_RAW = "https://raw.githubusercontent.com/pavr1/vortex3D/main/apps/";
-async function fetchFresh(name) {
+const GH_RAW = "https://raw.githubusercontent.com/pavr1/vortex3D/main/";
+/* repoPath: ruta desde la raíz del repo (apps/manifest.json, sources/repo-tree.json); localPath: la misma, relativa a esta página */
+async function fetchFresh(repoPath, localPath) {
   const bust = "?t=" + Date.now();
   let lastErr;
-  for (const url of [GH_RAW + name + bust, name + bust]) {
+  for (const url of [GH_RAW + repoPath + bust, localPath + bust]) {
     try {
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error("http " + res.status);
@@ -654,9 +655,9 @@ async function refreshManifest() {
   btn.disabled = true; btn.classList.add("loading");
   refreshStatus("Actualizando…");
   try {
-    const newManifest = await fetchFresh("manifest.json");
+    const newManifest = await fetchFresh("apps/manifest.json", "manifest.json");
     let newRepo = REPO;
-    try { newRepo = await fetchFresh("sources/repo-tree.json"); } catch (e) { /* el árbol del repo es opcional */ }
+    try { newRepo = await fetchFresh("sources/repo-tree.json", "../sources/repo-tree.json"); } catch (e) { /* el árbol del repo es opcional */ }
     const changed = JSON.stringify(newManifest) !== JSON.stringify(MANIFEST) || JSON.stringify(newRepo) !== JSON.stringify(REPO);
     MANIFEST = newManifest; REPO = newRepo;
     updateHeaderMeta();
@@ -873,11 +874,11 @@ tabFromHash();
 /* ---------------- abrir apps en pestaña nueva ---------------- */
 /* URL completa del archivo, con los mismos parámetros de la página, para que la pestaña nueva cargue la app sola */
 /* este index.html vive en apps/ y es la raíz del artifact. Las rutas del manifest son relativas a la raíz del repo; rp() las convierte a rutas relativas a esta página:
-   apps/X -> X ; Logo/, docs/, sources/, manifest.json y Vortex3D-*.jpg viven en apps/ -> igual ; lo demás (Litofanías/, STLs/, respaldos/, CLAUDE.md...) está fuera de apps/ -> ../ ; rutas absolutas (/_blob/…) y URLs quedan igual. */
+   apps/X -> X ; manifest.json y Vortex3D-*.jpg viven en apps/ -> igual ; lo demás (Logo/, docs/, sources/, Litofanías/, STLs/, respaldos/, CLAUDE.md...) está fuera de apps/ -> ../ ; rutas absolutas (/_blob/…) y URLs quedan igual. */
 function rp(p) {
   if (/^([a-z]+:)?\/\//i.test(p) || p.startsWith("/")) return p;
   if (p.startsWith("apps/")) return p.slice(5);
-  if (/^(Logo\/|docs\/|sources\/|manifest\.json$|Vortex3D-[^\/]*\.jpg$)/.test(p)) return p;
+  if (/^(manifest\.json$|Vortex3D-[^\/]*\.jpg$)/.test(p)) return p;
   return "../" + p;
 }
 /* cada app tiene su propia página en claude.ai: un enlace a otra página se abre fuera del panel, en pestaña nueva */
@@ -894,7 +895,7 @@ function appUrl(path) {
 
 /* ---------------- helpers to find files by path ---------------- */
 function findFile(path) {
-  return MANIFEST.files.find(f => f.path === path || f.path === "apps/" + path); /* el manifest guarda rutas desde la raíz del repo; docs/, sources/, Logo/… ahora viven en apps/ */
+  return MANIFEST.files.find(f => f.path === path || f.path === "apps/" + path); /* el manifest guarda rutas desde la raíz del repo; Logo/, docs/ y sources/ viven en la raíz, fuera de apps/ */
 }
 
 /* ---------------- APPLICATIONS ---------------- */
@@ -1291,7 +1292,7 @@ function buildDocumentos() {
 function buildRespaldos() {
   const groups = [
     { title: "respaldos / perfiles-costuras-2026-12-12", prefix: "respaldos/perfiles-costuras-2026-12-12/" },
-    { title: "sources / perfiles / respaldo-2026-12-11", prefix: "apps/sources/perfiles/respaldo-2026-12-11/" },
+    { title: "sources / perfiles / respaldo-2026-12-11", prefix: "sources/perfiles/respaldo-2026-12-11/" },
   ];
   const wrap = document.getElementById("respaldos-list");
   wrap.innerHTML = "";

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Runs docker compose for every app in apps/ that has a docker-compose.yml (new apps are picked up automatically).
+  Runs docker compose for every app in apps/ that has a docker-compose.yml (new apps are picked up automatically) and for the portal (../portal).
 .EXAMPLE
   .\dev.ps1 up              # build and start every app
   .\dev.ps1 up syncer       # only one app
@@ -18,9 +18,14 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$apps = Get-ChildItem -Path $PSScriptRoot -Directory |
+# every apps/<name>/docker-compose.yml, plus the portal (repo-root portal/), which is not an app
+$dirs = @{}
+Get-ChildItem -Path $PSScriptRoot -Directory |
     Where-Object { Test-Path (Join-Path $_.FullName 'docker-compose.yml') } |
-    ForEach-Object { $_.Name } | Sort-Object
+    ForEach-Object { $dirs[$_.Name] = $_.FullName }
+$portal = Join-Path (Split-Path -Parent $PSScriptRoot) 'portal'
+if (Test-Path (Join-Path $portal 'docker-compose.yml')) { $dirs['portal'] = $portal }
+$apps = @($dirs.Keys | Sort-Object)
 
 if ($Command -eq 'help') { Get-Help $PSCommandPath -Examples; Write-Host "Apps with a compose file: $($apps -join ', ')"; return }
 
@@ -39,7 +44,7 @@ if ($Command -eq 'clean') {
 
 $failed = @()
 foreach ($a in $targets) {
-    $file = Join-Path $PSScriptRoot "$a\docker-compose.yml"
+    $file = Join-Path $dirs[$a] 'docker-compose.yml'
     $cargs = @(switch ($Command) {
         'up'     { @('up', '-d', '--build') }
         'down'   { @('down') }
