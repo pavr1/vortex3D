@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-18",
- "totalBytes": 21045711,
+ "totalBytes": 21045714,
  "fileCount": 188,
  "apps": [
   {
@@ -536,7 +536,7 @@
        "name": "vx-header.js",
        "type": "file",
        "path": "apps/merger/vx-header.js",
-       "size": 4076,
+       "size": 4079,
        "ext": "js"
       }
      ]
@@ -1878,7 +1878,7 @@
   },
   {
    "path": "apps/merger/vx-header.js",
-   "size": 4076,
+   "size": 4079,
    "ext": "js"
   },
   {
