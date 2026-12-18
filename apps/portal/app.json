@@ -1,0 +1,7 @@
+{
+ "name": "Vortex 3D portal",
+ "description": "The main panel (this page) served from a container: entry point to every app. Run docker compose up in apps/portal (http://localhost:8000).",
+ "icon": "🏠",
+ "entry": null,
+ "link": "http://localhost:8000"
+}

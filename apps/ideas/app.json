@@ -2,5 +2,6 @@
  "name": "Ideas",
  "description": "Project idea list (pending, implemented, cancelled) stored in Postgres. Under construction: the backend exists, the screen is not wired yet.",
  "icon": "💡",
- "entry": null
+ "entry": null,
+ "link": "http://localhost:8081"
 }

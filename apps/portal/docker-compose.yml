@@ -1,0 +1,11 @@
+# Vortex 3D portal (main panel). Usage:  docker compose up --build   ->  http://localhost:8000
+name: vortex-portal
+
+services:
+  web:
+    build:
+      context: ..                     # the apps/ folder
+      dockerfile: portal/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:80"
