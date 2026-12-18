@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,label.btn:focus-wi
 #vtools{position:absolute;top:12px;left:12px;z-index:4;display:flex;gap:6px;flex-wrap:wrap;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:10px;padding:6px}
 #vtools button{min-height:40px;padding:0 12px;font-size:14px}
 #vtools button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
+#lnPickPts[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
 .toolGrp{position:relative;display:inline-flex}
 .toolGrp button[data-tool]{border-top-right-radius:0;border-bottom-right-radius:0}
 #selMenuBtn{border-top-left-radius:0;border-bottom-left-radius:0;border-left:1px solid var(--line);padding:0 8px!important;min-width:0}
@@ -117,7 +118,7 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
 <body>
 <script src="vx-header.js" data-vx-tab="apps"></script>
 <header>
-  <img class="logo" alt="Vortex Merger" width="48" height="48" src="Logo/Vortex-Merger.svg">
+  <img class="logo" alt="Vortex Merger" width="48" height="48" src="../Logo/Vortex-Merger.svg">
   <div><h1>Vortex Merger</h1><p>Separa un modelo por colores, con clavijas para encajar las piezas</p></div>
   <section id="sSettings" class="hidden" style="flex:1 1 560px;max-height:calc(100dvh - 20px);overflow:auto">
     <h2>Ajustes</h2>
@@ -165,12 +166,20 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
           <div class="seg" role="group" aria-label="Técnica de pintado" style="margin-bottom:8px">
             <button data-paintmode="brush" aria-pressed="true">Pincel</button>
             <button data-paintmode="fill" aria-pressed="false">Relleno</button>
+            <button data-paintmode="line" aria-pressed="false">Línea</button>
           </div>
           <div id="brushOpts" class="hidden">
             <label class="f">Tamaño del pincel (mm)<input id="brush" type="number" min="0.5" max="30" step="0.5" value="3"></label>
           </div>
           <div id="fillOpts" class="hidden">
-            <label class="f">Ángulo máximo del relleno (°)<input id="fillAng" type="number" min="1" max="90" step="1" value="30"></label>
+            <label class="f" title="El relleno se detiene en esquinas más agudas que este ángulo (y en las líneas hechas con la herramienta Línea). Más bajo = pinta zonas más chicas.">Ángulo del relleno: <b id="fillAngV">30</b>°<input id="fillAng" type="range" min="1" max="90" step="1" value="30"></label>
+            <p class="small">Pase el mouse sobre el modelo: la zona se resalta. Un clic la pinta con el color elegido. Los pliegues suaves se separan con la herramienta Línea.</p>
+          </div>
+          <div id="lineOpts" class="hidden">
+            <div class="row"><button id="lnClose" disabled>Cerrar línea</button><button id="lnFinish" disabled>Terminar</button></div>
+            <div class="row"><button id="lnUndoPt" disabled>Quitar último punto</button><button id="lnClear">Borrar líneas</button></div>
+            <div class="row"><button id="lnAlign" disabled title="Mayús+clic en dos puntos de la línea y luego Alinear: el tramo entre ellos queda recto">Alinear</button><button id="lnPickPts" aria-pressed="false" disabled title="Con este modo activo: clic en un punto = seleccionarlo; arrastrar un punto de una línea terminada = moverlo">Elegir puntos</button></div>
+            <p class="small" id="lnInfo">Haga clic en el pliegue donde empieza la línea.</p>
           </div>
         </div>
         <div class="colors" id="colors"></div>
@@ -1666,6 +1675,7 @@ function paintAll() {
   for (let t = 0; t < tc.length; t++) {
     let c = rgb[tc[t]] || [1, 0, 1], r = c[0], g = c[1], b = c[2];
     if (sel >= 0 && selSet.has(objId[t])) { r = r * 0.25 + 0.75; g = g * 0.25 + 0.64; b = b * 0.25 + 0.06; }
+    if (fillPrev && fillPrev[t]) { const fc = rgb[curSel()] || [1, 0, 1]; r = fc[0] * 0.6 + 0.4; g = fc[1] * 0.6 + 0.4; b = fc[2] * 0.6 + 0.4; } // vista previa: color elegido aclarado
     const o = t * 9; arr[o] = arr[o + 3] = arr[o + 6] = r; arr[o + 1] = arr[o + 4] = arr[o + 7] = g; arr[o + 2] = arr[o + 5] = arr[o + 8] = b;
   }
   col.needsUpdate = true;
@@ -2005,7 +2015,7 @@ function renderColors() {
 $('#colors').addEventListener('click', e => {
   const m = e.target.closest('[data-m]'); if (m) { main = +m.dataset.m; renderColors(); paintAll(); return; }
   if (e.target.matches('input[type=color]')) return;
-  const r = e.target.closest('.color'); if (r) { sel = +r.dataset.i; renderColors(); if (tool === 'move' || tool === 'pick') setTool('brush'); }
+  const r = e.target.closest('.color'); if (r) { sel = +r.dataset.i; renderColors(); if (fillPrev) paintAll(); if (tool === 'move' || tool === 'pick') setTool('brush'); }
 });
 $('#colors').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('color')) { e.preventDefault(); e.target.click(); } });
 $('#colors').addEventListener('input', e => { if (e.target.dataset.c) { model.colors[+e.target.dataset.c].hex = e.target.value; paintAll(); } });
@@ -2014,14 +2024,16 @@ $('#addColor').addEventListener('click', () => { const i = model.colors.length; 
 // ---------- tools ----------
 let gPrevTool = null; // the tool to go back to while G is held
 function setTool(t) {
-  if (t === 'paint') t = (tool === 'brush' || tool === 'fill') ? tool : 'brush'; // botón "Pintar": entra al último modo de pintado usado, o Pincel por defecto
-  if ((t === 'brush' || t === 'fill') && pendingColors) { ensureColors().then(() => setTool(t)); return; }
-  tool = t;
+  if (t === 'paint') t = (tool === 'brush' || tool === 'fill' || tool === 'line') ? tool : 'brush'; // botón "Pintar": entra al último modo de pintado usado, o Pincel por defecto
+  if ((t === 'brush' || t === 'fill' || t === 'line') && pendingColors) { ensureColors().then(() => setTool(t)); return; }
+  if (gPrevTool === null) { if (t !== 'fill') fillOff(); if (t !== 'line') lnCancel(); if (t !== 'fill' && t !== 'line') lnDrop(); } // con G sostenida (girar) se conserva
+  tool = t; cv.style.cursor = '';
+  if (t === 'fill' || t === 'line') setTimeout(lnRedraw, 0);
   document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t));
-  const paintBtn = document.querySelector('[data-tool="paint"]'); if (paintBtn) paintBtn.setAttribute('aria-pressed', String(t === 'brush' || t === 'fill'));
+  const paintBtn = document.querySelector('[data-tool="paint"]'); if (paintBtn) paintBtn.setAttribute('aria-pressed', String(t === 'brush' || t === 'fill' || t === 'line'));
   document.querySelectorAll('[data-paintmode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paintmode === t)));
-  $('#paintOpts').classList.toggle('hidden', t !== 'brush' && t !== 'fill');
-  $('#brushOpts').classList.toggle('hidden', t !== 'brush'); $('#fillOpts').classList.toggle('hidden', t !== 'fill');
+  $('#paintOpts').classList.toggle('hidden', t !== 'brush' && t !== 'fill' && t !== 'line');
+  $('#brushOpts').classList.toggle('hidden', t !== 'brush'); $('#fillOpts').classList.toggle('hidden', t !== 'fill'); $('#lineOpts').classList.toggle('hidden', t !== 'line');
   $('#jointPanel').classList.toggle('hidden', t !== 'joint'); $('#hookPanel').classList.toggle('hidden', t !== 'hook'); $('#repairPanel').classList.toggle('hidden', t !== 'repair'); $('#paintPanel').classList.toggle('hidden', t === 'joint' || t === 'hook' || t === 'repair');
   $('#sColorsTitle').textContent = t === 'joint' ? 'Articular' : t === 'hook' ? 'Gancho para llavero' : t === 'repair' ? 'Reparar superficie' : 'Pintar';
   if (t !== 'hook' && hookPick && gPrevTool !== 'hook') clearHook(); // con G sostenida (girar) el punto se conserva
@@ -2029,6 +2041,8 @@ function setTool(t) {
   controls.enableRotate = t === 'move';
   if (model) $('#sColors').classList.toggle('hidden', t === 'move' || t === 'pick'); // Girar/Seleccionar (y Agrupar/Desagrupar, que operan en estos modos): sin detalle en el menú derecho
   $('#hint').textContent = t === 'pick' ? 'Toque una pieza y arrástrela · arrastre en vacío para seleccionar con un recuadro · Shift o Ctrl suma a la selección' : t === 'move' ? (gPrevTool !== null ? 'Mueva el mouse para girar · suelte G para volver' : 'Arrastre para girar · rueda o pellizco para acercar · toque una pieza para seleccionarla · mantenga G para girar desde cualquier modo') : t === 'brush' ? 'Arrastre sobre el modelo para pintar · cambie a Girar para mover la vista' : t === 'joint' ? (!arcState ? 'Toque la pieza que quiere articular · mantenga G para girar' : arcState.grouped ? 'La pieza está agrupada: desagrúpela para articularla' : !arcState.arcs ? 'Toque "Articular pieza" para ver sus arcos · mantenga G para girar' : arcState.sel < 0 ? 'Toque un arco naranja para elegirlo · mantenga G para girar' : 'Arrastre las líneas amarillas para mover los cortes · elija el tipo a la derecha y toque "Cortar" · mantenga G para girar') : t === 'hook' ? (hookPick ? 'Toque "Agregar gancho", o toque otro punto para moverlo · mantenga G para girar la vista' : 'Toque el punto de la pieza donde va el gancho del llavero · mantenga G para girar la vista') : t === 'repair' ? 'Toque la pieza dañada: se limpia y se rellenan todos sus huecos por completo · mantenga G para girar la vista' : 'Toque una zona: se pinta hasta los bordes marcados';
+  if (t === 'fill') $('#hint').textContent = 'Pase el mouse para ver la zona · clic pinta con el color elegido · cambie a Girar para mover la vista';
+  if (t === 'line') $('#hint').textContent = 'Clic a lo largo de un pliegue: la línea se pega a su centro · Enter termina · arrastre un punto o tome la línea para corregir la ruta · cierre volviendo al primer punto';
 }
 document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { setTool(b.dataset.tool); if (b.dataset.tool === 'joint' && !arcState) status('Toque la pieza que quiere articular.'); }));
 document.querySelectorAll('[data-paintmode]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.paintmode)));
@@ -2069,18 +2083,466 @@ function brushAt(h) {
   }
   paintAll();
 }
-function fillAt(h) {
-  prepTopo();
-  const lim = Math.cos(+$('#fillAng').value * Math.PI / 180), t0 = h.faceIndex, from = model.triColor[t0];
-  const seen = new Set([t0]), q = [t0];
-  for (let i = 0; i < q.length; i++) {
-    const t = q[i]; model.triColor[t] = sel;
-    for (const u of adj[t]) { if (seen.has(u) || model.triColor[u] !== from) continue;
-      const d = tnrm[t * 3] * tnrm[u * 3] + tnrm[t * 3 + 1] * tnrm[u * 3 + 1] + tnrm[t * 3 + 2] * tnrm[u * 3 + 2];
-      if (d >= lim) { seen.add(u); q.push(u); } }
-  }
-  paintAll(); renderColors();
+// ---------- Relleno y Línea guiada ----------
+// Relleno: pase el mouse (se resalta la zona), un clic pinta. Se detiene en esquinas más agudas que el ángulo y en las líneas.
+// Línea: clics a lo largo de un pliegue; el trazo se pega solo al centro del pliegue (camino más corto con costo bajo en la
+// cresta/valle, como el "live-wire"). Al terminar, los vértices de la línea se alisan sobre la superficie y la línea queda
+// como pared: así el borde entre piezas es la propia línea, lisa, sin dientes de triángulos.
+let fillPrev = null, fillHover = -1, fillRaf = 0, fillPend = null, TC = null;
+let lnPts = [], lnSegs = [], lnPath = [], lnHover = null, lnDone = [], lnBar = null, lnDoneObj = null, lnCurObj = null, lnRaf = 0, lnPend = null, lnSnap = -1, lnDrag = null, lnSel = [], lnSelD = [], lnPickMode = false;
+function curSel() { return sel; }
+function closestOnTri(px, py, pz, pos, i0, i1, i2, out) { // punto más cercano de un triángulo (Ericson)
+  const ax = pos[i0 * 3], ay = pos[i0 * 3 + 1], az = pos[i0 * 3 + 2], bx = pos[i1 * 3], by = pos[i1 * 3 + 1], bz = pos[i1 * 3 + 2], cx = pos[i2 * 3], cy = pos[i2 * 3 + 1], cz = pos[i2 * 3 + 2];
+  const abx = bx - ax, aby = by - ay, abz = bz - az, acx = cx - ax, acy = cy - ay, acz = cz - az;
+  const apx = px - ax, apy = py - ay, apz = pz - az, d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
+  if (d1 <= 0 && d2 <= 0) { out[0] = ax; out[1] = ay; out[2] = az; return; }
+  const bpx = px - bx, bpy = py - by, bpz = pz - bz, d3 = abx * bpx + aby * bpy + abz * bpz, d4 = acx * bpx + acy * bpy + acz * bpz;
+  if (d3 >= 0 && d4 <= d3) { out[0] = bx; out[1] = by; out[2] = bz; return; }
+  const vc = d1 * d4 - d3 * d2;
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) { const v = d1 / (d1 - d3); out[0] = ax + v * abx; out[1] = ay + v * aby; out[2] = az + v * abz; return; }
+  const cpx = px - cx, cpy = py - cy, cpz = pz - cz, d5 = abx * cpx + aby * cpy + abz * cpz, d6 = acx * cpx + acy * cpy + acz * cpz;
+  if (d6 >= 0 && d5 <= d6) { out[0] = cx; out[1] = cy; out[2] = cz; return; }
+  const vb = d5 * d2 - d1 * d6;
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) { const w = d2 / (d2 - d6); out[0] = ax + w * acx; out[1] = ay + w * acy; out[2] = az + w * acz; return; }
+  const va = d3 * d6 - d5 * d4;
+  if (va <= 0 && (d4 - d3) >= 0 && (d5 - d6) >= 0) { const w = (d4 - d3) / ((d4 - d3) + (d5 - d6)); out[0] = bx + w * (cx - bx); out[1] = by + w * (cy - by); out[2] = bz + w * (cz - bz); return; }
+  const den = 1 / (va + vb + vc), v = vb * den, w = vc * den; out[0] = ax + abx * v + acx * w; out[1] = ay + aby * v + acy * w; out[2] = az + abz * v + acz * w;
 }
+// Topología reutilizable: aristas, triángulos por arista, vecinos de cada vértice, longitudes y "qué tan pliegue" es cada vértice.
+function topo() {
+  const { pos, idx } = model;
+  if (TC && TC.idx === idx && TC.nv === pos.length / 3) { if (TC.pos !== pos) topoCurv(TC); return TC; }
+  lnDrop(); lnPts = []; lnSegs = []; lnPath = []; lnHover = null; lnDone = [];
+  const nv = pos.length / 3, nt = idx.length / 3, em = new Map(), eMap = new Map(), A = [], B = [], Tt = [], Oo = [], tE = new Int32Array(nt * 3).fill(-1);
+  for (let t = 0; t < nt; t++) for (let k = 0; k < 3; k++) {
+    const a = idx[t * 3 + k], b = idx[t * 3 + (k + 1) % 3], lo = a < b ? a : b, hi = a < b ? b : a, key = lo * nv + hi, o = em.get(key);
+    if (o !== undefined) { const e = A.length; A.push(lo); B.push(hi); Tt.push((o / 3) | 0); Oo.push(t); eMap.set(key, e); tE[o] = e; tE[t * 3 + k] = e; em.delete(key); } else em.set(key, t * 3 + k);
+  }
+  const ne = A.length, eA = Int32Array.from(A), eB = Int32Array.from(B), eT = Int32Array.from(Tt), eO = Int32Array.from(Oo);
+  const vS = new Int32Array(nv + 1); for (let i = 0; i < idx.length; i++) vS[idx[i] + 1]++;
+  for (let v = 0; v < nv; v++) vS[v + 1] += vS[v];
+  const vL = new Int32Array(idx.length); { const f = vS.slice(0, nv); for (let t = 0; t < nt; t++) for (let k = 0; k < 3; k++) vL[f[idx[t * 3 + k]]++] = t; }
+  const nS = new Int32Array(nv + 1); for (let e = 0; e < ne; e++) { nS[eA[e] + 1]++; nS[eB[e] + 1]++; }
+  for (let v = 0; v < nv; v++) nS[v + 1] += nS[v];
+  const nL = new Int32Array(nS[nv]), nE = new Int32Array(nS[nv]), fp = nS.slice(0, nv);
+  for (let e = 0; e < ne; e++) { const a = eA[e], b = eB[e]; nL[fp[a]] = b; nE[fp[a]++] = e; nL[fp[b]] = a; nE[fp[b]++] = e; }
+  const elen = new Float32Array(ne);
+  for (let e = 0; e < ne; e++) elen[e] = Math.hypot(pos[eA[e] * 3] - pos[eB[e] * 3], pos[eA[e] * 3 + 1] - pos[eB[e] * 3 + 1], pos[eA[e] * 3 + 2] - pos[eB[e] * 3 + 2]);
+  const isB = new Uint8Array(nv); for (let v = 0; v < nv; v++) if (vS[v + 1] - vS[v] !== nS[v + 1] - nS[v]) isB[v] = 1; // borde abierto de la malla
+  const samp = []; for (let e = 0; e < ne; e += Math.max(1, (ne / 2000) | 0)) samp.push(elen[e]); samp.sort((x, y) => x - y);
+  lnBar = new Uint8Array(ne);
+  TC = { idx, nv, nt, ne, pos: null, eA, eB, eT, eO, eMap, tE, vS, vL, nS, nL, nE, elen, isB, inLine: new Uint8Array(nv), med: samp[samp.length >> 1] || 1 };
+  topoCurv(TC); return TC;
+}
+function topoCurv(T) { // curvatura por vértice (normales suavizadas) y cuánto destaca sobre su entorno -> "lcn" 0..1
+  const { pos, idx } = model, { nv, nt, ne, eA, eB, nS, nL, nE } = T;
+  let N = new Float64Array(nv * 3);
+  for (let t = 0; t < nt; t++) {
+    const i0 = idx[t * 3], i1 = idx[t * 3 + 1], i2 = idx[t * 3 + 2];
+    const ux = pos[i1 * 3] - pos[i0 * 3], uy = pos[i1 * 3 + 1] - pos[i0 * 3 + 1], uz = pos[i1 * 3 + 2] - pos[i0 * 3 + 2], vx = pos[i2 * 3] - pos[i0 * 3], vy = pos[i2 * 3 + 1] - pos[i0 * 3 + 1], vz = pos[i2 * 3 + 2] - pos[i0 * 3 + 2];
+    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+    for (const i of [i0, i1, i2]) { N[i * 3] += cx; N[i * 3 + 1] += cy; N[i * 3 + 2] += cz; }
+  }
+  const nrm = M => { for (let v = 0; v < nv; v++) { const l = Math.hypot(M[v * 3], M[v * 3 + 1], M[v * 3 + 2]) || 1; M[v * 3] /= l; M[v * 3 + 1] /= l; M[v * 3 + 2] /= l; } };
+  nrm(N);
+  for (let it = 0; it < 2; it++) {
+    const M = new Float64Array(nv * 3);
+    for (let v = 0; v < nv; v++) {
+      const d = nS[v + 1] - nS[v]; let sx = 0, sy = 0, sz = 0;
+      for (let q = nS[v]; q < nS[v + 1]; q++) { const u = nL[q]; sx += N[u * 3]; sy += N[u * 3 + 1]; sz += N[u * 3 + 2]; }
+      const k = d ? 1 / d : 0; M[v * 3] = N[v * 3] + sx * k; M[v * 3 + 1] = N[v * 3 + 1] + sy * k; M[v * 3 + 2] = N[v * 3 + 2] + sz * k;
+    }
+    nrm(M); N = M;
+  }
+  let mn = [1e30, 1e30, 1e30], mx = [-1e30, -1e30, -1e30];
+  for (let v = 0; v < nv; v++) for (let k = 0; k < 3; k++) { const x = pos[v * 3 + k]; if (x < mn[k]) mn[k] = x; if (x > mx[k]) mx[k] = x; }
+  const f = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 100 || 1;
+  const kap = new Float32Array(nv);
+  for (let e = 0; e < ne; e++) {
+    const a = eA[e], b = eB[e], dt = Math.max(-1, Math.min(1, N[a * 3] * N[b * 3] + N[a * 3 + 1] * N[b * 3 + 1] + N[a * 3 + 2] * N[b * 3 + 2]));
+    const len = Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]), c = len > 0 ? Math.acos(dt) * 57.29578 * f / len : 0;
+    if (c > kap[a]) kap[a] = c; if (c > kap[b]) kap[b] = c;
+  }
+  const avg = A => { const M = new Float32Array(nv); for (let v = 0; v < nv; v++) { const d = nS[v + 1] - nS[v]; if (!d) { M[v] = A[v]; continue; } let t = 0; for (let q = nS[v]; q < nS[v + 1]; q++) t += A[nL[q]]; M[v] = t / d; } return M; };
+  const m2 = avg(avg(kap)), lc = new Float32Array(nv), pv = [];
+  for (let v = 0; v < nv; v++) { lc[v] = kap[v] - m2[v]; if (lc[v] > 0) pv.push(lc[v]); }
+  pv.sort((x, y) => x - y); const ref = Math.max(1e-6, pv.length ? pv[Math.floor(pv.length * 0.95)] : 1);
+  T.lcn = new Float32Array(nv); for (let v = 0; v < nv; v++) T.lcn[v] = Math.max(0, Math.min(1, lc[v] / ref));
+  T.pos = pos;
+}
+function refreshNormals() { // tras mover vértices: normales y centros de los triángulos
+  if (!adj) return; const { pos, idx } = model, nt = idx.length / 3;
+  for (let t = 0; t < nt; t++) {
+    const i0 = idx[t * 3], i1 = idx[t * 3 + 1], i2 = idx[t * 3 + 2];
+    for (let j = 0; j < 3; j++) tcen[t * 3 + j] = (pos[i0 * 3 + j] + pos[i1 * 3 + j] + pos[i2 * 3 + j]) / 3;
+    const ux = pos[i1 * 3] - pos[i0 * 3], uy = pos[i1 * 3 + 1] - pos[i0 * 3 + 1], uz = pos[i1 * 3 + 2] - pos[i0 * 3 + 2], vx = pos[i2 * 3] - pos[i0 * 3], vy = pos[i2 * 3 + 1] - pos[i0 * 3 + 1], vz = pos[i2 * 3 + 2] - pos[i0 * 3 + 2];
+    let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.hypot(x, y, z) || 1; tnrm[t * 3] = x / l; tnrm[t * 3 + 1] = y / l; tnrm[t * 3 + 2] = z / l;
+  }
+}
+// ---- Relleno ----
+function fillFlood(t0) {
+  const T = topo(); prepTopo();
+  const nt = T.nt, col = model.triColor, lim = Math.cos(+$('#fillAng').value * Math.PI / 180), from = col[t0], mask = new Uint8Array(nt), q = [t0]; mask[t0] = 1;
+  for (let i = 0; i < q.length; i++) {
+    const t = q[i];
+    for (let k = 0; k < 3; k++) {
+      const e = T.tE[t * 3 + k]; if (e < 0 || lnBar[e]) continue;
+      const u = T.eT[e] === t ? T.eO[e] : T.eT[e]; if (mask[u] || col[u] !== from) continue;
+      if (tnrm[t * 3] * tnrm[u * 3] + tnrm[t * 3 + 1] * tnrm[u * 3 + 1] + tnrm[t * 3 + 2] * tnrm[u * 3 + 2] < lim) continue;
+      mask[u] = 1; q.push(u);
+    }
+  }
+  return { tris: q, mask };
+}
+function fillOff() { fillPrev = null; fillHover = -1; if (model && modelMesh) paintAll(); }
+function fillClick(h) {
+  const r = fillFlood(h.faceIndex); pushUndo();
+  for (const t of r.tris) model.triColor[t] = sel;
+  fillPrev = null; fillHover = -1; paintAll(); renderColors();
+}
+function fillHoverRun() {
+  fillRaf = 0; if (tool !== 'fill' || !model || result || !fillPend) return;
+  const h = hit(fillPend);
+  if (!h) { if (fillPrev) { fillPrev = null; fillHover = -1; paintAll(); } return; }
+  if (h.faceIndex === fillHover) return;
+  fillHover = h.faceIndex; fillPrev = fillFlood(h.faceIndex).mask; paintAll();
+}
+// ---- Línea guiada ----
+function lnRoute(s, t, w) { // camino más corto de vértices, barato sobre el centro de los pliegues
+  const T = topo(), { nS, nL, nE, elen, lcn, nv } = T, dist = new Float64Array(nv).fill(Infinity), prev = new Int32Array(nv).fill(-1), hd = [], hv = [];
+  const push = (d, v) => { let i = hd.length; hd.push(d); hv.push(v); while (i > 0) { const p = (i - 1) >> 1; if (hd[p] <= d) break; hd[i] = hd[p]; hv[i] = hv[p]; i = p; } hd[i] = d; hv[i] = v; };
+  const pop = () => { const d0 = hd[0], v0 = hv[0], d = hd.pop(), v = hv.pop(), n = hd.length; if (n) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && hd[c + 1] < hd[c]) c++; if (hd[c] >= d) break; hd[i] = hd[c]; hv[i] = hv[c]; i = c; } hd[i] = d; hv[i] = v; } return [d0, v0]; };
+  dist[s] = 0; push(0, s);
+  while (hd.length) {
+    const [d, v] = pop(); if (d > dist[v]) continue; if (v === t) break;
+    for (let q = nS[v]; q < nS[v + 1]; q++) { const u = nL[q], nd = d + (w ? w(v, u, elen[nE[q]]) : elen[nE[q]] / (0.5 + 0.25 * (lcn[v] + lcn[u]))); if (nd < dist[u]) { dist[u] = nd; prev[u] = v; push(nd, u); } }
+  }
+  if (s !== t && prev[t] < 0) return null;
+  const path = []; for (let v = t; v >= 0; v = prev[v]) path.push(v); return path.reverse();
+}
+function lnSnapNear(P, r, ex) { // vértice de otra línea o del borde abierto más cercano a un punto
+  const T = topo(), pos = model.pos; let best = -1, bd = r * r;
+  const chk = v => { if (ex && ex.includes(v)) return; const dx = pos[v * 3] - P.x, dy = pos[v * 3 + 1] - P.y, dz = pos[v * 3 + 2] - P.z, d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; best = v; } };
+  for (const l of lnDone) for (const v of l.path) chk(v);
+  if (!T.bList) { const a = []; for (let v = 0; v < T.nv; v++) if (T.isB[v]) a.push(v); T.bList = Int32Array.from(a); }
+  for (const v of T.bList) chk(v);
+  return best;
+}
+function lnPick(h) { // vértice más cercano al clic; cerca del inicio cierra, cerca de otra línea o del borde se pega y termina
+  const T = topo(), { idx, pos } = model, f = h.faceIndex, c = [idx[f * 3], idx[f * 3 + 1], idx[f * 3 + 2]], P = h.point, R = 4 * T.med;
+  const ds = v => Math.hypot(pos[v * 3] - P.x, pos[v * 3 + 1] - P.y, pos[v * 3 + 2] - P.z);
+  if (lnPts.length) {
+    const s0 = lnPts[0], last = lnPts[lnPts.length - 1];
+    if (lnPts.length >= 3 && (c.includes(s0) || ds(s0) < 2 * R)) return { v: s0, end: 'close' };
+    const j = lnSnapNear(P, R, [last]); if (j >= 0) return { v: j, end: 'join' };
+    for (const v of c) if ((T.inLine[v] || T.isB[v]) && v !== last) return { v, end: 'join' };
+  } else { const j = lnSnapNear(P, R); if (j >= 0) return { v: j, end: null }; }
+  let best = c[0], bd = 1e300; for (const v of c) { const d = ds(v); if (d < bd) { bd = d; best = v; } }
+  return { v: best, end: null };
+}
+function lnBuildPath() { lnPath = lnPts.length ? [lnPts[0]] : []; for (const sg of lnSegs) for (let i = 1; i < sg.length; i++) lnPath.push(sg[i]); }
+function lnClick(h) {
+  const p = lnPick(h);
+  if (!lnPts.length) { lnPts = [p.v]; lnSegs = []; lnBuildPath(); lnDrawCur(); lnInfo(); return; }
+  const last = lnPts[lnPts.length - 1]; if (p.v === last) return;
+  const r = lnRoute(last, p.v); if (!r) { status('No hay camino entre esos puntos.', true); return; }
+  lnSegs.push(r); lnPts.push(p.v); lnBuildPath(); lnHover = null;
+  if (p.end) lnFinish(p.end === 'close'); else { lnDrawCur(); lnInfo(); }
+}
+function lnAutoEnds() { // al terminar: si el final queda cerca del inicio, cierra; si queda cerca de otra línea o del borde, se une
+  if (lnPts.length < 2) return false;
+  const T = topo(), pos = model.pos, R = 6 * T.med, a = lnPts[0], b = lnPts[lnPts.length - 1];
+  const P = v => ({ x: pos[v * 3], y: pos[v * 3 + 1], z: pos[v * 3 + 2] });
+  const own = new Set(lnPath);
+  if (lnPts.length >= 3 && a !== b) { const A = P(a); if (Math.hypot(pos[b * 3] - A.x, pos[b * 3 + 1] - A.y, pos[b * 3 + 2] - A.z) < R) { const r = lnRoute(b, a); if (r) { lnSegs.push(r); lnPts.push(a); lnBuildPath(); return true; } } }
+  if (!(T.inLine[b] || T.isB[b])) { const j = lnSnapNear(P(b), R, [...own]); if (j >= 0) { const r = lnRoute(b, j); if (r) { lnSegs.push(r); lnPts.push(j); lnBuildPath(); } } }
+  if (!(T.inLine[a] || T.isB[a])) { const j = lnSnapNear(P(a), R, [...lnPath]); if (j >= 0) { const r = lnRoute(j, a); if (r) { lnSegs.unshift(r); lnPts.unshift(j); lnBuildPath(); } } }
+  return false;
+}
+function lnDelPoint(cx, cy) { // clic derecho sobre un punto: lo quita y vuelve a trazar el tramo
+  if (!lnPts.length || !modelMesh) return;
+  const rc = cv.getBoundingClientRect(), v3 = new THREE.Vector3(), pos = model.pos; let bi = -1, bd = 18 * 18;
+  modelMesh.updateWorldMatrix(true, false);
+  for (let i = 0; i < lnPts.length; i++) {
+    const v = lnPts[i]; v3.set(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); modelMesh.localToWorld(v3); v3.project(cam); if (v3.z > 1) continue;
+    const sx = (v3.x * 0.5 + 0.5) * rc.width + rc.left, sy = (-v3.y * 0.5 + 0.5) * rc.height + rc.top, d = (sx - cx) ** 2 + (sy - cy) ** 2;
+    if (d < bd) { bd = d; bi = i; }
+  }
+  if (bi < 0) return;
+  const n = lnPts.length;
+  if (n === 1) { lnPts = []; lnSegs = []; }
+  else if (bi === 0) { lnPts.shift(); lnSegs.shift(); }
+  else if (bi === n - 1) { lnPts.pop(); lnSegs.pop(); }
+  else { const r = lnRoute(lnPts[bi - 1], lnPts[bi + 1]); if (!r) { status('No hay camino para rehacer ese tramo.', true); return; } lnPts.splice(bi, 1); lnSegs.splice(bi - 1, 2, r); }
+  lnBuildPath(); lnHover = null; lnDrawCur(); lnInfo();
+}
+function lnSmooth(path, closed) { // alisa la línea lo más recta posible sobre la superficie (Taubin) y mueve los vértices de verdad
+  const T = topo(), { pos, idx } = model, np = Float32Array.from(pos), out = new Float64Array(3); let n = path.length; if (closed && path[n - 1] === path[0]) n--;
+  if (n < 3) return;
+  let X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n), fixed = new Uint8Array(n), lim = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const v = path[i]; X[i] = pos[v * 3]; Y[i] = pos[v * 3 + 1]; Z[i] = pos[v * 3 + 2];
+    if (T.inLine[v] || T.isB[v]) fixed[i] = 1; let sm = 0, c = 0; for (let q = T.nS[v]; q < T.nS[v + 1]; q++) { sm += T.elen[T.nE[q]]; c++; } lim[i] = 0.9 * sm / Math.max(1, c);
+  }
+  if (!closed) fixed[0] = fixed[n - 1] = 1;
+  const X0 = X.slice(), Y0 = Y.slice(), Z0 = Z.slice();
+  const step = lam => { const nx = X.slice(), ny = Y.slice(), nz = Z.slice(); for (let i = 0; i < n; i++) { if (fixed[i]) continue; const a = (i + n - 1) % n, b = (i + 1) % n; nx[i] += lam * ((X[a] + X[b]) / 2 - X[i]); ny[i] += lam * ((Y[a] + Y[b]) / 2 - Y[i]); nz[i] += lam * ((Z[a] + Z[b]) / 2 - Z[i]); } X = nx; Y = ny; Z = nz; };
+  for (let k = 0; k < 40; k++) { step(0.5); step(-0.53); }
+  const moved = [];
+  for (let i = 0; i < n; i++) {
+    if (fixed[i]) continue; const v = path[i]; let best = 1e300, bx = X[i], by = Y[i], bz = Z[i];
+    const ring = []; for (let q = T.vS[v]; q < T.vS[v + 1]; q++) ring.push(T.vL[q]); for (let q = T.nS[v]; q < T.nS[v + 1]; q++) { const u = T.nL[q]; for (let r = T.vS[u]; r < T.vS[u + 1]; r++) ring.push(T.vL[r]); }
+    for (const t of ring) { closestOnTri(X[i], Y[i], Z[i], pos, idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2], out); const d = (out[0] - X[i]) ** 2 + (out[1] - Y[i]) ** 2 + (out[2] - Z[i]) ** 2; if (d < best) { best = d; bx = out[0]; by = out[1]; bz = out[2]; } }
+    let dx = bx - X0[i], dy = by - Y0[i], dz = bz - Z0[i]; const dl = Math.hypot(dx, dy, dz); if (dl > lim[i]) { const k = lim[i] / dl; dx *= k; dy *= k; dz *= k; }
+    np[v * 3] = X0[i] + dx; np[v * 3 + 1] = Y0[i] + dy; np[v * 3 + 2] = Z0[i] + dz; moved.push([v, X0[i], Y0[i], Z0[i]]);
+  }
+  const nrm = (A, t, o) => { const a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, c = idx[t * 3 + 2] * 3, ux = A[b] - A[a], uy = A[b + 1] - A[a + 1], uz = A[b + 2] - A[a + 2], vx = A[c] - A[a], vy = A[c + 1] - A[a + 1], vz = A[c + 2] - A[a + 2]; o[0] = uy * vz - uz * vy; o[1] = uz * vx - ux * vz; o[2] = ux * vy - uy * vx; };
+  const n0 = new Float64Array(3), n1 = new Float64Array(3);
+  const bad = v => { for (let q = T.vS[v]; q < T.vS[v + 1]; q++) { const t = T.vL[q]; nrm(pos, t, n0); nrm(np, t, n1); const l0 = Math.hypot(n0[0], n0[1], n0[2]), l1 = Math.hypot(n1[0], n1[1], n1[2]); if (l1 < 0.2 * l0 || n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2] < 0.5 * l0 * l1) return true; } return false; };
+  for (let pass = 0; pass < 6; pass++) { let any = false; for (const m of moved) { const v = m[0]; if (!bad(v)) continue; any = true; for (let k = 0; k < 3; k++) np[v * 3 + k] = m[1 + k] + 0.5 * (np[v * 3 + k] - m[1 + k]); } if (!any) break; }
+  for (const m of moved) if (bad(m[0])) for (let k = 0; k < 3; k++) np[m[0] * 3 + k] = m[1 + k];
+  model.pos = np;
+}
+function lnFinish(closed) {
+  if (!closed) closed = lnAutoEnds();
+  if (lnPath.length < 2) { lnCancel(); return; }
+  const T = topo(), path = lnPath.slice(), nv = T.nv;
+  snapshot(); lnSmooth(path, closed);
+  for (let i = 0; i + 1 < path.length; i++) { const a = path[i], b = path[i + 1], e = T.eMap.get((a < b ? a : b) * nv + (a < b ? b : a)); if (e !== undefined) lnBar[e] = 1; }
+  for (const v of path) T.inLine[v] = 1;
+  lnDone.push({ path, closed }); lnSel = []; lnSetPick(false); lnPts = []; lnSegs = []; lnPath = []; lnHover = null;
+  refreshNormals(); buildModelMesh(); lnRedraw(); lnInfo();
+  status(closed ? 'Línea cerrada. Use Relleno para pintar cada zona.' : 'Línea lista. Para separar, debe terminar sobre otra línea o en el borde del modelo.');
+}
+function lnCancel() { if (!lnPts.length && !lnPath.length) return; lnSel = []; lnSetPick(false); lnPts = []; lnSegs = []; lnPath = []; lnHover = null; lnDrawCur(); lnInfo(); }
+function lnObjDrop(o) { if (o) { if (o.parent) o.parent.remove(o); o.geometry.dispose(); } return null; }
+function lnDrop() { lnDoneObj = lnObjDrop(lnDoneObj); lnCurObj = lnObjDrop(lnCurObj); }
+function lnSegsOf(path, out) { const pos = model.pos; for (let i = 0; i + 1 < path.length; i++) { const a = path[i] * 3, b = path[i + 1] * 3; out.push(pos[a], pos[a + 1], pos[a + 2], pos[b], pos[b + 1], pos[b + 2]); } }
+function lnMkLines(arr, color) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(arr), 3)); const o = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color })); o.renderOrder = 3; o.raycast = () => {}; return o; }
+function lnOffset() { if (modelMesh) { modelMesh.material.polygonOffset = true; modelMesh.material.polygonOffsetFactor = 1; modelMesh.material.polygonOffsetUnits = 1; } }
+function lnDrawDone() {
+  lnDoneObj = lnObjDrop(lnDoneObj); if (!modelMesh || (tool !== 'fill' && tool !== 'line') || !lnDone.length) return;
+  const a = []; for (const l of lnDone) lnSegsOf(l.path, a); lnDoneObj = lnMkLines(a, 0x111111); lnOffset(); group.add(lnDoneObj);
+}
+function lnDrawCur() {
+  lnCurObj = lnObjDrop(lnCurObj); if (!modelMesh || tool !== 'line' || (!lnPts.length && lnSnap < 0 && !lnSelD.length && !lnPrevD)) return;
+  const g = new THREE.Group(), P = model.pos;
+  if (lnPath.length > 1) { const a = []; lnSegsOf(lnPath, a); g.add(lnMkLines(a, 0xff7a00)); }
+  if (lnHover && lnHover.length > 1) { const b = []; lnSegsOf(lnHover, b); g.add(lnMkLines(b, 0xffc27a)); }
+  const mk = (vs, color, size) => { const pts = []; for (const v of vs) pts.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(pts), 3)); const po = new THREE.Points(pg, new THREE.PointsMaterial({ color, size, sizeAttenuation: false })); po.raycast = () => {}; po.renderOrder = 4; g.add(po); };
+  if (lnPts.length) mk(lnPts, 0xff7a00, 9);
+  { const sv = lnSel.filter(v => lnPts.includes(v)); if (sv.length) mk(sv, 0x00bfff, 15); }
+  if (lnSelD.length) mk(lnSelD.map(x => x.v), 0x00bfff, 15);
+  if (lnPrevD && lnPrevD.length > 1) { const b = []; lnSegsOf(lnPrevD, b); g.add(lnMkLines(b, 0xff7a00)); }
+  if (lnSnap >= 0) mk([lnSnap], 0x22cc66, 14);
+  g.geometry = { dispose() { g.children.forEach(c => c.geometry && c.geometry.dispose()); } }; lnCurObj = g; lnOffset(); group.add(g);
+}
+function lnRedraw() { if (!model || !modelMesh) return; if (tool === 'fill' || tool === 'line') topo(); lnDrawDone(); lnDrawCur(); lnInfo(); }
+function lnInfo() {
+  const el = $('#lnInfo'); if (!el) return;
+  el.textContent = (lnPts.length ? `${lnPts.length} punto${lnPts.length === 1 ? '' : 's'}. Siga haciendo clic a lo largo del pliegue; la línea se pega sola a su centro. Vuelva cerca del primer punto para cerrarla, o haga clic sobre otra línea para terminar ahí. Enter termina · Retroceso quita el último punto · clic derecho sobre un punto lo quita · arrastre un punto para corregir la ruta · clic sobre la línea crea un punto nuevo · "Elegir puntos" (o Mayús+clic) en 2 puntos y "Alinear" deja ese tramo recto · Esc cancela.` : 'Haga clic en el pliegue donde empieza la línea. Cada clic siguiente la extiende pegada al centro del pliegue.') + (lnDone.length ? ` Líneas hechas: ${lnDone.length}. Para corregir una línea hecha: "Elegir puntos"; arrastre un punto de ella para moverlo, o toque 2 puntos y "Alinear".` : '');
+  $('#lnClose').disabled = lnPts.length < 3; $('#lnFinish').disabled = lnPts.length < 2; $('#lnUndoPt').disabled = !lnPts.length; $('#lnAlign').disabled = !(lnSelIdx().length === 2 || lnSelDOk()); if (lnPts.length < 2 && !lnDone.length && lnPickMode) lnSetPick(false); $('#lnPickPts').disabled = lnPts.length < 2 && !lnDone.length;
+}
+function lnHoverRun() {
+  lnRaf = 0; if (tool !== 'line' || !model || result || !lnPend || gPrevTool !== null || lnDrag || lnDragD) return;
+  const h = hit(lnPend);
+  if (!h) { cv.style.cursor = ''; if (lnHover || lnSnap >= 0) { lnHover = null; lnSnap = -1; lnDrawCur(); } return; }
+  const g = lnGrabFind(lnPend, h);
+  if (lnPickMode) { cv.style.cursor = g && g.pt >= 0 ? 'pointer' : lnFindDone(lnPend, h) ? 'grab' : 'default'; if (lnHover || lnSnap >= 0) { lnHover = null; lnSnap = -1; lnDrawCur(); } return; }
+  if (g) { cv.style.cursor = g.pt >= 0 ? 'grab' : 'copy'; if (lnHover || lnSnap >= 0) { lnHover = null; lnSnap = -1; lnDrawCur(); } return; }
+  cv.style.cursor = '';
+  const T = topo(), p = lnPick(h), last = lnPts.length ? lnPts[lnPts.length - 1] : -1;
+  lnSnap = (p.end || T.inLine[p.v] || T.isB[p.v]) ? p.v : -1;
+  lnHover = lnPts.length && p.v !== last ? lnRoute(last, p.v) : null; lnDrawCur();
+}
+// ---- Editable points: drag a point, or grab the line to create a new one and drag it; select 2 points to straighten ----
+// The point follows the cursor over the surface (vertex nearest to the cursor, no snapping) and both neighbouring segments are re-routed.
+function lnScr(v, rc, v3) { const p = model.pos; v3.set(p[v * 3], p[v * 3 + 1], p[v * 3 + 2]); modelMesh.localToWorld(v3); const d = cam.position.distanceTo(v3); v3.project(cam); return { x: (v3.x * 0.5 + 0.5) * rc.width + rc.left, y: (-v3.y * 0.5 + 0.5) * rc.height + rc.top, ok: v3.z < 1 && v3.z > -1, d }; }
+function lnGrabFind(e, h) { // a point (<=12 px) or a stretch of the line (<=8 px) under the cursor; anything hidden behind the model is ignored
+  if (!lnPts.length || !modelMesh || !h) return null;
+  const rc = cv.getBoundingClientRect(), v3 = new THREE.Vector3(), tol = h.distance + 4 * topo().med, vis = s => s.ok && s.d <= tol;
+  modelMesh.updateWorldMatrix(true, false);
+  let bi = -1, bd = 12 * 12;
+  for (let i = 0; i < lnPts.length; i++) { const s = lnScr(lnPts[i], rc, v3); if (!vis(s)) continue; const d = (s.x - e.clientX) ** 2 + (s.y - e.clientY) ** 2; if (d < bd) { bd = d; bi = i; } }
+  if (bi >= 0) return { pt: bi };
+  let bk = -1, bj = -1; bd = 8 * 8;
+  for (let k = 0; k < lnSegs.length; k++) {
+    const sg = lnSegs[k]; if (sg.length < 3) continue;
+    let a = lnScr(sg[0], rc, v3);
+    for (let j = 1; j < sg.length; j++) {
+      const b = lnScr(sg[j], rc, v3);
+      if (vis(a) && vis(b)) {
+        const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy; let t = L ? ((e.clientX - a.x) * dx + (e.clientY - a.y) * dy) / L : 0; t = Math.max(0, Math.min(1, t));
+        const d = (a.x + t * dx - e.clientX) ** 2 + (a.y + t * dy - e.clientY) ** 2;
+        if (d < bd) { bd = d; bk = k; bj = t < 0.5 ? j - 1 : j; }
+      }
+      a = b;
+    }
+  }
+  if (bk < 0) return null;
+  return { pt: -1, k: bk, j: Math.max(1, Math.min(lnSegs[bk].length - 2, bj)) };
+}
+function lnGrab(e) { // left-button pointerdown: take a point, or create one on the line. true = handled
+  const g = lnGrabFind(e, hit(e)); if (!g) return false;
+  let i = g.pt;
+  if (i < 0) { const sg = lnSegs[g.k]; lnSegs.splice(g.k, 1, sg.slice(0, g.j + 1), sg.slice(g.j)); lnPts.splice(g.k + 1, 0, sg[g.j]); i = g.k + 1; lnBuildPath(); }
+  lnDrag = { i, moved: false, ins: g.pt < 0 }; lnHover = null; lnSnap = -1; cv.style.cursor = 'grabbing';
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  lnDrawCur(); lnInfo(); return true;
+}
+let lnDragEv = null, lnDragRaf = 0;
+function lnDragRun() {
+  lnDragRaf = 0; const e = lnDragEv; if (!lnDrag || !e || tool !== 'line' || !model) return;
+  const i = lnDrag.i, n = lnPts.length; if (i >= n) { lnDrag = null; return; }
+  const h = hit(e); if (!h) return; // cursor left the model: the point stays at its last valid place
+  const { idx, pos } = model, f = h.faceIndex, P = h.point; let best = -1, bd = 1e300;
+  for (let k = 0; k < 3; k++) { const v = idx[f * 3 + k], d = Math.hypot(pos[v * 3] - P.x, pos[v * 3 + 1] - P.y, pos[v * 3 + 2] - P.z); if (d < bd) { bd = d; best = v; } }
+  if (best === lnPts[i] || (i > 0 && lnPts[i - 1] === best) || (i < n - 1 && lnPts[i + 1] === best)) return;
+  const A = i > 0 ? lnRoute(lnPts[i - 1], best) : null, B = i < n - 1 ? lnRoute(best, lnPts[i + 1]) : null;
+  if ((i > 0 && !A) || (i < n - 1 && !B)) return; // no path to there: the point stays where it was
+  if (i > 0) lnSegs[i - 1] = A; if (i < n - 1) lnSegs[i] = B;
+  const old = lnPts[i]; lnSel = lnSel.map(v => v === old ? best : v); // a selected point stays selected while dragged
+  lnPts[i] = best; lnDrag.moved = true; lnBuildPath(); lnDrawCur();
+}
+function lnDragEnd(ok) {
+  const d = lnDrag; if (!d) return;
+  if (ok && lnDragEv) lnDragRun();
+  if (lnDragRaf) { cancelAnimationFrame(lnDragRaf); lnDragRaf = 0; }
+  lnDrag = null; lnDragEv = null; cv.style.cursor = '';
+  if (ok && !d.moved && !d.ins && d.i === 0 && lnPts.length >= 3) { // a plain click (no drag) on the first point closes the line, as before
+    const r = lnRoute(lnPts[lnPts.length - 1], lnPts[0]); if (r) { lnSegs.push(r); lnPts.push(lnPts[0]); lnBuildPath(); lnFinish(true); return; }
+  }
+  lnDrawCur(); lnInfo();
+}
+cv.addEventListener('pointermove', e => { if (!lnDrag) return; lnDragEv = e; if (!lnDragRaf) lnDragRaf = requestAnimationFrame(lnDragRun); });
+cv.addEventListener('pointerup', () => lnDragEnd(true));
+cv.addEventListener('pointercancel', () => lnDragEnd(false));
+// Align: Shift+click selects up to 2 points of the line; "Alinear" replaces everything between them with one straight stretch.
+function lnSelIdx() { return lnSel.map(v => lnPts.indexOf(v)).filter(i => i >= 0).sort((a, b) => a - b); }
+function lnToggleSel(v) { lnSelD = []; lnSel = lnSel.filter(x => lnPts.includes(x)); const i = lnSel.indexOf(v); if (i >= 0) lnSel.splice(i, 1); else lnSel = [...lnSel.slice(-1), v]; lnDrawCur(); lnInfo(); }
+function lnRouteStraight(s, t, avoid) { // path that hugs the straight 3D line s-t as closely as the mesh edges allow (cost grows with the distance to that line)
+  const T = topo(), pos = model.pos, K = 4 / T.med, ax = pos[s * 3], ay = pos[s * 3 + 1], az = pos[s * 3 + 2];
+  const dx = pos[t * 3] - ax, dy = pos[t * 3 + 1] - ay, dz = pos[t * 3 + 2] - az, L = Math.hypot(dx, dy, dz); if (!L) return null;
+  const cache = new Float32Array(T.nv).fill(-1);
+  const off = v => { let c = cache[v]; if (c < 0) { const px = pos[v * 3] - ax, py = pos[v * 3 + 1] - ay, pz = pos[v * 3 + 2] - az; c = cache[v] = Math.hypot(py * dz - pz * dy, pz * dx - px * dz, px * dy - py * dx) / L; } return c; };
+  return lnRoute(s, t, (v, u, len) => len * (1 + K * 0.5 * (off(v) + off(u))) * (avoid && lnBarV(u) && u !== t ? 40 : 1));
+}
+// ---- Align on finished lines: pick two points of the same finished line and re-route that stretch straight ----
+function lnBarV(v) { return !!topo().inLine[v]; }
+function lnSelDOk() { if (lnSelD.length !== 2 || lnSelD[0].li !== lnSelD[1].li || lnSelD[0].v === lnSelD[1].v) return false; const L = lnDone[lnSelD[0].li]; return !!L && L.path.includes(lnSelD[0].v) && L.path.includes(lnSelD[1].v); }
+function lnFindDone(e, h) { // nearest vertex (<=10 px) of a finished line under the cursor; anything hidden behind the model is ignored
+  if (!lnDone.length || !modelMesh || !h) return null;
+  const rc = cv.getBoundingClientRect(), v3 = new THREE.Vector3(), tol = h.distance + 4 * topo().med; modelMesh.updateWorldMatrix(true, false);
+  let best = null, bd = 10 * 10;
+  lnDone.forEach((l, li) => { for (const v of l.path) { const s = lnScr(v, rc, v3); if (!s.ok || s.d > tol) continue; const d = (s.x - e.clientX) ** 2 + (s.y - e.clientY) ** 2; if (d < bd) { bd = d; best = { li, v }; } } });
+  return best;
+}
+function lnToggleSelD(g) { lnSel = []; const i = lnSelD.findIndex(x => x.li === g.li && x.v === g.v); if (i >= 0) lnSelD.splice(i, 1); else { if (lnSelD.length && lnSelD[lnSelD.length - 1].li !== g.li) lnSelD = []; lnSelD = [...lnSelD.slice(-1), g]; } lnDrawCur(); lnInfo(); }
+function lnRebuildFlags(skipLi, vIn, eIn) { // wall edges and line-vertex flags from lnDone; vIn/eIn(i) say which vertices/edges of line skipLi to leave out
+  const T = topo(), nv = T.nv; lnBar.fill(0); T.inLine.fill(0);
+  lnDone.forEach((l, li) => { const p = l.path; for (let i = 0; i < p.length; i++) {
+    const sk = li === skipLi;
+    if (!(sk && vIn(i))) T.inLine[p[i]] = 1;
+    if (i + 1 < p.length && !(sk && eIn(i))) { const a = p[i], b = p[i + 1], e = T.eMap.get((a < b ? a : b) * nv + (a < b ? b : a)); if (e !== undefined) lnBar[e] = 1; }
+  } });
+}
+function lnAlignDone() {
+  const sa = lnSelD[0], sb = lnSelD[1], L = lnDone[sa.li], p = L.path, n = L.closed && p[0] === p[p.length - 1] ? p.length - 1 : p.length;
+  let a = p.indexOf(sa.v), b = p.indexOf(sb.v); if (a < 0 || b < 0 || a === b) return; if (a > b) { const t = a; a = b; b = t; }
+  const wrap = L.closed && (b - a) > n / 2; // closed loop: straighten the shorter way round
+  const s = wrap ? p[b] : p[a], t = wrap ? p[a] : p[b];
+  const vIn = wrap ? i => i > b || i < a : i => i > a && i < b, eIn = wrap ? i => i >= b || i < a : i => i >= a && i < b;
+  lnRebuildFlags(sa.li, vIn, eIn); // the old stretch stops being a wall/fixed so the new route and the smoothing can use it
+  const r = lnRouteStraight(s, t, true);
+  if (!r || r.length < 2) { lnRebuildFlags(-1, null, null); status('No hay camino recto entre esos puntos.', true); return; }
+  snapshot(); undoStack[undoStack.length - 1].ln = lnDone.map(l => ({ path: l.path.slice(), closed: l.closed }));
+  lnSmooth(r, false);
+  L.path = wrap ? r.concat(p.slice(a + 1, b + 1)) : p.slice(0, a).concat(r, p.slice(b + 1));
+  lnRebuildFlags(-1, null, null); lnSelD = []; lnSetPick(false);
+  refreshNormals(); buildModelMesh(); lnRedraw(); lnInfo();
+  status('Tramo alineado: quedó recto entre los dos puntos. Ctrl+Z lo deshace.');
+}
+// ---- Drag a point of a finished line: the stretch around it (10 line vertices each side) is re-routed through the cursor ----
+let lnDownD = null, lnDragD = null, lnPrevD = null, lnDragDEv = null, lnDragDRaf = 0;
+function lnArcOf(li, v) { // stretch of finished line li around vertex v, or null for the ends of an open line (they stay fixed)
+  const L = lnDone[li]; if (!L) return null;
+  const p = L.path, closed = L.closed && p[0] === p[p.length - 1], n = closed ? p.length - 1 : p.length, i = p.indexOf(v);
+  if (i < 0 || n < 5) return null;
+  if (!closed) { if (i === 0 || i === n - 1) return null; const a = Math.max(0, i - 10), b = Math.min(n - 1, i + 10); return { li, p, n, closed, a, m: b - a }; }
+  const K = Math.min(10, Math.floor((n - 2) / 3)); if (K < 2) return null;
+  return { li, p, n, closed, a: ((i - K) % n + n) % n, m: 2 * K };
+}
+function lnArcRel(A, j) { return A.closed ? (((j % A.n) - A.a) % A.n + A.n) % A.n : j - A.a; } // position of path index j inside the stretch
+cv.addEventListener('pointermove', e => {
+  if (!lnDownD || lnDownD.dead) return;
+  if (!lnDragD) {
+    if (Math.hypot(e.clientX - lnDownD.x, e.clientY - lnDownD.y) < 5) return;
+    const arc = lnArcOf(lnDownD.li, lnDownD.v);
+    if (!arc) { lnDownD.dead = true; status('Ese punto es un extremo de la línea y no se mueve. Arrastre un punto del medio.', true); return; }
+    lnDragD = { arc, last: -1 }; lnSelD = []; cv.style.cursor = 'grabbing';
+  }
+  lnDragDEv = e; if (!lnDragDRaf) lnDragDRaf = requestAnimationFrame(lnDragDRun);
+});
+function lnDragDRun() {
+  lnDragDRaf = 0; const e = lnDragDEv, D = lnDragD; if (!D || !e || tool !== 'line' || !model) return;
+  const h = hit(e); if (!h) return; // cursor left the model: keep the last valid preview
+  const { idx, pos } = model, f = h.faceIndex, P = h.point, A = D.arc; let best = -1, bd = 1e300;
+  for (let k = 0; k < 3; k++) { const v = idx[f * 3 + k], d = Math.hypot(pos[v * 3] - P.x, pos[v * 3 + 1] - P.y, pos[v * 3 + 2] - P.z); if (d < bd) { bd = d; best = v; } }
+  const s = A.p[A.a % A.n], t = A.p[(A.a + A.m) % A.n]; if (best === D.last || best === s || best === t) return;
+  const r1 = lnRoute(s, best), r2 = lnRoute(best, t); if (!r1 || !r2) return; // no path to there: keep the last preview
+  D.last = best; lnPrevD = r1.concat(r2.slice(1)); lnDrawCur();
+}
+function lnDragDEnd(ok) {
+  const down = lnDownD; if (!down) return;
+  if (lnDragD && ok && lnDragDRaf) { cancelAnimationFrame(lnDragDRaf); lnDragDRun(); }
+  const D = lnDragD, r = lnPrevD; lnDownD = null; lnDragD = null; lnPrevD = null; lnDragDRaf = 0; lnDragDEv = null; cv.style.cursor = '';
+  if (!D) { if (ok && !down.dead) lnToggleSelD({ li: down.li, v: down.v }); else lnDrawCur(); return; } // no drag: a click selects the point
+  if (!ok || !r) { lnDrawCur(); return; }
+  const A = D.arc, p = A.p, n = A.n, a = A.a, m = A.m, L = lnDone[A.li];
+  lnRebuildFlags(A.li, j => { const q = lnArcRel(A, j); return q > 0 && q < m; }, j => { const q = lnArcRel(A, j); return q >= 0 && q < m; }); // the old stretch stops being a wall/fixed
+  snapshot(); undoStack[undoStack.length - 1].ln = lnDone.map(l => ({ path: l.path.slice(), closed: l.closed }));
+  lnSmooth(r, false);
+  if (A.closed) { const q = []; for (let j = m + 1; j < n; j++) q.push(p[(a + j) % n]); L.path = r.concat(q, [r[0]]); }
+  else L.path = p.slice(0, a).concat(r, p.slice(a + m + 1));
+  lnRebuildFlags(-1, null, null); lnSelD = []; refreshNormals(); buildModelMesh(); lnRedraw(); lnInfo();
+  status('Punto movido. Ctrl+Z lo deshace.');
+}
+cv.addEventListener('pointerup', () => lnDragDEnd(true));
+cv.addEventListener('pointercancel', () => lnDragDEnd(false));
+function lnAlign() {
+  if (lnSelIdx().length !== 2 && lnSelDOk()) { lnAlignDone(); return; }
+  const ix = lnSelIdx(); if (ix.length !== 2) return;
+  const a = ix[0], b = ix[1], r = lnRouteStraight(lnPts[a], lnPts[b]);
+  if (!r) { status('No hay camino recto entre esos puntos.', true); return; }
+  lnSegs.splice(a, b - a, r); lnPts.splice(a + 1, b - a - 1); lnSel = []; lnSetPick(false); lnBuildPath(); lnHover = null; lnDrawCur(); lnInfo();
+  status('Tramo alineado: quedó recto entre los dos puntos.');
+}
+function lnSetPick(on) { lnPickMode = !!on; const b = $('#lnPickPts'); if (b) b.setAttribute('aria-pressed', String(lnPickMode)); if (!lnPickMode && tool === 'line') cv.style.cursor = ''; }
+$('#lnAlign').addEventListener('click', lnAlign);
+$('#lnPickPts').addEventListener('click', () => { if (lnPts.length < 2 && !lnDone.length) return; lnSetPick(!lnPickMode); if (lnPickMode) status('Toque dos puntos de la línea y luego "Alinear".'); lnInfo(); });
+let rcDown = null;
+cv.addEventListener('pointerdown', e => { if (e.button === 2) rcDown = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener('contextmenu', e => {
+  if (tool !== 'line' || !model) return; e.preventDefault();
+  if (rcDown && Math.hypot(e.clientX - rcDown.x, e.clientY - rcDown.y) > 5) { rcDown = null; return; } // arrastre derecho = mover la vista
+  rcDown = null; lnDelPoint(e.clientX, e.clientY);
+});
+$('#fillAng').addEventListener('input', () => { $('#fillAngV').textContent = $('#fillAng').value; fillHover = -1; fillPrev = null; if (model && modelMesh) paintAll(); });
+$('#lnFinish').addEventListener('click', () => lnFinish(false));
+$('#lnClose').addEventListener('click', () => { if (lnPts.length < 3) return; const r = lnRoute(lnPts[lnPts.length - 1], lnPts[0]); if (!r) return; lnSegs.push(r); lnPts.push(lnPts[0]); lnBuildPath(); lnFinish(true); });
+$('#lnUndoPt').addEventListener('click', () => { if (!lnPts.length) return; lnPts.pop(); lnSegs.pop(); lnBuildPath(); lnHover = null; lnDrawCur(); lnInfo(); });
+$('#lnClear').addEventListener('click', () => { if (!model) return; lnSelD = []; const T = topo(); lnDone = []; lnBar.fill(0); T.inLine.fill(0); lnCancel(); lnDrawDone(); lnInfo(); status('Líneas borradas.'); });
+cv.addEventListener('pointermove', e => {
+  if (!model || result || painting) return;
+  if (tool === 'fill') { fillPend = e; if (!fillRaf) fillRaf = requestAnimationFrame(fillHoverRun); }
+  else if (tool === 'line') { lnPend = e; if (!lnRaf) lnRaf = requestAnimationFrame(lnHoverRun); }
+});
+cv.addEventListener('pointerleave', () => { if (!lnDrag) cv.style.cursor = ''; if (tool === 'line' && lnSnap >= 0) { lnSnap = -1; lnDrawCur(); } if (tool === 'fill' && fillPrev) { fillPrev = null; fillHover = -1; if (model && modelMesh) paintAll(); } });
+$('#undo').addEventListener('click', () => setTimeout(() => { fillPrev = null; fillHover = -1; if (model && modelMesh) { lnRedraw(); } }, 0));
+document.addEventListener('keydown', e => {
+  if (tool !== 'line' || !model) return; const tg = e.target && e.target.tagName; if (tg === 'TEXTAREA' || (tg === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox')) return;
+  if (e.key === 'Enter') { e.preventDefault(); lnFinish(false); } else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); $('#lnUndoPt').click(); } else if (e.key === 'Escape') lnCancel();
+});
 
 // ---------- articular: el arco que encierra a otra pieza sale como pieza aparte ----------
 // Flujo: Articular → tocar la pieza → "Articular pieza" resalta todos sus arcos → tocar un arco → elegir
@@ -2431,10 +2893,16 @@ $('#hookAdd').addEventListener('click', async () => {
 updateHookUI();
 
 cv.addEventListener('pointerdown', e => {
-  if (!model || (tool !== 'brush' && tool !== 'fill') || result) return;
+  if (!model || (tool !== 'brush' && tool !== 'fill' && tool !== 'line') || result) return;
   const h = hit(e); if (!h) return;
+  if (tool === 'fill') { fillClick(h); return; }
+  if (tool === 'line') {
+    if (e.button !== 0) return;
+    if (e.shiftKey || lnPickMode) { const g = lnGrabFind(e, h); if (g && g.pt >= 0) { lnToggleSel(lnPts[g.pt]); return; } const d = lnFindDone(e, h); if (d) { lnDownD = { li: d.li, v: d.v, x: e.clientX, y: e.clientY, dead: false }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} return; } if (lnPickMode) return; } // pick mode: a plain click selects a point and never extends the line
+    if (!lnGrab(e)) lnClick(h);
+    return;
+  }
   pushUndo();
-  if (tool === 'fill') { fillAt(h); return; }
   painting = true; cv.setPointerCapture(e.pointerId); brushAt(h);
 });
 cv.addEventListener('pointermove', e => { if (painting) { const h = hit(e); if (h) brushAt(h); } });
@@ -2452,7 +2920,7 @@ function undoApply(s) {
   else if (s.kind === 'mov') { pieceMeshes.forEach((m, i) => m.userData.off.copy(s.offs[i])); explode(); status('Deshecho: movimiento de piezas.'); }
   else if (s.kind === 'rep') { const p = result.pieces[s.i]; p.pos = s.pos; p.idx = s.idx; p.vol = s.vol; p.thin = s.thin; p.minWall = s.minWall; p.thinAt = s.thinAt; p.thinDir = s.thinDir; rebuildPieceGeometry(s.i); renderPiecesList(); status('Deshecho: reparación de superficie.'); }
 }
-$('#undo').addEventListener('click', () => { let s; do { s = undoStack.pop(); } while (s && s.kind && !undoValid(s)); if (s && s.kind) { undoApply(s); } else if (s && s.pos) { model.pos = s.pos; model.idx = s.idx; model.triColor = s.triColor; adj = null; tcen = null; tnrm = null; selObj = -1; selSet.clear(); if (result) leaveResult(); else buildModelMesh(); renderColors(); } else if (s) { model.triColor = s; paintAll(); renderColors(); } $('#undo').disabled = !undoStack.length; });
+$('#undo').addEventListener('click', () => { let s; do { s = undoStack.pop(); } while (s && s.kind && !undoValid(s)); if (s && s.kind) { undoApply(s); } else if (s && s.pos) { model.pos = s.pos; model.idx = s.idx; model.triColor = s.triColor; if (s.ln) { lnDone = s.ln.map(l => ({ path: l.path.slice(), closed: l.closed })); lnSelD = []; lnRebuildFlags(); } adj = null; tcen = null; tnrm = null; selObj = -1; selSet.clear(); if (result) leaveResult(); else buildModelMesh(); renderColors(); } else if (s) { model.triColor = s; paintAll(); renderColors(); } $('#undo').disabled = !undoStack.length; });
 
 
 // ---------- objects: select, copy, paste, delete ----------
@@ -2518,7 +2986,7 @@ document.addEventListener('keydown', e => {
   const tg = e.target, tn = tg.tagName, mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   const textField = tg.isContentEditable || tn === 'TEXTAREA' || (tn === 'INPUT' && !/^(range|checkbox|radio|button|color|file)$/.test(tg.type));
   if (!model || textField) return;
-  if (/^(INPUT|SELECT)$/.test(tn) && !(mod && k === 'z')) return; // deslizadores/listas: solo Ctrl/Cmd+Z
+  if (/^(INPUT|SELECT)$/.test(tn) && !(mod && k === 'z') && !(tn === 'INPUT' && k === 'g')) return; // deslizadores/listas: solo Ctrl/Cmd+Z
   if (e.key === 'Escape') { hideCtx(); clearSel(); }
   else if (mod && k === 'a') { e.preventDefault(); selectAll(); }
   else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delObj(); }
@@ -2526,15 +2994,18 @@ document.addEventListener('keydown', e => {
   else if (mod && k === 'z') { e.preventDefault(); $('#undo').click(); }
   else if (k === 'g' && !mod && !e.altKey && !e.shiftKey && !e.repeat && gPrevTool === null) { gPrevTool = tool; setTool('move'); }
 });
+document.addEventListener('keydown', e => { if (e.code === 'KeyG' || e.key.toLowerCase() === 'g') { gKeyT = performance.now(); if (e.repeat) gSawRep = true; } }, true);
 document.addEventListener('keyup', e => {
-  if (e.key.toLowerCase() === 'g' && gPrevTool !== null) gRelease();
-});
+  if ((e.code === 'KeyG' || e.key.toLowerCase() === 'g') && gPrevTool !== null) gRelease();
+}, true);
+document.addEventListener('visibilitychange', () => { if (gPrevTool !== null) gRelease(); });
 // G held: the view turns just by moving the mouse (no click needed), the same turn as dragging in Girar
-function gRelease() { const t = gPrevTool; gPrevTool = null; gLast = null; if (t !== null) setTool(t); }
+function gRelease() { const t = gPrevTool; gPrevTool = null; gLast = null; gSawRep = false; if (t !== null) setTool(t); }
 window.addEventListener('blur', () => { if (gPrevTool !== null) gRelease(); }); // the key can be let go outside the page
-let gLast = null;
+let gLast = null, gKeyT = 0, gSawRep = false;
 const gQ = new THREE.Quaternion(), gQi = new THREE.Quaternion(), gOff = new THREE.Vector3(), gSph = new THREE.Spherical();
 cv.addEventListener('pointermove', e => {
+  if (gPrevTool !== null && gSawRep && performance.now() - gKeyT > 1500) { gRelease(); return; } // se soltó la G y no llegó el aviso
   if (gPrevTool === null || e.buttons || e.pointerType !== 'mouse') { gLast = null; return; } // with a button down, the normal drag turns it
   if (gLast) {
     const dx = e.clientX - gLast.x, dy = e.clientY - gLast.y, h = cv.clientHeight || 1, rs = controls.rotateSpeed || 1;
