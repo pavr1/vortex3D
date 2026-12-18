@@ -187,6 +187,15 @@ ul.tree { padding-left: 0; }
   margin: 4px 0 0;
 }
 .listing-count { font-size: 0.8rem; color: var(--text-dim); margin-top: 2px; }
+.listing-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.refresh-box { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.refresh-box .btn { margin-top: 0; min-height: 36px; padding: 6px 14px; }
+.refresh-box .btn:disabled { opacity: .6; cursor: default; }
+.refresh-status { font-size: 0.75rem; color: var(--text-dim); }
+.refresh-status.err { color: #e5534b; }
+.spin { display: inline-block; }
+.btn.loading .spin { animation: vx-spin .8s linear infinite; }
+@keyframes vx-spin { to { transform: rotate(360deg); } }
 
 .listing-body { flex: 1 1 auto; overflow-y: auto; padding: 14px 22px 30px; }
 .file-grid {
@@ -434,9 +443,17 @@ details.ideas-cx table.ideas { margin-top: 8px; }
     </div>
     <div class="listing-pane">
       <div class="listing-header">
-        <div class="crumb" id="crumb">Vortex 3D</div>
-        <h2 id="listing-title">Vortex 3D</h2>
-        <div class="listing-count" id="listing-count"></div>
+        <div class="listing-top">
+          <div>
+            <div class="crumb" id="crumb">Vortex 3D</div>
+            <h2 id="listing-title">Vortex 3D</h2>
+            <div class="listing-count" id="listing-count"></div>
+          </div>
+          <div class="refresh-box">
+            <span class="refresh-status" id="refresh-status" role="status" aria-live="polite"></span>
+            <button class="btn secondary" id="refresh-btn" type="button" title="Volver a leer el manifest desde GitHub"><span class="spin">↻</span> Refrescar</button>
+          </div>
+        </div>
       </div>
       <div class="listing-body">
         <div class="file-grid" id="file-grid"></div>
@@ -584,12 +601,8 @@ let CATALOGO = null;
 async function init() {
   const res = await fetch("manifest.json");
   MANIFEST = await res.json();
-  document.getElementById("header-meta").textContent =
-    MANIFEST.fileCount + " archivos · " + human(MANIFEST.totalBytes) + " · generado " + MANIFEST.generated;
-
   try { REPO = await (await fetch("sources/repo-tree.json")).json(); } catch (e) { REPO = null; }
-  if (REPO) document.getElementById("header-meta").textContent =
-    "GitHub pavr1/vortex3D · " + REPO.fileCount + " archivos · " + human(REPO.totalBytes) + " · árbol del " + REPO.generated;
+  updateHeaderMeta();
 
   buildTree();
   selectFolder(rootFolderNode(), ["Vortex 3D"]);
@@ -605,6 +618,62 @@ async function init() {
   buildDocumentos();
   buildRespaldos();
 }
+
+function updateHeaderMeta() {
+  document.getElementById("header-meta").textContent = REPO
+    ? "GitHub pavr1/vortex3D · " + REPO.fileCount + " archivos · " + human(REPO.totalBytes) + " · árbol del " + REPO.generated
+    : MANIFEST.fileCount + " archivos · " + human(MANIFEST.totalBytes) + " · generado " + MANIFEST.generated;
+}
+
+/* ---------------- REFRESH (Directorio) ----------------
+   Vuelve a leer el manifest (y el árbol del repo) desde GitHub, sin caché, y redibuja el Directorio.
+   Si GitHub no responde, intenta la copia publicada con el artifact. Si todo falla, conserva lo que ya se mostraba. */
+const GH_RAW = "https://raw.githubusercontent.com/pavr1/vortex3D/main/apps/";
+async function fetchFresh(name) {
+  const bust = "?t=" + Date.now();
+  let lastErr;
+  for (const url of [GH_RAW + name + bust, name + bust]) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("http " + res.status);
+      return await res.json();
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+
+function refreshStatus(msg, isErr) {
+  const el = document.getElementById("refresh-status");
+  el.textContent = msg;
+  el.classList.toggle("err", !!isErr);
+}
+
+async function refreshManifest() {
+  const btn = document.getElementById("refresh-btn");
+  if (btn.disabled) return;
+  btn.disabled = true; btn.classList.add("loading");
+  refreshStatus("Actualizando…");
+  try {
+    const newManifest = await fetchFresh("manifest.json");
+    let newRepo = REPO;
+    try { newRepo = await fetchFresh("sources/repo-tree.json"); } catch (e) { /* el árbol del repo es opcional */ }
+    const changed = JSON.stringify(newManifest) !== JSON.stringify(MANIFEST) || JSON.stringify(newRepo) !== JSON.stringify(REPO);
+    MANIFEST = newManifest; REPO = newRepo;
+    updateHeaderMeta();
+    document.getElementById("tree-root").innerHTML = "";
+    currentSelectedRow = null;
+    buildTree();
+    selectFolder(rootFolderNode(), ["Vortex 3D"]);
+    buildApps(); buildDocumentos(); buildRespaldos();
+    const t = new Date(), z = n => String(n).padStart(2, "0");
+    refreshStatus((changed ? "Actualizado" : "Sin cambios") + " · " + z(t.getHours()) + ":" + z(t.getMinutes()) + ":" + z(t.getSeconds()));
+  } catch (e) {
+    refreshStatus("No se pudo actualizar. Se conserva la versión anterior.", true);
+  } finally {
+    btn.disabled = false; btn.classList.remove("loading");
+  }
+}
+document.getElementById("refresh-btn").addEventListener("click", refreshManifest);
 
 function rootFolderNode() {
   return { name: "Vortex 3D", type: "folder", children: (REPO || MANIFEST).tree };
