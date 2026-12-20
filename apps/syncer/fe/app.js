@@ -27,12 +27,13 @@ async function api(method, path, body) {
 }
 
 // ---------- login / tabs ----------
-function showLogin() { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); }
+function showLogin() { $('session').classList.add('hidden'); $('app').classList.add('hidden'); $('login').classList.remove('hidden'); }
 
 async function start() {
   try {
     const me = await api('GET', '/api/auth/me');
     $('who').textContent = me.username;
+    $('session').classList.remove('hidden');
     $('login').classList.add('hidden');
     $('app').classList.remove('hidden');
     show('sync');
@@ -116,6 +117,52 @@ async function scanFolder(root, onStatus) {
   return manifest;
 }
 
+
+// ---------- ZIP (made by the harvester, or any zip with category/model/ files) ----------
+async function readZip(file, onStatus) {
+  const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer);
+  let e = buf.length - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Not a valid zip file');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  const dec = new TextDecoder(), out = [];
+  for (let i = 0; i < n; i++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const path = dec.decode(buf.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + xl + cl;
+    if (path.endsWith('/')) continue;
+    const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    let data = buf.subarray(start, start + csize);
+    if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else if (method !== 0) throw new Error('Unsupported zip compression in ' + path);
+    out.push({ path: path.replace(/^\.?\//, ''), data });
+    if (i % 50 === 0) onStatus(`Reading zip… ${i}/${n}`);
+  }
+  // find the category/model/ level: the common prefix before it (a single wrapper folder) is dropped
+  let parts = out.map((f) => f.path.split('/'));
+  while (parts.length && parts.every((q) => q.length > 3) && new Set(parts.map((q) => q[0])).size === 1) parts = parts.map((q) => q.slice(1));
+  state.files = new Map();
+  const cats = new Map(), jobs = [];
+  out.forEach((f, i) => {
+    const q = parts[i]; if (q.length !== 3) return;
+    const [cat, mod, name] = q;
+    if (!cats.has(cat)) cats.set(cat, new Map());
+    const mm = cats.get(cat);
+    if (!mm.has(mod)) mm.set(mod, { folder: mod, info: null, infoHash: '', images: [], stl: null });
+    const m = mm.get(mod), blob = new Blob([f.data]);
+    if (name.toLowerCase() === 'info.json') jobs.push(async () => {
+      const text = await blob.text();
+      try { m.info = JSON.parse(text); } catch { m.info = null; }
+      m.infoHash = await sha256(new Blob([text]));
+    });
+    else if (IMG_EXT.test(name)) { const ref = { name, sha256: '', size: blob.size }; m.images.push(ref); jobs.push(async () => { ref.sha256 = await sha256(blob); state.files.set(ref.sha256, blob); }); }
+    else if (/\.stl$/i.test(name) && !m.stl) { m.stl = { name, sha256: '', size: blob.size }; jobs.push(async () => { m.stl.sha256 = await sha256(blob); state.files.set(m.stl.sha256, blob); }); }
+  });
+  let done = 0;
+  await pool(jobs, 3, async (j) => { await j(); if (++done % 20 === 0) onStatus(`Hashing files… ${done}/${jobs.length}`); });
+  return { categories: [...cats].map(([slug, mm]) => ({ slug, models: [...mm.values()] })) };
+}
+
 // saved local folder handle lives in IndexedDB (a handle cannot be stored on the server)
 const idb = () => new Promise((res, rej) => {
   const r = indexedDB.open('vortex-syncer', 1);
@@ -153,6 +200,20 @@ function renderSync(root) {
     await fromFolder(handle);
   } }, 'Select folder');
 
+  const zipIn = h('input', { type: 'file', accept: '.zip', class: 'hidden', onchange: async () => {
+    const f = zipIn.files[0]; zipIn.value = '';
+    if (!f) return;
+    try {
+      setStatus('Reading zip…');
+      const manifest = await readZip(f, setStatus);
+      if (!manifest.categories.length) { setStatus('The zip has no category/model/ folders.'); return; }
+      setStatus('Comparing with the server…');
+      await loadPlan(manifest, await api('POST', '/api/sync/plan', manifest));
+      setStatus('Review the plan below, then apply.');
+    } catch (err) { setStatus('Error: ' + err.message); }
+  } });
+  const zipBtn = h('button', { onclick: () => zipIn.click() }, 'Load zip');
+
   const readBtn = h('button', { onclick: async () => {
     try {
       const { read_source: src } = await api('GET', '/api/admin/settings');
@@ -173,8 +234,8 @@ function renderSync(root) {
 
   root.replaceChildren(
     h('div', { class: 'card' },
-      h('div', { class: 'row' }, pick, readBtn),
-      h('p', { class: 'dim' }, 'Select the root folder (category/model/ with info.json, images and an STL), or read the saved data source. Nothing changes on the server until you apply the plan.'),
+      h('div', { class: 'row' }, pick, zipBtn, zipIn, readBtn),
+      h('p', { class: 'dim' }, 'Select the root folder (category/model/ with info.json, images and an STL), load a zip with that structure (made in Settings → Data source), or read the saved data source. Nothing changes on the server until you apply the plan.'),
       status),
     planBox);
   if (state.plan) renderPlan(planBox, setStatus);
@@ -283,7 +344,7 @@ async function renderSettings(root) {
 
   const src = s.read_source || { type: 'url', value: '' };
   const type = h('select', {}, h('option', { value: 'url', selected: src.type === 'url' }, 'URL'), h('option', { value: 'folder', selected: src.type === 'folder' }, 'Local folder'));
-  const url = h('input', { type: 'url', placeholder: 'https://…/index.json', value: src.type === 'url' ? src.value : '' });
+  const url = h('input', { type: 'url', placeholder: 'https://…', value: src.type === 'url' ? src.value : '' });
   const folderName = h('span', { class: 'dim' }, src.type === 'folder' ? src.value : '');
   let pendingHandle = null;
   const chooseFolder = h('button', { onclick: async () => {
@@ -293,6 +354,14 @@ async function renderSettings(root) {
   const sync = () => { url.classList.toggle('hidden', type.value !== 'url'); chooseFolder.classList.toggle('hidden', type.value !== 'folder'); folderName.classList.toggle('hidden', type.value !== 'folder'); };
   type.addEventListener('change', sync); sync();
 
+  const harvesterLink = h('a', { style: 'padding:8px 14px;border-radius:10px;text-decoration:none;cursor:grab;background:var(--grad);color:#fff;font-weight:700', title: 'Drag me to the bookmarks bar' }, '⚡ Vortex harvester');
+  const copyBtn = h('button', {}, 'Copy bookmarklet');
+  fetch('harvest.js').then((r) => r.text()).then((code) => {
+    const href = 'javascript:' + encodeURIComponent(code);
+    harvesterLink.setAttribute('href', href);
+    copyBtn.onclick = async () => { await navigator.clipboard.writeText(href); msg.textContent = 'Copied. Create a bookmark and paste it as its URL.'; };
+  });
+
   const save = h('button', { class: 'primary', onclick: async () => {
     try {
       let value;
@@ -300,14 +369,18 @@ async function renderSettings(root) {
       else { if (pendingHandle) await idbSet('read_folder', pendingHandle); value = folderName.textContent; }
       await api('PUT', '/api/admin/settings', { read_source: value ? { type: type.value, value } : null });
       msg.textContent = 'Data source saved.';
+      if (type.value === 'url' && value) { window.open(value, '_blank'); msg.textContent = 'Data source saved. The site opened in a new tab: log in there, then run the harvester (below).'; }
     } catch (err) { msg.textContent = 'Error: ' + err.message; }
   } }, 'Save source');
 
   root.replaceChildren(
     h('div', { class: 'card' }, h('label', {}, nc, ' Show non-commercial models in the public catalog')),
     h('div', { class: 'card' }, h('h3', {}, 'Data source for "Read data"'),
-      h('p', { class: 'dim' }, 'A URL the backend can reach (serving an index.json, see docs) or a local folder this browser can read.'),
+      h('p', { class: 'dim' }, 'The site to read (a URL, read by the harvester after you log in) or a local folder this browser can read.'),
       h('div', { class: 'row' }, type, url, chooseFolder, folderName, save)),
+    h('div', { class: 'card' }, h('h3', {}, 'Harvester (reads the site after you log in)'),
+      h('p', { class: 'dim' }, 'A page cannot read another site, so the reading runs inside the site you are logged in to. 1) Save the source: the site opens in a new tab and you log in. 2) Drag this button to your bookmarks bar (or use Copy) and click it on the page that lists the categories. 3) Pick categories, press Read, and it downloads a zip. 4) Back in Sync, use Load zip.'),
+      h('div', { class: 'row' }, harvesterLink, copyBtn)),
     msg);
 }
 

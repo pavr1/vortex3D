@@ -22,9 +22,21 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); }
-header { display: flex; align-items: center; gap: 16px; padding: 14px 28px; background: #1b1033; color: #fff; }
-header h1 { font-size: 1.2rem; margin: 0; flex: 1; }
+/* Header and menu: same as the portal (apps/index.html) */
+header { position: relative; overflow: hidden; background: #1b1033; color: #fff; }
+header img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; opacity: .35; pointer-events: none; }
+.header-top { position: relative; display: flex; align-items: center; gap: 14px; padding: 16px 20px 10px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand .logo { width: 56px; height: 56px; flex: none; border-radius: 50%; background: #fff; object-fit: contain; box-shadow: 0 4px 18px rgba(0,0,0,.4); }
+.brand h1 { margin: 0; font-weight: 800; font-size: clamp(24px, 4vw, 34px); line-height: 1.05; letter-spacing: -.01em; }
+.brand p { margin: 3px 0 0; color: #d9d2f5; font-size: .9rem; }
+#session { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+#session .dim { color: #cfc4f2; }
 header button { background: transparent; color: #fff; border: 1px solid #ffffff55; }
+nav.portal { position: relative; display: flex; gap: 6px; padding: 0 16px; overflow-x: auto; margin: 0; }
+nav.portal a { color: #cfc4f2; font-weight: 600; font-size: .88rem; padding: 10px 14px 12px; border-bottom: 2px solid transparent; white-space: nowrap; display: flex; align-items: center; gap: 7px; text-decoration: none; }
+nav.portal a:hover { color: #fff; }
+nav.portal a.active { color: #fff; border-bottom-color: #25b7c4; }
 main { padding: 22px 28px 60px; max-width: 1100px; margin: 0 auto; }
 nav { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
 nav button { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
@@ -56,6 +68,29 @@ th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--bord
 </style>
 </head>
 <body>
+<header>
+  <img class="cover" src="Logo/Portada2.jpeg" alt="">
+  <div class="header-top">
+    <div class="brand">
+      <img class="logo" src="Logo/Logo.jpeg" alt="Logo de Vortex 3D" width="56" height="56">
+      <div><h1>Vortex 3D</h1><p>Todo el proyecto en la nube</p></div>
+    </div>
+    <div id="session" class="hidden"><span id="who" class="dim"></span><button id="logout">Log out</button></div>
+  </div>
+  <nav class="portal" id="portalTabs">
+    <a href="../index.html#directory"><span>🗂️</span>Directorio</a>
+    <a href="../index.html#apps" class="active"><span>🧩</span>Aplicaciones</a>
+    <a href="../index.html#catalogo"><span>📒</span>Catálogo</a>
+    <a href="../index.html#precios"><span>💲</span>Precios</a>
+    <a href="../index.html#documentos"><span>📄</span>Documentos</a>
+    <a href="../index.html#ideas"><span>💡</span>Ideas</a>
+    <a href="../index.html#respaldos"><span>🗄️</span>Respaldos</a>
+  </nav>
+</header>
+<script>
+/* Served from its own container (port 8082): the tabs point to the portal on port 8000 of the same host. */
+if (location.port === '8082') document.querySelectorAll('#portalTabs a').forEach(a => { a.href = location.protocol + '//' + location.hostname + ':8000/' + a.getAttribute('href').replace('../index.html', ''); });
+</script>
 <div id="login" class="card hidden">
   <h2>Vortex Syncer</h2>
   <form class="row" id="loginForm">
@@ -67,7 +102,6 @@ th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--bord
 </div>
 
 <div id="app" class="hidden">
-  <header><h1>🔄 Vortex Syncer</h1><span id="who" class="dim"></span><button id="logout">Log out</button></header>
   <main>
     <nav id="tabs"></nav>
     <section id="tab-sync"></section>
