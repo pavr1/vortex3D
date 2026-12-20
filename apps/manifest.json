@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-18",
- "totalBytes": 21169722,
- "fileCount": 218,
+ "generated": "2026-12-20",
+ "totalBytes": 21704769,
+ "fileCount": 223,
  "apps": [
   {
    "id": "ideas",
@@ -41,7 +41,7 @@
    "name": "CLAUDE.md",
    "type": "file",
    "path": "CLAUDE.md",
-   "size": 8535,
+   "size": 8473,
    "ext": "md"
   },
   {
@@ -64,28 +64,28 @@
            "name": "Bambu Studio - Litofania 0.12mm.json",
            "type": "file",
            "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/Bambu Studio - Litofania 0.12mm.json",
-           "size": 871,
+           "size": 845,
            "ext": "json"
           },
           {
            "name": "Creality Print - Litofania 0.12mm.json",
            "type": "file",
            "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/Creality Print - Litofania 0.12mm.json",
-           "size": 871,
+           "size": 845,
            "ext": "json"
           },
           {
            "name": "OrcaSlicer - Litofania 0.12mm.json",
            "type": "file",
            "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/OrcaSlicer - Litofania 0.12mm.json",
-           "size": 871,
+           "size": 845,
            "ext": "json"
           },
           {
            "name": "PrusaSlicer - Litofania 0.12mm.ini",
            "type": "file",
            "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/PrusaSlicer - Litofania 0.12mm.ini",
-           "size": 657,
+           "size": 633,
            "ext": "ini"
           }
          ]
@@ -94,7 +94,7 @@
          "name": "LEEME - COMO USAR LOS ARCHIVOS.txt",
          "type": "file",
          "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/LEEME - COMO USAR LOS ARCHIVOS.txt",
-         "size": 6357,
+         "size": 6269,
          "ext": "txt"
         }
        ]
@@ -107,7 +107,7 @@
          "name": "BONO 1 - GENERADOR DE PANELES (abre el link).html",
          "type": "file",
          "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 1 - GENERADOR DE PANELES (abre el link).html",
-         "size": 1036,
+         "size": 1030,
          "ext": "html"
         }
        ]
@@ -116,7 +116,7 @@
        "name": "EMPIEZA AQUI.txt",
        "type": "file",
        "path": "Litofanías/Kit Litofanias/EMPIEZA AQUI.txt",
-       "size": 1144,
+       "size": 1121,
        "ext": "txt"
       }
      ]
@@ -125,7 +125,7 @@
      "name": "gen_lito_v2.py",
      "type": "file",
      "path": "Litofanías/gen_lito_v2.py",
-     "size": 5246,
+     "size": 5145,
      "ext": "py"
     }
    ]
@@ -169,7 +169,7 @@
        "name": "LEEME - COMO USAR LOS ARCHIVOS.txt",
        "type": "file",
        "path": "STLs/Bump 70 STL Fechas/LEEME - COMO USAR LOS ARCHIVOS.txt",
-       "size": 8388,
+       "size": 8281,
        "ext": "txt"
       }
      ]
@@ -205,7 +205,7 @@
      "name": "dev.ps1",
      "type": "file",
      "path": "apps/dev.ps1",
-     "size": 2805,
+     "size": 2743,
      "ext": "ps1"
     },
     {
@@ -216,7 +216,7 @@
        "name": "README.md",
        "type": "file",
        "path": "apps/ideas/README.md",
-       "size": 2988,
+       "size": 2931,
        "ext": "md"
       },
       {
@@ -227,42 +227,42 @@
          "name": "Dockerfile",
          "type": "file",
          "path": "apps/ideas/api/Dockerfile",
-         "size": 398,
+         "size": 385,
          "ext": ""
         },
         {
          "name": "go.mod",
          "type": "file",
          "path": "apps/ideas/api/go.mod",
-         "size": 472,
+         "size": 455,
          "ext": "mod"
         },
         {
          "name": "go.sum",
          "type": "file",
          "path": "apps/ideas/api/go.sum",
-         "size": 2484,
+         "size": 2456,
          "ext": "sum"
         },
         {
          "name": "main.go",
          "type": "file",
          "path": "apps/ideas/api/main.go",
-         "size": 2835,
+         "size": 2719,
          "ext": "go"
         },
         {
          "name": "router.go",
          "type": "file",
          "path": "apps/ideas/api/router.go",
-         "size": 6307,
+         "size": 6078,
          "ext": "go"
         },
         {
          "name": "router_test.go",
          "type": "file",
          "path": "apps/ideas/api/router_test.go",
-         "size": 6906,
+         "size": 6703,
          "ext": "go"
         }
        ]
@@ -282,42 +282,42 @@
          "name": "go.mod",
          "type": "file",
          "path": "apps/ideas/be/go.mod",
-         "size": 394,
+         "size": 380,
          "ext": "mod"
         },
         {
          "name": "go.sum",
          "type": "file",
          "path": "apps/ideas/be/go.sum",
-         "size": 2484,
+         "size": 2456,
          "ext": "sum"
         },
         {
          "name": "idea.go",
          "type": "file",
          "path": "apps/ideas/be/idea.go",
-         "size": 3895,
+         "size": 3769,
          "ext": "go"
         },
         {
          "name": "idea_test.go",
          "type": "file",
          "path": "apps/ideas/be/idea_test.go",
-         "size": 3253,
+         "size": 3160,
          "ext": "go"
         },
         {
          "name": "store.go",
          "type": "file",
          "path": "apps/ideas/be/store.go",
-         "size": 4436,
+         "size": 4294,
          "ext": "go"
         },
         {
          "name": "store_test.go",
          "type": "file",
          "path": "apps/ideas/be/store_test.go",
-         "size": 5391,
+         "size": 5234,
          "ext": "go"
         }
        ]
@@ -330,7 +330,7 @@
          "name": "Dockerfile",
          "type": "file",
          "path": "apps/ideas/db/Dockerfile",
-         "size": 167,
+         "size": 164,
          "ext": ""
         },
         {
@@ -341,7 +341,7 @@
            "name": "001_schema.sql",
            "type": "file",
            "path": "apps/ideas/db/init/001_schema.sql",
-           "size": 722,
+           "size": 709,
            "ext": "sql"
           }
          ]
@@ -354,7 +354,7 @@
            "name": "README.md",
            "type": "file",
            "path": "apps/ideas/db/seed/README.md",
-           "size": 1227,
+           "size": 1210,
            "ext": "md"
           }
          ]
@@ -365,7 +365,7 @@
        "name": "docker-compose.yml",
        "type": "file",
        "path": "apps/ideas/docker-compose.yml",
-       "size": 2019,
+       "size": 1965,
        "ext": "yml"
       },
       {
@@ -376,7 +376,7 @@
          "name": "requirements.md",
          "type": "file",
          "path": "apps/ideas/docs/requirements.md",
-         "size": 6199,
+         "size": 6123,
          "ext": "md"
         }
        ]
@@ -389,7 +389,7 @@
          "name": "Dockerfile",
          "type": "file",
          "path": "apps/ideas/fe/Dockerfile",
-         "size": 235,
+         "size": 230,
          "ext": ""
         },
         {
@@ -416,14 +416,14 @@
          "name": "app.js",
          "type": "file",
          "path": "apps/ideas/fe/app.js",
-         "size": 8060,
+         "size": 7878,
          "ext": "js"
         },
         {
          "name": "index.html",
          "type": "file",
          "path": "apps/ideas/fe/index.html",
-         "size": 7391,
+         "size": 7271,
          "ext": "html"
         },
         {
@@ -434,7 +434,7 @@
            "name": "default.conf.template",
            "type": "file",
            "path": "apps/ideas/fe/nginx/default.conf.template",
-           "size": 1693,
+           "size": 1656,
            "ext": "template"
           }
          ]
@@ -478,7 +478,7 @@
        "name": "app.json",
        "type": "file",
        "path": "apps/merger/app.json",
-       "size": 230,
+       "size": 223,
        "ext": "json"
       },
       {
@@ -489,7 +489,7 @@
          "name": "requirements.md",
          "type": "file",
          "path": "apps/merger/docs/requirements.md",
-         "size": 4029,
+         "size": 3983,
          "ext": "md"
         }
        ]
@@ -498,14 +498,14 @@
        "name": "index.html",
        "type": "file",
        "path": "apps/merger/index.html",
-       "size": 1088482,
+       "size": 1084483,
        "ext": "html"
       },
       {
        "name": "vx-header.js",
        "type": "file",
        "path": "apps/merger/vx-header.js",
-       "size": 4142,
+       "size": 4079,
        "ext": "js"
       }
      ]
@@ -524,6 +524,13 @@
          "path": "apps/seller/Logo/Logo.jpeg",
          "size": 70764,
          "ext": "jpeg"
+        },
+        {
+         "name": "Portada2.jpeg",
+         "type": "file",
+         "path": "apps/seller/Logo/Portada2.jpeg",
+         "size": 151554,
+         "ext": "jpeg"
         }
        ]
       },
@@ -531,7 +538,7 @@
        "name": "README.md",
        "type": "file",
        "path": "apps/seller/README.md",
-       "size": 3380,
+       "size": 3330,
        "ext": "md"
       },
       {
@@ -542,42 +549,42 @@
          "name": "Dockerfile",
          "type": "file",
          "path": "apps/seller/api/Dockerfile",
-         "size": 474,
+         "size": 460,
          "ext": ""
         },
         {
          "name": "go.mod",
          "type": "file",
          "path": "apps/seller/api/go.mod",
-         "size": 475,
+         "size": 458,
          "ext": "mod"
         },
         {
          "name": "go.sum",
          "type": "file",
          "path": "apps/seller/api/go.sum",
-         "size": 2484,
+         "size": 2456,
          "ext": "sum"
         },
         {
          "name": "main.go",
          "type": "file",
          "path": "apps/seller/api/main.go",
-         "size": 2146,
+         "size": 2057,
          "ext": "go"
         },
         {
          "name": "router.go",
          "type": "file",
          "path": "apps/seller/api/router.go",
-         "size": 5985,
+         "size": 5774,
          "ext": "go"
         },
         {
          "name": "router_test.go",
          "type": "file",
          "path": "apps/seller/api/router_test.go",
-         "size": 935,
+         "size": 902,
          "ext": "go"
         }
        ]
@@ -597,70 +604,70 @@
          "name": "embed.go",
          "type": "file",
          "path": "apps/seller/be/embed.go",
-         "size": 2061,
+         "size": 1979,
          "ext": "go"
         },
         {
          "name": "embed_test.go",
          "type": "file",
          "path": "apps/seller/be/embed_test.go",
-         "size": 919,
+         "size": 887,
          "ext": "go"
         },
         {
          "name": "go.mod",
          "type": "file",
          "path": "apps/seller/be/go.mod",
-         "size": 395,
+         "size": 381,
          "ext": "mod"
         },
         {
          "name": "go.sum",
          "type": "file",
          "path": "apps/seller/be/go.sum",
-         "size": 2484,
+         "size": 2456,
          "ext": "sum"
         },
         {
          "name": "pricing.go",
          "type": "file",
          "path": "apps/seller/be/pricing.go",
-         "size": 2518,
+         "size": 2424,
          "ext": "go"
         },
         {
          "name": "pricing_test.go",
          "type": "file",
          "path": "apps/seller/be/pricing_test.go",
-         "size": 1191,
+         "size": 1160,
          "ext": "go"
         },
         {
          "name": "search.go",
          "type": "file",
          "path": "apps/seller/be/search.go",
-         "size": 191,
+         "size": 186,
          "ext": "go"
         },
         {
          "name": "seed.go",
          "type": "file",
          "path": "apps/seller/be/seed.go",
-         "size": 5870,
+         "size": 5716,
          "ext": "go"
         },
         {
          "name": "store.go",
          "type": "file",
          "path": "apps/seller/be/store.go",
-         "size": 11922,
+         "size": 11547,
          "ext": "go"
         },
         {
          "name": "util.go",
          "type": "file",
          "path": "apps/seller/be/util.go",
-         "size": 125,
+         "size": 120,
          "ext": "go"
         }
        ]
@@ -673,7 +680,7 @@
          "name": "Dockerfile",
          "type": "file",
          "path": "apps/seller/db/Dockerfile",
-         "size": 158,
+         "size": 155,
          "ext": ""
         },
         {
@@ -684,7 +691,7 @@
            "name": "001_schema.sql",
            "type": "file",
            "path": "apps/seller/db/init/001_schema.sql",
-           "size": 3325,
+           "size": 3252,
            "ext": "sql"
           }
          ]
@@ -697,35 +704,35 @@
            "name": "build_seed.py",
            "type": "file",
            "path": "apps/seller/db/seed/build_seed.py",
-           "size": 4328,
+           "size": 4254,
            "ext": "py"
           },
           {
            "name": "catalog.json",
            "type": "file",
            "path": "apps/seller/db/seed/catalog.json",
-           "size": 56044,
+           "size": 54038,
            "ext": "json"
           },
           {
            "name": "catalogo-litofanias.json",
            "type": "file",
            "path": "apps/seller/db/seed/catalogo-litofanias.json",
-           "size": 1523,
+           "size": 1454,
            "ext": "json"
           },
           {
            "name": "catalogo-llaveros.json",
            "type": "file",
            "path": "apps/seller/db/seed/catalogo-llaveros.json",
-           "size": 11644,
+           "size": 11007,
            "ext": "json"
           },
           {
            "name": "legacy_build.py",
            "type": "file",
            "path": "apps/seller/db/seed/legacy_build.py",
-           "size": 581,
+           "size": 570,
            "ext": "py"
           }
          ]
@@ -736,7 +743,7 @@
        "name": "docker-compose.yml",
        "type": "file",
        "path": "apps/seller/docker-compose.yml",
-       "size": 1764,
+       "size": 1713,
        "ext": "yml"
       },
       {
@@ -747,7 +754,7 @@
          "name": "requirements.md",
          "type": "file",
          "path": "apps/seller/docs/requirements.md",
-         "size": 11214,
+         "size": 11039,
          "ext": "md"
         }
        ]
@@ -760,7 +767,7 @@
          "name": "Dockerfile",
          "type": "file",
          "path": "apps/seller/fe/Dockerfile",
-         "size": 260,
+         "size": 254,
          "ext": ""
         },
         {
@@ -773,6 +780,13 @@
            "path": "apps/seller/fe/Logo/Logo.jpeg",
            "size": 70764,
            "ext": "jpeg"
+          },
+          {
+           "name": "Portada2.jpeg",
+           "type": "file",
+           "path": "apps/seller/fe/Logo/Portada2.jpeg",
+           "size": 151554,
+           "ext": "jpeg"
           }
          ]
         },
@@ -780,7 +794,7 @@
          "name": "app.js",
          "type": "file",
          "path": "apps/seller/fe/app.js",
-         "size": 19026,
+         "size": 18766,
          "ext": "js"
         },
         {
@@ -1276,7 +1290,7 @@
          "name": "index.html",
          "type": "file",
          "path": "apps/seller/fe/index.html",
-         "size": 18345,
+         "size": 19930,
          "ext": "html"
         },
         {
@@ -1287,7 +1301,7 @@
            "name": "default.conf.template",
            "type": "file",
            "path": "apps/seller/fe/nginx/default.conf.template",
-           "size": 1826,
+           "size": 1784,
            "ext": "template"
           }
          ]
@@ -1300,14 +1314,14 @@
            "name": "fotos_litofania.py",
            "type": "file",
            "path": "apps/seller/fe/tools/fotos_litofania.py",
-           "size": 4306,
+           "size": 4232,
            "ext": "py"
           },
           {
            "name": "lamparas_ilustrativas.py",
            "type": "file",
            "path": "apps/seller/fe/tools/lamparas_ilustrativas.py",
-           "size": 3844,
+           "size": 3783,
            "ext": "py"
           }
          ]
@@ -1318,7 +1332,7 @@
        "name": "index.html",
        "type": "file",
        "path": "apps/seller/index.html",
-       "size": 42891,
+       "size": 44311,
        "ext": "html"
       }
      ]
@@ -1500,7 +1514,7 @@
          "name": "requirements.md",
          "type": "file",
          "path": "apps/syncer/docs/requirements.md",
-         "size": 12910,
+         "size": 12719,
          "ext": "md"
         }
        ]
@@ -1513,21 +1527,48 @@
          "name": "Dockerfile",
          "type": "file",
          "path": "apps/syncer/fe/Dockerfile",
-         "size": 145,
+         "size": 195,
          "ext": ""
+        },
+        {
+         "name": "Logo",
+         "type": "folder",
+         "children": [
+          {
+           "name": "Logo.jpeg",
+           "type": "file",
+           "path": "apps/syncer/fe/Logo/Logo.jpeg",
+           "size": 70764,
+           "ext": "jpeg"
+          },
+          {
+           "name": "Portada2.jpeg",
+           "type": "file",
+           "path": "apps/syncer/fe/Logo/Portada2.jpeg",
+           "size": 151554,
+           "ext": "jpeg"
+          }
+         ]
         },
         {
          "name": "app.js",
          "type": "file",
          "path": "apps/syncer/fe/app.js",
-         "size": 17744,
+         "size": 22879,
+         "ext": "js"
+        },
+        {
+         "name": "harvest.js",
+         "type": "file",
+         "path": "apps/syncer/fe/harvest.js",
+         "size": 11481,
          "ext": "js"
         },
         {
          "name": "index.html",
          "type": "file",
          "path": "apps/syncer/fe/index.html",
-         "size": 4142,
+         "size": 6516,
          "ext": "html"
         },
         {
@@ -1649,98 +1690,98 @@
        "name": "Claude HD Fast.info",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Claude HD Fast.info",
-       "size": 91,
+       "size": 86,
        "ext": "info"
       },
       {
        "name": "Claude HD Fast.json",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Claude HD Fast.json",
-       "size": 1295,
+       "size": 1245,
        "ext": "json"
       },
       {
        "name": "Claude HD Pro.info",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Claude HD Pro.info",
-       "size": 91,
+       "size": 86,
        "ext": "info"
       },
       {
        "name": "Claude HD Pro.json",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Claude HD Pro.json",
-       "size": 1391,
+       "size": 1338,
        "ext": "json"
       },
       {
        "name": "Claude Litofanías Rápido.info",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Claude Litofanías Rápido.info",
-       "size": 85,
+       "size": 80,
        "ext": "info"
       },
       {
        "name": "Claude Litofanías Rápido.json",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Claude Litofanías Rápido.json",
-       "size": 1190,
+       "size": 1142,
        "ext": "json"
       },
       {
        "name": "Claude Litofanías.info",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Claude Litofanías.info",
-       "size": 85,
+       "size": 80,
        "ext": "info"
       },
       {
        "name": "Claude Litofanías.json",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Claude Litofanías.json",
-       "size": 1174,
+       "size": 1126,
        "ext": "json"
       },
       {
        "name": "Figuras HD Pro.info",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Figuras HD Pro.info",
-       "size": 91,
+       "size": 86,
        "ext": "info"
       },
       {
        "name": "Figuras HD Pro.json",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Figuras HD Pro.json",
-       "size": 888,
+       "size": 856,
        "ext": "json"
       },
       {
        "name": "Llaveros HD Pro.info",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Llaveros HD Pro.info",
-       "size": 91,
+       "size": 86,
        "ext": "info"
       },
       {
        "name": "Llaveros HD Pro.json",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Llaveros HD Pro.json",
-       "size": 1384,
+       "size": 1331,
        "ext": "json"
       },
       {
        "name": "Superficies Irregulares.info",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Superficies Irregulares.info",
-       "size": 85,
+       "size": 80,
        "ext": "info"
       },
       {
        "name": "Superficies Irregulares.json",
        "type": "file",
        "path": "respaldos/perfiles-costuras-2026-12-12/Superficies Irregulares.json",
-       "size": 1221,
+       "size": 1174,
        "ext": "json"
       }
      ]
@@ -1751,7 +1792,7 @@
    "name": "rules.md",
    "type": "file",
    "path": "rules.md",
-   "size": 10226,
+   "size": 10202,
    "ext": "md"
   },
   {
@@ -1762,7 +1803,7 @@
      "name": "catalogo.json",
      "type": "file",
      "path": "sources/catalogo.json",
-     "size": 3703,
+     "size": 3614,
      "ext": "json"
     },
     {
@@ -1773,49 +1814,49 @@
        "name": "Claude HD Fast.json",
        "type": "file",
        "path": "sources/perfiles/Claude HD Fast.json",
-       "size": 1583,
+       "size": 1523,
        "ext": "json"
       },
       {
        "name": "Claude HD Pro.json",
        "type": "file",
        "path": "sources/perfiles/Claude HD Pro.json",
-       "size": 1582,
+       "size": 1522,
        "ext": "json"
       },
       {
        "name": "Claude Litofanías Rápido.json",
        "type": "file",
        "path": "sources/perfiles/Claude Litofanías Rápido.json",
-       "size": 1190,
+       "size": 1142,
        "ext": "json"
       },
       {
        "name": "Claude Litofanías.json",
        "type": "file",
        "path": "sources/perfiles/Claude Litofanías.json",
-       "size": 1174,
+       "size": 1126,
        "ext": "json"
       },
       {
        "name": "Figuras HD Pro.json",
        "type": "file",
        "path": "sources/perfiles/Figuras HD Pro.json",
-       "size": 958,
+       "size": 925,
        "ext": "json"
       },
       {
        "name": "Llaveros HD Pro.json",
        "type": "file",
        "path": "sources/perfiles/Llaveros HD Pro.json",
-       "size": 1537,
+       "size": 1478,
        "ext": "json"
       },
       {
        "name": "Superficies Irregulares.json",
        "type": "file",
        "path": "sources/perfiles/Superficies Irregulares.json",
-       "size": 1600,
+       "size": 1540,
        "ext": "json"
       },
       {
@@ -1826,14 +1867,14 @@
          "name": "Claude Litofanías.info",
          "type": "file",
          "path": "sources/perfiles/respaldo-2026-12-11/Claude Litofanías.info",
-         "size": 85,
+         "size": 80,
          "ext": "info"
         },
         {
          "name": "Claude Litofanías.json",
          "type": "file",
          "path": "sources/perfiles/respaldo-2026-12-11/Claude Litofanías.json",
-         "size": 1060,
+         "size": 1016,
          "ext": "json"
         }
        ]
@@ -1857,14 +1898,14 @@
      "name": "gen_repo_tree.py",
      "type": "file",
      "path": "tools/gen_repo_tree.py",
-     "size": 1719,
+     "size": 1690,
      "ext": "py"
     },
     {
      "name": "generar_manifest.py",
      "type": "file",
      "path": "tools/generar_manifest.py",
-     "size": 3936,
+     "size": 3828,
      "ext": "py"
     }
    ]
@@ -1873,47 +1914,47 @@
  "files": [
   {
    "path": "CLAUDE.md",
-   "size": 8535,
+   "size": 8473,
    "ext": "md"
   },
   {
    "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/Bambu Studio - Litofania 0.12mm.json",
-   "size": 871,
+   "size": 845,
    "ext": "json"
   },
   {
    "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/Creality Print - Litofania 0.12mm.json",
-   "size": 871,
+   "size": 845,
    "ext": "json"
   },
   {
    "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/OrcaSlicer - Litofania 0.12mm.json",
-   "size": 871,
+   "size": 845,
    "ext": "json"
   },
   {
    "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/PrusaSlicer - Litofania 0.12mm.ini",
-   "size": 657,
+   "size": 633,
    "ext": "ini"
   },
   {
    "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/LEEME - COMO USAR LOS ARCHIVOS.txt",
-   "size": 6357,
+   "size": 6269,
    "ext": "txt"
   },
   {
    "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 1 - GENERADOR DE PANELES (abre el link).html",
-   "size": 1036,
+   "size": 1030,
    "ext": "html"
   },
   {
    "path": "Litofanías/Kit Litofanias/EMPIEZA AQUI.txt",
-   "size": 1144,
+   "size": 1121,
    "ext": "txt"
   },
   {
    "path": "Litofanías/gen_lito_v2.py",
-   "size": 5246,
+   "size": 5145,
    "ext": "py"
   },
   {
@@ -1933,7 +1974,7 @@
   },
   {
    "path": "STLs/Bump 70 STL Fechas/LEEME - COMO USAR LOS ARCHIVOS.txt",
-   "size": 8388,
+   "size": 8281,
    "ext": "txt"
   },
   {
@@ -1953,42 +1994,42 @@
   },
   {
    "path": "apps/dev.ps1",
-   "size": 2805,
+   "size": 2743,
    "ext": "ps1"
   },
   {
    "path": "apps/ideas/README.md",
-   "size": 2988,
+   "size": 2931,
    "ext": "md"
   },
   {
    "path": "apps/ideas/api/Dockerfile",
-   "size": 398,
+   "size": 385,
    "ext": ""
   },
   {
    "path": "apps/ideas/api/go.mod",
-   "size": 472,
+   "size": 455,
    "ext": "mod"
   },
   {
    "path": "apps/ideas/api/go.sum",
-   "size": 2484,
+   "size": 2456,
    "ext": "sum"
   },
   {
    "path": "apps/ideas/api/main.go",
-   "size": 2835,
+   "size": 2719,
    "ext": "go"
   },
   {
    "path": "apps/ideas/api/router.go",
-   "size": 6307,
+   "size": 6078,
    "ext": "go"
   },
   {
    "path": "apps/ideas/api/router_test.go",
-   "size": 6906,
+   "size": 6703,
    "ext": "go"
   },
   {
@@ -1998,62 +2039,62 @@
   },
   {
    "path": "apps/ideas/be/go.mod",
-   "size": 394,
+   "size": 380,
    "ext": "mod"
   },
   {
    "path": "apps/ideas/be/go.sum",
-   "size": 2484,
+   "size": 2456,
    "ext": "sum"
   },
   {
    "path": "apps/ideas/be/idea.go",
-   "size": 3895,
+   "size": 3769,
    "ext": "go"
   },
   {
    "path": "apps/ideas/be/idea_test.go",
-   "size": 3253,
+   "size": 3160,
    "ext": "go"
   },
   {
    "path": "apps/ideas/be/store.go",
-   "size": 4436,
+   "size": 4294,
    "ext": "go"
   },
   {
    "path": "apps/ideas/be/store_test.go",
-   "size": 5391,
+   "size": 5234,
    "ext": "go"
   },
   {
    "path": "apps/ideas/db/Dockerfile",
-   "size": 167,
+   "size": 164,
    "ext": ""
   },
   {
    "path": "apps/ideas/db/init/001_schema.sql",
-   "size": 722,
+   "size": 709,
    "ext": "sql"
   },
   {
    "path": "apps/ideas/db/seed/README.md",
-   "size": 1227,
+   "size": 1210,
    "ext": "md"
   },
   {
    "path": "apps/ideas/docker-compose.yml",
-   "size": 2019,
+   "size": 1965,
    "ext": "yml"
   },
   {
    "path": "apps/ideas/docs/requirements.md",
-   "size": 6199,
+   "size": 6123,
    "ext": "md"
   },
   {
    "path": "apps/ideas/fe/Dockerfile",
-   "size": 235,
+   "size": 230,
    "ext": ""
   },
   {
@@ -2068,17 +2109,17 @@
   },
   {
    "path": "apps/ideas/fe/app.js",
-   "size": 8060,
+   "size": 7878,
    "ext": "js"
   },
   {
    "path": "apps/ideas/fe/index.html",
-   "size": 7391,
+   "size": 7271,
    "ext": "html"
   },
   {
    "path": "apps/ideas/fe/nginx/default.conf.template",
-   "size": 1693,
+   "size": 1656,
    "ext": "template"
   },
   {
@@ -2098,22 +2139,22 @@
   },
   {
    "path": "apps/merger/app.json",
-   "size": 230,
+   "size": 223,
    "ext": "json"
   },
   {
    "path": "apps/merger/docs/requirements.md",
-   "size": 4029,
+   "size": 3983,
    "ext": "md"
   },
   {
    "path": "apps/merger/index.html",
-   "size": 1088482,
+   "size": 1084483,
    "ext": "html"
   },
   {
    "path": "apps/merger/vx-header.js",
-   "size": 4142,
+   "size": 4079,
    "ext": "js"
   },
   {
@@ -2122,38 +2163,43 @@
    "ext": "jpeg"
   },
   {
+   "path": "apps/seller/Logo/Portada2.jpeg",
+   "size": 151554,
+   "ext": "jpeg"
+  },
+  {
    "path": "apps/seller/README.md",
-   "size": 3380,
+   "size": 3330,
    "ext": "md"
   },
   {
    "path": "apps/seller/api/Dockerfile",
-   "size": 474,
+   "size": 460,
    "ext": ""
   },
   {
    "path": "apps/seller/api/go.mod",
-   "size": 475,
+   "size": 458,
    "ext": "mod"
   },
   {
    "path": "apps/seller/api/go.sum",
-   "size": 2484,
+   "size": 2456,
    "ext": "sum"
   },
   {
    "path": "apps/seller/api/main.go",
-   "size": 2146,
+   "size": 2057,
    "ext": "go"
   },
   {
    "path": "apps/seller/api/router.go",
-   "size": 5985,
+   "size": 5774,
    "ext": "go"
   },
   {
    "path": "apps/seller/api/router_test.go",
-   "size": 935,
+   "size": 902,
    "ext": "go"
   },
   {
@@ -2163,102 +2209,102 @@
   },
   {
    "path": "apps/seller/be/embed.go",
-   "size": 2061,
+   "size": 1979,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/embed_test.go",
-   "size": 919,
+   "size": 887,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/go.mod",
-   "size": 395,
+   "size": 381,
    "ext": "mod"
   },
   {
    "path": "apps/seller/be/go.sum",
-   "size": 2484,
+   "size": 2456,
    "ext": "sum"
   },
   {
    "path": "apps/seller/be/pricing.go",
-   "size": 2518,
+   "size": 2424,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/pricing_test.go",
-   "size": 1191,
+   "size": 1160,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/search.go",
-   "size": 191,
+   "size": 186,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/seed.go",
-   "size": 5870,
+   "size": 5716,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/store.go",
-   "size": 11922,
+   "size": 11547,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/util.go",
-   "size": 125,
+   "size": 120,
    "ext": "go"
   },
   {
    "path": "apps/seller/db/Dockerfile",
-   "size": 158,
+   "size": 155,
    "ext": ""
   },
   {
    "path": "apps/seller/db/init/001_schema.sql",
-   "size": 3325,
+   "size": 3252,
    "ext": "sql"
   },
   {
    "path": "apps/seller/db/seed/build_seed.py",
-   "size": 4328,
+   "size": 4254,
    "ext": "py"
   },
   {
    "path": "apps/seller/db/seed/catalog.json",
-   "size": 56044,
+   "size": 54038,
    "ext": "json"
   },
   {
    "path": "apps/seller/db/seed/catalogo-litofanias.json",
-   "size": 1523,
+   "size": 1454,
    "ext": "json"
   },
   {
    "path": "apps/seller/db/seed/catalogo-llaveros.json",
-   "size": 11644,
+   "size": 11007,
    "ext": "json"
   },
   {
    "path": "apps/seller/db/seed/legacy_build.py",
-   "size": 581,
+   "size": 570,
    "ext": "py"
   },
   {
    "path": "apps/seller/docker-compose.yml",
-   "size": 1764,
+   "size": 1713,
    "ext": "yml"
   },
   {
    "path": "apps/seller/docs/requirements.md",
-   "size": 11214,
+   "size": 11039,
    "ext": "md"
   },
   {
    "path": "apps/seller/fe/Dockerfile",
-   "size": 260,
+   "size": 254,
    "ext": ""
   },
   {
@@ -2267,8 +2313,13 @@
    "ext": "jpeg"
   },
   {
+   "path": "apps/seller/fe/Logo/Portada2.jpeg",
+   "size": 151554,
+   "ext": "jpeg"
+  },
+  {
    "path": "apps/seller/fe/app.js",
-   "size": 19026,
+   "size": 18766,
    "ext": "js"
   },
   {
@@ -2618,27 +2669,27 @@
   },
   {
    "path": "apps/seller/fe/index.html",
-   "size": 18345,
+   "size": 19930,
    "ext": "html"
   },
   {
    "path": "apps/seller/fe/nginx/default.conf.template",
-   "size": 1826,
+   "size": 1784,
    "ext": "template"
   },
   {
    "path": "apps/seller/fe/tools/fotos_litofania.py",
-   "size": 4306,
+   "size": 4232,
    "ext": "py"
   },
   {
    "path": "apps/seller/fe/tools/lamparas_ilustrativas.py",
-   "size": 3844,
+   "size": 3783,
    "ext": "py"
   },
   {
    "path": "apps/seller/index.html",
-   "size": 42891,
+   "size": 44311,
    "ext": "html"
   },
   {
@@ -2748,22 +2799,37 @@
   },
   {
    "path": "apps/syncer/docs/requirements.md",
-   "size": 12910,
+   "size": 12719,
    "ext": "md"
   },
   {
    "path": "apps/syncer/fe/Dockerfile",
-   "size": 145,
+   "size": 195,
    "ext": ""
   },
   {
+   "path": "apps/syncer/fe/Logo/Logo.jpeg",
+   "size": 70764,
+   "ext": "jpeg"
+  },
+  {
+   "path": "apps/syncer/fe/Logo/Portada2.jpeg",
+   "size": 151554,
+   "ext": "jpeg"
+  },
+  {
    "path": "apps/syncer/fe/app.js",
-   "size": 17744,
+   "size": 22879,
+   "ext": "js"
+  },
+  {
+   "path": "apps/syncer/fe/harvest.js",
+   "size": 11481,
    "ext": "js"
   },
   {
    "path": "apps/syncer/fe/index.html",
-   "size": 4142,
+   "size": 6516,
    "ext": "html"
   },
   {
@@ -2823,127 +2889,127 @@
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Claude HD Fast.info",
-   "size": 91,
+   "size": 86,
    "ext": "info"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Claude HD Fast.json",
-   "size": 1295,
+   "size": 1245,
    "ext": "json"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Claude HD Pro.info",
-   "size": 91,
+   "size": 86,
    "ext": "info"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Claude HD Pro.json",
-   "size": 1391,
+   "size": 1338,
    "ext": "json"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Claude Litofanías Rápido.info",
-   "size": 85,
+   "size": 80,
    "ext": "info"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Claude Litofanías Rápido.json",
-   "size": 1190,
+   "size": 1142,
    "ext": "json"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Claude Litofanías.info",
-   "size": 85,
+   "size": 80,
    "ext": "info"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Claude Litofanías.json",
-   "size": 1174,
+   "size": 1126,
    "ext": "json"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Figuras HD Pro.info",
-   "size": 91,
+   "size": 86,
    "ext": "info"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Figuras HD Pro.json",
-   "size": 888,
+   "size": 856,
    "ext": "json"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Llaveros HD Pro.info",
-   "size": 91,
+   "size": 86,
    "ext": "info"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Llaveros HD Pro.json",
-   "size": 1384,
+   "size": 1331,
    "ext": "json"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Superficies Irregulares.info",
-   "size": 85,
+   "size": 80,
    "ext": "info"
   },
   {
    "path": "respaldos/perfiles-costuras-2026-12-12/Superficies Irregulares.json",
-   "size": 1221,
-   "ext": "json"
-  },
-  {
-   "path": "rules.md",
-   "size": 10226,
-   "ext": "md"
-  },
-  {
-   "path": "sources/catalogo.json",
-   "size": 3703,
-   "ext": "json"
-  },
-  {
-   "path": "sources/perfiles/Claude HD Fast.json",
-   "size": 1583,
-   "ext": "json"
-  },
-  {
-   "path": "sources/perfiles/Claude HD Pro.json",
-   "size": 1582,
-   "ext": "json"
-  },
-  {
-   "path": "sources/perfiles/Claude Litofanías Rápido.json",
-   "size": 1190,
-   "ext": "json"
-  },
-  {
-   "path": "sources/perfiles/Claude Litofanías.json",
    "size": 1174,
    "ext": "json"
   },
   {
+   "path": "rules.md",
+   "size": 10202,
+   "ext": "md"
+  },
+  {
+   "path": "sources/catalogo.json",
+   "size": 3614,
+   "ext": "json"
+  },
+  {
+   "path": "sources/perfiles/Claude HD Fast.json",
+   "size": 1523,
+   "ext": "json"
+  },
+  {
+   "path": "sources/perfiles/Claude HD Pro.json",
+   "size": 1522,
+   "ext": "json"
+  },
+  {
+   "path": "sources/perfiles/Claude Litofanías Rápido.json",
+   "size": 1142,
+   "ext": "json"
+  },
+  {
+   "path": "sources/perfiles/Claude Litofanías.json",
+   "size": 1126,
+   "ext": "json"
+  },
+  {
    "path": "sources/perfiles/Figuras HD Pro.json",
-   "size": 958,
+   "size": 925,
    "ext": "json"
   },
   {
    "path": "sources/perfiles/Llaveros HD Pro.json",
-   "size": 1537,
+   "size": 1478,
    "ext": "json"
   },
   {
    "path": "sources/perfiles/Superficies Irregulares.json",
-   "size": 1600,
+   "size": 1540,
    "ext": "json"
   },
   {
    "path": "sources/perfiles/respaldo-2026-12-11/Claude Litofanías.info",
-   "size": 85,
+   "size": 80,
    "ext": "info"
   },
   {
    "path": "sources/perfiles/respaldo-2026-12-11/Claude Litofanías.json",
-   "size": 1060,
+   "size": 1016,
    "ext": "json"
   },
   {
@@ -2953,12 +3019,12 @@
   },
   {
    "path": "tools/gen_repo_tree.py",
-   "size": 1719,
+   "size": 1690,
    "ext": "py"
   },
   {
    "path": "tools/generar_manifest.py",
-   "size": 3936,
+   "size": 3828,
    "ext": "py"
   }
  ]
