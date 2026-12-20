@@ -16,6 +16,10 @@ Date: 2026-12-16. Location: `apps/syncer/` folder (shown in the main app's Apps 
 - Global setting: show or hide "non-commercial" models (shown for now).
 - Images are processed in the backend (WebP + thumbnail). Concurrency with goroutines.
 - `commercial` is **derived from the license** through a licenses table.
+- **Implemented (2026-12-18, branch `syncer-read-data`):** `docker-compose.yml`, `db/`, `api/` (Go), `fe/` (nginx + plain HTML/JS). Open `http://localhost:8082` after `docker compose up --build`. See `README.md` in the app folder.
+- Session method: **HttpOnly cookie** (random token, only its SHA-256 is stored in the `session` table, 12 h, `SameSite=Strict`). Every state-changing request must also send `X-Requested-With: vortex` (CSRF guard). 5 failed logins lock an IP for 15 min; nginx also rate-limits login.
+- Source of truth for the Vortex Code: **`info.json` wins.** A new category takes its code from its models' `vortexCode` (all models of a category must share the same CCC); a model without `vortexCode` gets the next free number in its category (the code is not written back to the folder). Needs Pablo's confirmation.
+- The API is a single Go module (`apps/syncer/api`), no `be/` split like Ideas, and no libvips: WebP is encoded in pure Go (`gen2brain/webp`, WASM, built with `-tags nodynamic` so the binary is static).
 - **Ideas** is a separate app (`apps/ideas/`) that shares this backend, Postgres and admin login; its table and API are documented in `apps/ideas/docs/requirements.md`, not here.
 
 ## 2. Vortex Code
@@ -71,7 +75,7 @@ model(
   model_number int,           -- NNN
   folder_name,                -- unique(category_id, folder_name)
   title, description,
-  license_code fk -> license,
+  license_code text,          -- NO foreign key: an unknown code must be storable (see below); joined with license
   stl_source text,            -- the json "stl" field (informational reference)
   extra jsonb,                -- new json fields without a table migration
   info_hash text,
@@ -119,7 +123,8 @@ Auth:
 Admin (requires session):
 - `POST /api/sync/plan` manifest -> plan.
 - `PUT /api/sync/blobs/{sha256}` upload a file to staging (idempotent).
-- `POST /api/sync/apply` apply the confirmed plan.
+- `POST /api/sync/apply` apply the confirmed plan. Body: the manifest plus `delete: [{category, folder}]` (`folder` empty = whole category). The server recomputes the plan and only deletes what is a delete candidate and was confirmed. Models are applied one transaction each; one failing model does not stop the others.
+- `POST /api/admin/sources/read` `{url?}` Read data from a URL (or the saved source): downloads the files into staging and returns `{manifest, plan}`.
 - `GET /api/admin/tree` categories, models, state, commercial flag, missing items.
 - `PATCH /api/admin/categories/{id}` and `PATCH /api/admin/models/{id}` (enabled).
 - `GET/POST/PUT /api/admin/licenses` licenses table.
@@ -155,6 +160,9 @@ Vortex Code validations in the plan:
 - Plan preview before applying (new / updated / unchanged / to delete).
 - Licenses table management (code, description, commercial).
 - Settings: show non-commercial models yes/no.
+- **Read data** option (decided 2026-12-18): the user assigns a **data source**, either a **URL** the backend can reach or a **local folder**, and the Syncer reads the data from it. It loads the categories and their models (images + `info.json`) following the same `category/model/` structure, then shows the usual plan preview before applying. The source is saved so it can be re-read later.
+  - **URL source** (defined 2026-12-18): the URL serves an `index.json` with the same shape as the browser manifest but with file URLs: `{"categories":[{"slug","models":[{"folder","info":{...} | "infoUrl":"...","images":[{"name","url"}],"stl":{"name","url"}}]}]}`. Relative URLs resolve against the index URL. The backend downloads every file into staging (4 in parallel, hashing on the way), so the plan shows no files to upload. No auth is sent to the source (public URLs only for now); only http/https is accepted.
+  - **Local folder source:** read by the browser (File System Access API), same scan as "Select folder". The backend cannot see the user's disk. The folder handle is stored in the browser (IndexedDB) and only its name in the `setting` table (`read_source` = `{"type":"url"|"folder","value":...}`); "Read data" asks for read permission again each session.
 
 ## 9. Concurrency in Go
 
@@ -171,9 +179,13 @@ Vortex Code validations in the plan:
 
 ## 11. Open tasks
 
+- [x] Read data sources defined and implemented (see section 8). Still open: auth for private URL sources, and a directory-listing source if one is ever needed.
+- [ ] **Manual test by Pablo in Chrome** of the UI (folder scan, plan, upload, apply, enable/disable, licenses, settings). The API was tested end to end with scripted calls (login, plan, upload, apply, skip on re-plan, licenses, visibility, delete, URL source, private paths blocked), but the browser-only parts (`showDirectoryPicker`, IndexedDB handle) have not been exercised.
+- [ ] Files are hashed in browser memory (`arrayBuffer`): fine for normal STLs, but a very large STL (hundreds of MB) may fail; switch to a streaming hash when the real sizes are known.
+
 - [ ] **Review disk space / plan B storage for images and STL files.** For now, monitor volume usage; the size of the largest STL is unknown. If there are many models and space runs short, evaluate object storage (MinIO / R2 / S3) behind the same `StorageService` interface.
 - [ ] Define the list of license codes with their description and whether they are commercial (seed for the `license` table). It will be completed as data arrives.
-- [ ] Clarify the source of truth for the Vortex Code: the category code is a DB sequence, but `info.json` also carries `vortexCode`. Decide whether the json wins (and the backend creates the category with that code) or the backend assigns the code and writes it back.
-- [ ] Decide the session method: HttpOnly cookie vs JWT.
+- [ ] Confirm the source of truth for the Vortex Code (implemented provisionally as "`info.json` wins", see section 1).
+- [x] Session method decided: HttpOnly cookie (section 1).
 - [ ] Define the maximum STL upload size in nginx once the real size is known.
 - [ ] Implement basic volume monitoring (disk usage alert).

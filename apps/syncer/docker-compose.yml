@@ -1,0 +1,57 @@
+# Vortex Syncer: database + API + front end. Usage:  docker compose up --build
+# Open http://localhost:8082 (log in with ADMIN_USER / ADMIN_PASSWORD from .env).
+name: vortex-syncer
+
+services:
+  db:
+    build: ./db                       # PostgreSQL 17 with the schema in db/init
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vortex
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-vortex-dev-password}
+      POSTGRES_DB: syncer
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vortex -d syncer"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    # No published ports: only the api service reaches it. To inspect it from your machine,
+    # uncomment the next line (reachable from your own machine only).
+    # ports: ["127.0.0.1:5433:5432"]
+
+  api:                                # Go: sync, image processing, auth, catalog
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://vortex:${DB_PASSWORD:-vortex-dev-password}@db:5432/syncer
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me-now}   # only used to create the first admin
+      MAX_FILE_MB: ${MAX_FILE_MB:-512}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}             # set to true behind HTTPS
+    volumes:
+      - storage:/app/storage          # images (public), STL (private), staging
+    expose: ["8080"]                  # internal network only: the browser enters through fe
+
+  fe:                                 # nginx: UI, /images/ from the volume, /api proxy
+    build: ./fe
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_UPSTREAM: http://api:8080
+      MAX_UPLOAD: ${MAX_UPLOAD:-512m}
+    volumes:
+      - storage:/app/storage:ro
+    ports:
+      - "127.0.0.1:8082:80"           # your machine only; add HTTPS before opening it to the network
+
+volumes:
+  dbdata:
+  storage:

@@ -1,6 +1,7 @@
 {
  "name": "Vortex Syncer",
- "description": "Syncs the local models folder (category/model with info.json, images and STL) with the server catalog. In design: only its requirements exist in apps/syncer/docs/.",
+ "description": "Syncs the local models folder (category/model with info.json, images and STL) with the server catalog, or reads the data from a URL. Needs its own backend: run docker compose up in apps/syncer (http://localhost:8082).",
  "icon": "🔄",
- "entry": null
+ "entry": null,
+ "link": "http://localhost:8082"
 }

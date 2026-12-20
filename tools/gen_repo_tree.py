@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera apps/nube/sources/repo-tree.json: árbol de pavr1/vortex3D (branch main) para el Directorio.
+"""Genera sources/repo-tree.json: árbol de pavr1/vortex3D (branch main) para el Directorio.
 Uso: python3 tools/gen_repo_tree.py [ref]   (por defecto origin/main). Correr tras cada commit a main y subir el JSON al artifact."""
 import json, subprocess, sys, os, datetime
 ref = sys.argv[1] if len(sys.argv) > 1 else "origin/main"
@@ -25,5 +25,5 @@ def sort(l):
 sort(root)
 res = {"repo": "pavr1/vortex3D", "branch": "main", "generated": datetime.date.today().isoformat(),
        "totalBytes": total, "fileCount": len(files), "tree": root, "files": files}
-json.dump(res, open(os.path.join(os.path.dirname(__file__), "..", "apps/nube/sources/repo-tree.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+json.dump(res, open(os.path.join(os.path.dirname(__file__), "..", "sources/repo-tree.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(files), "archivos,", total, "bytes")

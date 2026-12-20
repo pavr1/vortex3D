@@ -38,14 +38,20 @@ img{max-width:100%;display:block}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 .num{font-variant-numeric:tabular-nums}
 
-/* Cabecera */
-header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:14px;height:64px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand img{width:40px;height:40px;border-radius:50%;object-fit:cover}
-.brand b{font-family:var(--f-display);font-size:22px;font-weight:800;line-height:1}
-.brand small{display:block;color:var(--teal);font-weight:700;font-size:12px;margin-top:2px}
+/* Cabecera (igual a la del portal apps/index.html) */
+header.top{position:relative;overflow:hidden;background:#1b1033;color:#fff}
+header.top img.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:.35;pointer-events:none}
+.header-top{position:relative;display:flex;align-items:center;gap:14px;padding:16px 20px 10px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0;color:inherit;text-decoration:none}
+.brand .logo{width:56px;height:56px;flex:none;border-radius:50%;background:#fff;object-fit:contain;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.brand h1{margin:0;font-family:var(--f-display);font-weight:800;font-size:clamp(24px,4vw,34px);line-height:1.05;letter-spacing:-.01em}
+.brand p{margin:3px 0 0;color:#d9d2f5;font-size:.9rem}
 .spacer{flex:1}
+nav.tabs{position:relative;display:flex;gap:6px;padding:0 16px;overflow-x:auto}
+nav.tabs a{color:#cfc4f2;font-weight:700;font-size:.88rem;padding:10px 14px 12px;border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:7px;text-decoration:none}
+nav.tabs a .ic{font-size:1rem;line-height:1}
+nav.tabs a:hover{color:#fff}
+nav.tabs a.active{color:#fff;border-bottom-color:var(--teal)}
 .cart-btn{display:flex;align-items:center;gap:8px;background:var(--brand);color:var(--brand-ink);border:0;border-radius:999px;padding:10px 16px;font-weight:900}
 .cart-btn .cnt{background:var(--brand-ink);color:var(--brand);border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;padding:0 6px}
 
@@ -196,17 +202,31 @@ aside.drawer.open{transform:none}
 <body>
 
 <header class="top">
-  <div class="wrap">
+  <img class="cover" src="Logo/Portada2.jpeg" alt="">
+  <div class="header-top">
     <a class="brand" href="#inicio" aria-label="Ir al inicio de Vertex 3D">
-      <img src="Logo/Logo.jpeg" alt="Logo de Vertex 3D" width="40" height="40">
-      <div><b>Vertex 3D</b><small>Impresiones en 3D</small></div>
+      <img class="logo" src="Logo/Logo.jpeg" alt="Logo de Vertex 3D" width="56" height="56">
+      <div><h1>Vortex 3D</h1><p>Todo el proyecto en la nube</p></div>
     </a>
     <div class="spacer"></div>
     <button class="cart-btn" id="openCart" type="button" aria-label="Abrir mi pedido">
       <span>Mi pedido</span><span class="cnt num" id="cartCnt">0</span>
     </button>
   </div>
+  <nav class="tabs" id="tabs">
+    <a href="../index.html#directory" data-tab="directory"><span class="ic">🗂️</span>Directorio</a>
+    <a href="../index.html#apps" data-tab="apps" class="active"><span class="ic">🧩</span>Aplicaciones</a>
+    <a href="../index.html#catalogo" data-tab="catalogo"><span class="ic">📒</span>Catálogo</a>
+    <a href="../index.html#precios" data-tab="precios"><span class="ic">💲</span>Precios</a>
+    <a href="../index.html#documentos" data-tab="documentos"><span class="ic">📄</span>Documentos</a>
+    <a href="../index.html#ideas" data-tab="ideas"><span class="ic">💡</span>Ideas</a>
+    <a href="../index.html#respaldos" data-tab="respaldos"><span class="ic">🗄️</span>Respaldos</a>
+  </nav>
 </header>
+<script>
+/* Servida en contenedor (puerto propio), las pestañas apuntan al portal en el puerto 8000 del mismo host. */
+if (location.port === '8080') document.querySelectorAll('#tabs a').forEach(a => { a.href = location.protocol + '//' + location.hostname + ':8000/' + a.getAttribute('href').replace('../index.html', ''); });
+</script>
 
 <section class="marq" aria-label="Algunos de nuestros modelos"><div class="track" id="track"></div></section>
 
