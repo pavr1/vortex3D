@@ -899,7 +899,8 @@ export function run(W, job, report = () => {}) {
             region = unionAll(W, parts);
           }
         } else if (o.cut !== 'v2') {
-          const rr = Math.max(0, Math.min(o.solid == null ? 0.5 : o.solid, 0.35 * T));
+          // rr was 0.5: the opening it applies handed 1 mm-thin material to the neighbour and wore every painted border back ~0.8 mm (measured on Flash Chibi: pieces 5-13% smaller than painted, gap 1-1.7 mm instead of 0.5). With 0.1 the piece matches the paint and the gap is the Holgura.
+          const rr = Math.max(0, Math.min(o.solid == null ? 0.1 : o.solid, 0.35 * T));
           let r = null;
           try {
             r = voxelCut(W, M, MB, mn, mx, o, rr,
