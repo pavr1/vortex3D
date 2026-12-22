@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-22",
- "totalBytes": 21741858,
+ "totalBytes": 21746022,
  "fileCount": 224,
  "apps": [
   {
@@ -496,7 +496,7 @@
          "name": "requirements.md",
          "type": "file",
          "path": "apps/merger/docs/requirements.md",
-         "size": 7512,
+         "size": 8687,
          "ext": "md"
         }
        ]
@@ -505,7 +505,7 @@
        "name": "index.html",
        "type": "file",
        "path": "apps/merger/index.html",
-       "size": 1114447,
+       "size": 1117195,
        "ext": "html"
       },
       {
@@ -1799,7 +1799,7 @@
    "name": "rules.md",
    "type": "file",
    "path": "rules.md",
-   "size": 10811,
+   "size": 11052,
    "ext": "md"
   },
   {
@@ -2156,12 +2156,12 @@
   },
   {
    "path": "apps/merger/docs/requirements.md",
-   "size": 7512,
+   "size": 8687,
    "ext": "md"
   },
   {
    "path": "apps/merger/index.html",
-   "size": 1114447,
+   "size": 1117195,
    "ext": "html"
   },
   {
@@ -2971,7 +2971,7 @@
   },
   {
    "path": "rules.md",
-   "size": 10811,
+   "size": 11052,
    "ext": "md"
   },
   {
