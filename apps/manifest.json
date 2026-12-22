@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-22",
- "totalBytes": 21729584,
+ "totalBytes": 21739813,
  "fileCount": 224,
  "apps": [
   {
@@ -496,7 +496,7 @@
          "name": "requirements.md",
          "type": "file",
          "path": "apps/merger/docs/requirements.md",
-         "size": 4855,
+         "size": 6842,
          "ext": "md"
         }
        ]
@@ -505,7 +505,7 @@
        "name": "index.html",
        "type": "file",
        "path": "apps/merger/index.html",
-       "size": 1104994,
+       "size": 1113072,
        "ext": "html"
       },
       {
@@ -1680,7 +1680,7 @@
      "name": "nginx.conf",
      "type": "file",
      "path": "portal/nginx.conf",
-     "size": 626,
+     "size": 790,
      "ext": "conf"
     }
    ]
@@ -2156,12 +2156,12 @@
   },
   {
    "path": "apps/merger/docs/requirements.md",
-   "size": 4855,
+   "size": 6842,
    "ext": "md"
   },
   {
    "path": "apps/merger/index.html",
-   "size": 1104994,
+   "size": 1113072,
    "ext": "html"
   },
   {
@@ -2896,7 +2896,7 @@
   },
   {
    "path": "portal/nginx.conf",
-   "size": 626,
+   "size": 790,
    "ext": "conf"
   },
   {
