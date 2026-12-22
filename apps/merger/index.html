@@ -123,7 +123,7 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
   <section id="sSettings" class="hidden" style="flex:1 1 560px;max-height:calc(100dvh - 20px);overflow:auto">
     <h2>Ajustes</h2>
     <label class="f" title="Grosor de cada pieza de color.">Grosor de pieza (mm)<input id="thick" type="number" min="0.6" max="6" step="0.1" value="1.6"></label>
-    <label class="f" title="Cada pieza incrustada sale esta medida más chica que su hueco: la mitad por cada lado (1 mm = 0,5 mm por lado).">Holgura total (mm)<input id="clear" type="number" min="1" max="3" step="0.1" value="1"></label>
+    <label class="f" title="Espacio entre piezas que se pegan. 0 mm (por defecto): las piezas se cortan justo donde se pintó y quedan pegadas cara con cara, sin hueco. Con más, cada pieza incrustada sale esta medida más chica que su hueco: la mitad por cada lado (1 mm = 0,5 mm por lado).">Holgura total (mm)<input id="clear" type="number" min="0" max="3" step="0.1" value="0"></label>
     <label class="f" title="Bordes planos se cortan con un plano exacto. Bordes curvos usan una superficie suave que redondea el dibujo del pintado; &quot;Fiel al pintado&quot; respeta detalles chicos como pupilas.">Suavidad del borde<select id="smooth"><option value="0.6">Fiel al pintado</option><option value="1.2" selected>Normal</option><option value="2">Muy liso</option></select></label>
     <label class="chk" title="Agrega clavijas que ayudan a alinear las piezas incrustadas al encajarlas."><input id="pegsOn" type="checkbox"> Clavijas alineadoras</label>
     <div id="pegOpts" class="hidden">
@@ -710,38 +710,53 @@ function slabCutDir(W, M, pt, o, nrm, area, tv, probesFor, cand) {
   const close = 0.25; // closes hairline gaps between projected triangles
   let R = new CS(polys, 'NonZero').offset(close, 'Round', 2, 16).offset(-close, 'Round', 2, 16);
   if (R.isEmpty()) return null;
+  const Tz = T / Math.min(1, Math.max(0.6, cosMean)); // measured along d: thicker where the surface is inclined, so the wall stays about T
   const bb = M.boundingBox(), L = Math.hypot(bb.max[0] - bb.min[0], bb.max[1] - bb.min[1], bb.max[2] - bb.min[2]) + 10;
   // work in a frame where the insertion direction is +Z: the prism and the shifts are then axis-aligned (booleans are ~100x faster than with an oblique prism)
   const frame = [ax[0], ax[1], ax[2], 0, ay[0], ay[1], ay[2], 0, d[0], d[1], d[2], 0, 0, 0, 0, 1];
   const inv = [ax[0], ay[0], d[0], 0, ax[1], ay[1], d[1], 0, ax[2], ay[2], d[2], 0, 0, 0, 0, 1];
-  const Mr = M.transform(inv), toR = p => [dot(p, ax), dot(p, ay), dot(p, d)];
-  const prism = cs => cs.extrude(2 * L).translate([0, 0, -L]);
-  const Tz = T / Math.min(1, Math.max(0.6, cosMean)); // measured along d: thicker where the surface is inclined, so the wall stays about T
-  const down = D => Mr.translate([0, 0, -D]);
-  const pieceAll = Mr.subtract(down(Tz)).intersect(prism(R)); // material within Tz below the surface that faces +d, inside the painted outline
-  const probes = probesFor(pt, d).map(toR);
-  const keep = (man, minVol) => {
-    const comps = man.decompose().filter(c => c.volume() > minVol), out = [];
-    for (const c of comps) { const b = bvhOf(c); if (probes.some(p => inside(b, p))) out.push(c); }
-    return out;
-  };
-  const pc = keep(pieceAll, 0.05);
-  if (!pc.length) return null;
-  const regionR = unionAll(W, pc);
-  if (!regionR) return null;
-  // the hole reaches a little above the skin (eps) so its top face never coincides with the model's own skin (coincident faces leave films)
-  const eps = 0.4;
-  const holeAll = Mr.translate([0, 0, eps]).subtract(down(Tz + g)).intersect(prism(g > 0 ? R.offset(g, 'Round', 2, 24) : R));
-  const hc = keep(holeAll, 0.05);
-  const exclR = unionAll(W, hc.concat([regionR]));
-  // check: sliding the piece out along +d must not hit the neighbour (reported as the share of the piece that would collide)
-  let blocked = 0;
+  // only the neighbourhood of the zone matters: clip the model to a box around the outline (oriented along d) before any boolean, so a
+  // model of 1M+ triangles is not shifted/subtracted whole (that ran the browser out of memory)
+  const rb = R.bounds(), mg = g + 3;
+  let zlo = Infinity, zhi = -Infinity; // depth range of the painted surface along d: only a slab of the model around it can matter
+  for (const t of pt.tris) for (let k = 0; k < 3; k++) { const z = tv[t * 9 + k * 3] * d[0] + tv[t * 9 + k * 3 + 1] * d[1] + tv[t * 9 + k * 3 + 2] * d[2]; if (z < zlo) zlo = z; if (z > zhi) zhi = z; }
+  const zb0 = zlo - (Tz + g) - 2, zb1 = zhi + 0.4 + 2;
+  // WASM objects are not garbage collected: every temporary is deleted at the end, otherwise a big model runs the 2 GB heap out
+  const trash = new Set(), tr = m => { trash.add(m); return m; };
   try {
-    const host = Mr.subtract(exclR), pv = regionR.volume();
-    for (const sft of [0.3, 1, 2.5, 5]) blocked = Math.max(blocked, regionR.translate([0, 0, sft]).intersect(host).volume() / (pv || 1));
-  } catch (e) { blocked = 0; }
-  const region = regionR.transform(frame), excl = exclR.transform(frame);
-  return { region, excl, d, cover, blocked };
+    const box = tr(W.Manifold.cube([rb.max[0] - rb.min[0] + 2 * mg, rb.max[1] - rb.min[1] + 2 * mg, zb1 - zb0], true).translate([(rb.min[0] + rb.max[0]) / 2, (rb.min[1] + rb.max[1]) / 2, (zb0 + zb1) / 2]).transform(frame));
+    const Mr = tr(tr(M.intersect(box)).transform(inv)), toR = p => [dot(p, ax), dot(p, ay), dot(p, d)];
+    const prism = cs => tr(cs.extrude(2 * L).translate([0, 0, -L]));
+    const down = D => tr(Mr.translate([0, 0, -D]));
+    const pieceAll = tr(tr(Mr.subtract(down(Tz))).intersect(prism(R))); // material within Tz below the surface that faces +d, inside the painted outline
+    const probes = probesFor(pt, d).map(toR);
+    const keep = (man, minVol) => {
+      const all = man.decompose(); all.forEach(tr);
+      const comps = all.filter(c => c.volume() > minVol), out = [];
+      for (const c of comps) { const b = bvhOf(c); if (probes.some(p => inside(b, p))) out.push(c); }
+      return out;
+    };
+    const pc = keep(pieceAll, 0.05);
+    if (!pc.length) return null;
+    const regionR = unionAll(W, pc);
+    if (!regionR) return null;
+    tr(regionR);
+    // the hole reaches a little above the skin (eps) so its top face never coincides with the model's own skin (coincident faces leave films)
+    const eps = 0.4;
+    const holeAll = tr(tr(tr(tr(Mr.translate([0, 0, eps])).subtract(down(Tz + g)))).intersect(prism(g > 0 ? R.offset(g, 'Round', 2, 24) : R)));
+    const hc = keep(holeAll, 0.05);
+    const exclR = tr(unionAll(W, hc.concat([regionR])));
+    // check: sliding the piece out along +d must not hit the neighbour (reported as the share of the piece that would collide)
+    let blocked = 0;
+    try {
+      const host = tr(Mr.subtract(exclR)), pv = regionR.volume();
+      for (const sft of [0.3, 1, 2.5, 5]) blocked = Math.max(blocked, tr(tr(regionR.translate([0, 0, sft])).intersect(host)).volume() / (pv || 1));
+    } catch (e) { blocked = 0; }
+    const region = regionR.transform(frame), excl = exclR.transform(frame);
+    return { region, excl, d, cover, blocked };
+  } finally {
+    for (const m of trash) { try { m.delete(); } catch (e) { /* already freed */ } }
+  }
 }
 function slabCut(W, M, pt, o, nrm, area, tv, probesFor) { // tries the best few directions and keeps the one that slides out cleanest
   let best = null;
@@ -749,7 +764,7 @@ function slabCut(W, M, pt, o, nrm, area, tv, probesFor) { // tries the best few 
     let r = null; try { r = slabCutDir(W, M, pt, o, nrm, area, tv, probesFor, cand); } catch (e) { r = null; }
     if (!r) continue;
     const bad = r.blocked * 100 + (1 - r.cover); // a piece that cannot slide in is worse than a smaller covered share
-    if (!best || bad < best.bad) best = Object.assign(r, { bad });
+    if (!best || bad < best.bad) { if (best) { best.region.delete(); best.excl.delete(); } best = Object.assign(r, { bad }); } else { r.region.delete(); r.excl.delete(); }
     if (best.blocked <= 0.002 && best.cover >= 0.97) break;
   }
   return best;
@@ -762,6 +777,7 @@ function slabCut(W, M, pt, o, nrm, area, tv, probesFor) { // tries the best few 
 export function run(W, job, report = () => {}) {
   const o = Object.assign({ thick: 1.6, clear: 0.5, pegs: false, pegD: 1.6, pegLen: 2, edge: 0.4, smooth: 1.2, minArea: 0.4, planeTol: 0.08 }, job.opts || {});
   const warnings = [];
+  const pegClear = Math.max(o.clear, 0.2); // pegs always keep a fit clearance, even when the pieces themselves are cut with no gap
   const { pos, idx, triColor } = job;
   const nt = idx.length / 3;
   report(0.02, 'Leyendo la malla');
@@ -1043,13 +1059,16 @@ export function run(W, job, report = () => {}) {
     // subtract smaller pieces from bigger ones (regions are in ascending area order)
     report(0.72, 'Limpiando uniones');
     for (let i = 0; i < regions.length; i++) {
-      const prev = unionAll(W, regions.slice(0, i).map(r => (r.patch && r.patch.excl) || r.man)); // a smaller piece nested inside a bigger one leaves its hole (piece + clearance) in it, so it fits and does not touch
-      if (prev) regions[i].man = regions[i].man.subtract(prev);
+      const prevList = regions.slice(0, i).map(r => (r.patch && r.patch.excl) || r.man);
+      const prev = unionAll(W, prevList); // a smaller piece nested inside a bigger one leaves its hole (piece + clearance) in it, so it fits and does not touch
+      if (prev) { regions[i].man = regions[i].man.subtract(prev); if (prevList.length > 1) prev.delete(); } // free the temporary union: WASM memory is not garbage collected
     }
-    const all = unionAll(W, regions.map(r => (r.patch && r.patch.excl) || r.man));
+    const allList = regions.map(r => (r.patch && r.patch.excl) || r.man);
+    const all = unionAll(W, allList);
     let mainMan = all ? M.subtract(all) : M;
-    // crumbs of the main piece left between gaps go away too
-    { const big = mainMan.decompose().filter(c => c.volume() > 1); mainMan = unionAll(W, big) || mainMan; }
+    if (all && allList.length > 1) all.delete();
+    // crumbs of the main piece left between gaps go away too (skipped on huge meshes: it would copy the whole mesh, and the final step drops tiny fragments anyway)
+    if (mainMan.numTri() < 400000) { const big = mainMan.decompose().filter(c => c.volume() > 1); mainMan = unionAll(W, big) || mainMan; }
     regions.push({ color: main, man: mainMan, kind: 'main' });
   }
 
@@ -1107,8 +1126,8 @@ export function run(W, job, report = () => {}) {
           if (placed.some(q => len(sub(q, p0)) < rad * 4)) continue;
           const pPlus = add(p0, mul(n, 0.05)), pMinus = sub(p0, mul(n, 0.05));
           const nbr = regionAt(pMinus); if (!nbr) continue;
-          if (!solidAround(pPlus, n, rad + o.clear + wall, getB(r))) continue;
-          if (!solidAround(pMinus, n, rad + o.clear + wall, getB(nbr))) continue;
+          if (!solidAround(pPlus, n, rad + pegClear + wall, getB(r))) continue;
+          if (!solidAround(pMinus, n, rad + pegClear + wall, getB(nbr))) continue;
           const hPiece = firstExit(r, pPlus, n), hNb = firstExit(nbr, pMinus, mul(n, -1));
           const holeSideDepth = pegOnPiece ? hNb : hPiece;
           const L = Math.min(o.pegLen, holeSideDepth - 0.8);
@@ -1116,7 +1135,7 @@ export function run(W, job, report = () => {}) {
           const dir = pegOnPiece ? mul(n, -1) : n; // direction the peg sticks out
           const owner = pegOnPiece ? r : nbr, host = pegOnPiece ? nbr : r;
           owner.adds.push(cylinderBetween(W, sub(p0, mul(dir, 0.3)), add(p0, mul(dir, L)), rad, rad * 0.88));
-          host.holes.push(cylinderBetween(W, sub(p0, mul(dir, 0.05)), add(p0, mul(dir, L + 0.25)), rad + o.clear, rad + o.clear));
+          host.holes.push(cylinderBetween(W, sub(p0, mul(dir, 0.05)), add(p0, mul(dir, L + 0.25)), rad + pegClear, rad + pegClear));
           owner.pegs++; placed.push(p0); r.axis = n;
           r.holeInPiece = !pegOnPiece;
           if (placed.length >= (r.patch && r.patch.area > 250 || job.bands ? 2 : 1)) break;
@@ -1150,11 +1169,11 @@ export function run(W, job, report = () => {}) {
           const L = Math.min(o.pegLen, hN - 0.8);
           if (L < 1) continue;
           let ok = true;
-          for (const f of [0.2, 0.5, 0.8, 1]) if (!solidAround(add(ps, mul(inward, hP + 0.1 + L * f)), inward, rad + o.clear + wall, getB(nbr))) { ok = false; break; }
+          for (const f of [0.2, 0.5, 0.8, 1]) if (!solidAround(add(ps, mul(inward, hP + 0.1 + L * f)), inward, rad + pegClear + wall, getB(nbr))) { ok = false; break; }
           if (!ok) continue;
           const a = add(ps, mul(inward, hP * 0.45)), b = add(ps, mul(inward, hP + L));
           r.adds.push(cylinderBetween(W, a, b, rad, rad * 0.88));
-          nbr.holes.push(cylinderBetween(W, add(ps, mul(inward, hP * 0.7)), add(b, mul(inward, 0.25)), rad + o.clear, rad + o.clear));
+          nbr.holes.push(cylinderBetween(W, add(ps, mul(inward, hP * 0.7)), add(b, mul(inward, 0.25)), rad + pegClear, rad + pegClear));
           r.pegs++; placed.push(ps); r.axis = n;
           if (placed.length >= (r.patch.area > 250 ? 2 : 1)) break;
         }
@@ -3897,6 +3916,7 @@ demoBtns.forEach(btn => btn.addEventListener('click', () => {
 }));
 function alertBox(t) { const d = document.createElement('div'); d.className = 'warn'; d.textContent = t; $('#drop .box').append(d); }
 
+let lastPhase = ''; // last progress message of the worker, written to errors.log when a cut fails
 $('#go').addEventListener('click', async () => {
   if (!model) return;
   await ensureColors();
@@ -3906,18 +3926,19 @@ $('#go').addEventListener('click', async () => {
   const job = {
     pos: model.pos.slice(), idx: model.idx.slice(), triColor: model.triColor.slice(), main: effMain(),
     colorNames: model.colors.map(c => c.name),
-    opts: { thick: +$('#thick').value, pegs: $('#pegsOn').checked, pegD: +$('#pegD').value, pegLen: +$('#pegLen').value, clear: Math.max(1, +$('#clear').value || 1) / 2, smooth: +$('#smooth').value, edge: Math.min(0.45, Math.max(0.25, +$('#smooth').value / 3)) },
+    opts: { thick: +$('#thick').value, pegs: $('#pegsOn').checked, pegD: +$('#pegD').value, pegLen: +$('#pegLen').value, clear: Math.max(0, Number.isFinite(+$('#clear').value) ? +$('#clear').value : 0) / 2, smooth: +$('#smooth').value, edge: Math.min(0.45, Math.max(0.25, +$('#smooth').value / 3)) },
   };
   const t0 = performance.now();
   const w = getWorker();
   w.onmessage = e => {
     const d = e.data;
-    if (d.type === 'progress') { $('#prog').style.width = (d.p * 100).toFixed(0) + '%'; status(d.m + '…'); }
+    if (d.type === 'progress') { lastPhase = d.m; $('#prog').style.width = (d.p * 100).toFixed(0) + '%'; status(d.m + '…'); }
     else if (d.type === 'done') { hideWait(); $('#go').disabled = false; status(`Listo en ${((performance.now() - t0) / 1000).toFixed(1)} s.`); showResult(d.res); }
     else if (d.type === 'error') {
       hideWait(); $('#prog').style.width = '0';
-      logErr('separar', { message: d.message, stack: d.stack }, { tris: model.idx.length / 3, colors: model.colors.length, objetos: nObj });
-      status(d.message + ' (errors.log guardado)', true);
+      logErr('separar', { message: d.message, stack: d.stack }, { tris: model.idx.length / 3, colors: model.colors.length, objetos: nObj, fase: lastPhase, grosor: +$('#thick').value, holgura: +$('#clear').value });
+      const nTris = model.idx.length / 3, oom = /table index|out of bounds|memory|alloc|unreachable/i.test(d.message || '');
+      status((oom ? `El modelo es muy pesado (${nTris.toLocaleString('es')} triángulos) y el motor 3D se quedó sin memoria. Simplifique la malla (idealmente menos de 500 000 triángulos) y vuelva a intentar. ` : d.message) + ' (errors.log guardado)', true);
       if (isNonManifoldError(d.message)) { $('#repair').classList.remove('hidden'); showRepairModal(d.message); } else { $('#go').disabled = false; }
     }
   };
@@ -4257,7 +4278,7 @@ $('#dlZip').addEventListener('click', () => {
     }
     files[`piezas/pieza-${i + 1}-${safe(model.colors[p.color].name)}.stl`] = toSTL(pieceTris(p, lay));
   });
-  files['LEEME.txt'] = strToU8(`Merger - ${model.name}\nPiezas: ${result.pieces.length}\nHolgura de piezas incrustadas: ${Math.max(1, +$('#clear').value || 1)} mm en total (${(Math.max(1, +$('#clear').value || 1) / 2).toFixed(2)} mm por lado)\n${$('#pegsOn').checked ? `Clavijas alineadoras: ${$('#pegD').value} mm x ${$('#pegLen').value} mm` : 'Sin clavijas: las piezas van pegadas'}\n` + result.warnings.join('\n'));
+  files['LEEME.txt'] = strToU8(`Merger - ${model.name}\nPiezas: ${result.pieces.length}\nHolgura de piezas incrustadas: ${Math.max(0, Number.isFinite(+$('#clear').value) ? +$('#clear').value : 0)} mm en total (${(Math.max(0, Number.isFinite(+$('#clear').value) ? +$('#clear').value : 0) / 2).toFixed(2)} mm por lado)\n${$('#pegsOn').checked ? `Clavijas alineadoras: ${$('#pegD').value} mm x ${$('#pegLen').value} mm` : 'Sin clavijas: las piezas van pegadas'}\n` + result.warnings.join('\n'));
   save(`${base}-por-color.zip`, zipSync(files, { level: 6 }));
 });
 }
