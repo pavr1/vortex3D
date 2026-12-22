@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-22",
- "totalBytes": 21726761,
- "fileCount": 223,
+ "totalBytes": 21729584,
+ "fileCount": 224,
  "apps": [
   {
    "id": "ideas",
@@ -207,6 +207,13 @@
      "path": "apps/dev.ps1",
      "size": 2743,
      "ext": "ps1"
+    },
+    {
+     "name": "dev.sh",
+     "type": "file",
+     "path": "apps/dev.sh",
+     "size": 2823,
+     "ext": "sh"
     },
     {
      "name": "ideas",
@@ -1996,6 +2003,11 @@
    "path": "apps/dev.ps1",
    "size": 2743,
    "ext": "ps1"
+  },
+  {
+   "path": "apps/dev.sh",
+   "size": 2823,
+   "ext": "sh"
   },
   {
    "path": "apps/ideas/README.md",
