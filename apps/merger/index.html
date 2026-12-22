@@ -1122,6 +1122,23 @@ export function run(W, job, report = () => {}) {
     if (nInternal) warnings.push(`${nInternal} pieza(s) quedaron totalmente encerradas dentro de otra (geometría interna que no se puede pintar porque no es clickeable); se agrupan con la pieza que las rodea.`);
   }
 
+  // ---- measured gap: for every cut piece, how far its outer rim is from the nearest other piece (what a person sees as the gap) ----
+  try {
+    const dAll = [];
+    for (let i = 0; i < out.length; i++) {
+      if (out[i].kind !== 'sdf' || out[i].internalHost != null) continue;
+      const { tv } = outInfo[i], P = out[i].pos, X = out[i].idx, ec = new Map();
+      for (let t = 0; t < X.length / 3; t++) {
+        const b = t * 9, q = [(tv[b] + tv[b + 3] + tv[b + 6]) / 3, (tv[b + 1] + tv[b + 4] + tv[b + 7]) / 3, (tv[b + 2] + tv[b + 5] + tv[b + 8]) / 3];
+        if (closestDist(MB, q, 0.05) >= 0.03) continue; // not on the original surface
+        for (let k = 0; k < 3; k++) { const u = X[t * 3 + k], v = X[t * 3 + (k + 1) % 3], key = u < v ? u * 1e7 + v : v * 1e7 + u; ec.set(key, (ec.get(key) || 0) + 1); }
+      }
+      const rim = new Set(); for (const [key, n] of ec) if (n === 1) { rim.add(Math.floor(key / 1e7)); rim.add(key % 1e7); }
+      for (const v of rim) { const q = [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]]; let g = Infinity; for (let j = 0; j < out.length; j++) if (j !== i) g = Math.min(g, closestDist(outInfo[j].bvh, q, 30)); if (isFinite(g)) dAll.push(g); }
+    }
+    if (dAll.length) { dAll.sort((x, y) => x - y); const pc = f => dAll[Math.floor(f * (dAll.length - 1))]; warnings.push(`Espacio medido entre piezas en los cortes: típico ${pc(0.5).toFixed(2)} mm, el 90 % menos de ${pc(0.9).toFixed(2)} mm, máximo ${pc(1).toFixed(2)} mm (holgura pedida ${(o.clear * 2).toFixed(1)} mm en total).`); }
+  } catch (e) { /* the measurement must never break a cut */ }
+
   report(1, 'Listo');
   return { pieces: out, warnings };
 }
