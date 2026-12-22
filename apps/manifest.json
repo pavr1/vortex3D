@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-22",
- "totalBytes": 21739813,
+ "totalBytes": 21741858,
  "fileCount": 224,
  "apps": [
   {
@@ -496,7 +496,7 @@
          "name": "requirements.md",
          "type": "file",
          "path": "apps/merger/docs/requirements.md",
-         "size": 6842,
+         "size": 7512,
          "ext": "md"
         }
        ]
@@ -505,7 +505,7 @@
        "name": "index.html",
        "type": "file",
        "path": "apps/merger/index.html",
-       "size": 1113072,
+       "size": 1114447,
        "ext": "html"
       },
       {
@@ -2156,12 +2156,12 @@
   },
   {
    "path": "apps/merger/docs/requirements.md",
-   "size": 6842,
+   "size": 7512,
    "ext": "md"
   },
   {
    "path": "apps/merger/index.html",
-   "size": 1113072,
+   "size": 1114447,
    "ext": "html"
   },
   {
