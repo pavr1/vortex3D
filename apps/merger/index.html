@@ -2164,7 +2164,7 @@ function setTool(t) {
   if (t !== 'joint' && arcState && gPrevTool !== 'joint') clearJoint();
   controls.enableRotate = t === 'move';
   if (model) $('#sColors').classList.toggle('hidden', t === 'move' || t === 'pick'); // Girar/Seleccionar (y Agrupar/Desagrupar, que operan en estos modos): sin detalle en el menú derecho
-  $('#hint').textContent = t === 'pick' ? 'Toque una pieza y arrástrela · arrastre en vacío para seleccionar con un recuadro · Shift o Ctrl suma a la selección' : t === 'move' ? (gPrevTool !== null ? 'Mueva el mouse para girar · suelte G para volver' : 'Arrastre para girar · rueda o pellizco para acercar · toque una pieza para seleccionarla · mantenga G para girar desde cualquier modo') : t === 'brush' ? 'Arrastre sobre el modelo para pintar · cambie a Girar para mover la vista' : t === 'joint' ? (!arcState ? 'Toque la pieza que quiere articular · mantenga G para girar' : arcState.grouped ? 'La pieza está agrupada: desagrúpela para articularla' : !arcState.arcs ? 'Toque "Articular pieza" para ver sus arcos · mantenga G para girar' : arcState.sel < 0 ? 'Toque un arco naranja para elegirlo · mantenga G para girar' : 'Arrastre las líneas amarillas para mover los cortes · elija el tipo a la derecha y toque "Cortar" · mantenga G para girar') : t === 'hook' ? (hookPick ? 'Toque "Agregar gancho", o toque otro punto para moverlo · mantenga G para girar la vista' : 'Toque el punto de la pieza donde va el gancho del llavero · mantenga G para girar la vista') : t === 'repair' ? 'Toque la pieza dañada: se limpia y se rellenan todos sus huecos por completo · mantenga G para girar la vista' : 'Toque una zona: se pinta hasta los bordes marcados';
+  $('#hint').textContent = t === 'pick' ? 'Toque una pieza y arrástrela · arrastre en vacío para seleccionar con un recuadro · Shift o Ctrl suma a la selección' : t === 'move' ? (gPrevTool !== null ? 'Mueva el mouse para girar · suelte G para volver' : 'Arrastre para girar · rueda o pellizco para acercar · toque una pieza para seleccionarla · mantenga G para girar desde cualquier modo') : t === 'brush' ? 'Pase el mouse para ver la zona que se pintaría (se aclara) · clic o arrastre pinta · cambie a Girar para mover la vista' : t === 'joint' ? (!arcState ? 'Toque la pieza que quiere articular · mantenga G para girar' : arcState.grouped ? 'La pieza está agrupada: desagrúpela para articularla' : !arcState.arcs ? 'Toque "Articular pieza" para ver sus arcos · mantenga G para girar' : arcState.sel < 0 ? 'Toque un arco naranja para elegirlo · mantenga G para girar' : 'Arrastre las líneas amarillas para mover los cortes · elija el tipo a la derecha y toque "Cortar" · mantenga G para girar') : t === 'hook' ? (hookPick ? 'Toque "Agregar gancho", o toque otro punto para moverlo · mantenga G para girar la vista' : 'Toque el punto de la pieza donde va el gancho del llavero · mantenga G para girar la vista') : t === 'repair' ? 'Toque la pieza dañada: se limpia y se rellenan todos sus huecos por completo · mantenga G para girar la vista' : 'Toque una zona: se pinta hasta los bordes marcados';
   if (t === 'fill') $('#hint').textContent = 'Pase el mouse para ver la zona · clic pinta con el color elegido · cambie a Girar para mover la vista';
   if (t === 'line' && lnMode === 'free') $('#hint').textContent = 'Libre: clic a lo largo de un pliegue, la línea se pega a su centro · Aceptar o Enter genera la línea sin cerrarla · Retroceso quita el último punto · Esc cancela';
   else if (t === 'line' && lnMode === 'points') $('#hint').textContent = 'Puntos: Inicio, Fin y los puntos que quiera en medio · arrastre para mover · clic derecho elimina · Aceptar traza la línea suave';
@@ -2196,18 +2196,34 @@ function hit(e) {
 }
 let painting = false, stroke = null;
 function pushUndo() { undoStack.push(model.triColor.slice()); if (undoStack.length > 30) undoStack.shift(); $('#undo').disabled = false; }
-function brushAt(h) {
+function brushFlood(h) { // triangles the brush would paint at this hit: flood from the hit triangle through neighbours within the radius (keeps paint on the touched surface)
   prepTopo();
-  const R = +$('#brush').value / 2, R2 = R * R, p = h.point, n = h.face.normal, t0 = h.faceIndex;
-  // flood from hit triangle through neighbors within radius (keeps paint on the touched surface)
+  const R = +$('#brush').value / 2, R2 = R * R, p = h.point, t0 = h.faceIndex;
   const seen = new Set([t0]), q = [t0];
   for (let i = 0; i < q.length; i++) {
-    const t = q[i]; model.triColor[t] = sel;
+    const t = q[i];
     for (const u of adj[t]) { if (seen.has(u)) continue; seen.add(u);
       const dx = tcen[u * 3] - p.x, dy = tcen[u * 3 + 1] - p.y, dz = tcen[u * 3 + 2] - p.z;
       if (dx * dx + dy * dy + dz * dz <= R2) q.push(u); }
   }
+  return q;
+}
+function brushAt(h) {
+  for (const t of brushFlood(h)) model.triColor[t] = sel;
   paintAll();
+}
+// Pincel: hover preview (same lightened-colour highlight as Relleno) so the area is visible before clicking
+let brushPrevAt = null, brushRaf = 0, brushPend = null;
+function brushPrevClear() { brushPrevAt = null; if (fillPrev) { fillPrev = null; fillHover = -1; if (model && modelMesh) paintAll(); } }
+function brushHoverRun() {
+  brushRaf = 0; if (tool !== 'brush' || !model || result || painting || !brushPend) return;
+  const h = hit(brushPend);
+  if (!h) { brushPrevClear(); return; }
+  const R = +$('#brush').value / 2;
+  if (brushPrevAt && brushPrevAt.f === h.faceIndex && brushPrevAt.p.distanceTo(h.point) < R * 0.08) return; // barely moved: keep the current preview
+  brushPrevAt = { f: h.faceIndex, p: h.point.clone() };
+  const mask = new Uint8Array(model.triColor.length); for (const t of brushFlood(h)) mask[t] = 1;
+  fillPrev = mask; fillHover = -1; paintAll();
 }
 // ---------- Relleno y Línea guiada ----------
 // Relleno: pase el mouse (se resalta la zona), un clic pinta. Se detiene en esquinas más agudas que el ángulo y en las líneas.
@@ -2777,13 +2793,15 @@ $('#lnUndoPt').addEventListener('click', () => { if (rsh) { lnCancel(); return; 
 $('#lnCancel').addEventListener('click', lnCancel);
 $('#lnClear').addEventListener('click', () => { if (!model || !lnDone.length) return; snapshot(); lnDone = []; lnRebuildFlags(); lnCancel(); lnDrawDone(); lnInfo(); status('Líneas borradas (los cortes en la malla se quedan). Ctrl+Z lo deshace.'); });
 cv.addEventListener('contextmenu', e => { if (tool === 'line' && model) e.preventDefault(); });
+$('#brush').addEventListener('input', () => { brushPrevAt = null; if (brushPend) { if (!brushRaf) brushRaf = requestAnimationFrame(brushHoverRun); } });
 $('#fillAng').addEventListener('input', () => { $('#fillAngV').textContent = $('#fillAng').value; fillHover = -1; fillPrev = null; if (model && modelMesh) paintAll(); });
 cv.addEventListener('pointermove', e => {
   if (!model || result || painting) return;
   if (tool === 'fill') { fillPend = e; if (!fillRaf) fillRaf = requestAnimationFrame(fillHoverRun); }
+  else if (tool === 'brush') { brushPend = e; if (!brushRaf) brushRaf = requestAnimationFrame(brushHoverRun); }
   else if (tool === 'line') { lnPend = e; if (!lnRaf) lnRaf = requestAnimationFrame(lnHoverRun); }
 });
-cv.addEventListener('pointerleave', () => { cv.style.cursor = ''; if (tool === 'line' && lnSnapPt) { lnSnapPt = null; lnDrawCur(); } if (tool === 'fill' && fillPrev) { fillPrev = null; fillHover = -1; if (model && modelMesh) paintAll(); } });
+cv.addEventListener('pointerleave', () => { cv.style.cursor = ''; if (tool === 'line' && lnSnapPt) { lnSnapPt = null; lnDrawCur(); } if ((tool === 'fill' || tool === 'brush') && fillPrev) { brushPrevAt = null; fillPrev = null; fillHover = -1; if (model && modelMesh) paintAll(); } });
 $('#undo').addEventListener('click', () => setTimeout(() => { fillPrev = null; fillHover = -1; if (model && modelMesh) { lnRedraw(); } }, 0));
 document.addEventListener('keydown', e => {
   if (tool !== 'line' || !model) return; const tg = e.target && e.target.tagName; if (tg === 'TEXTAREA' || (tg === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox')) return;
@@ -3143,7 +3161,7 @@ cv.addEventListener('pointerdown', e => {
   if (tool === 'line') { if (e.button === 0) lnClick(e); return; }
   const h = hit(e); if (!h) return;
   if (tool === 'fill') { fillClick(h); return; }
-  pushUndo();
+  pushUndo(); brushPrevAt = null; fillPrev = null;
   painting = true; cv.setPointerCapture(e.pointerId); brushAt(h);
 });
 cv.addEventListener('pointermove', e => { if (painting) { const h = hit(e); if (h) brushAt(h); } });
