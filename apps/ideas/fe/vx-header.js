@@ -5,6 +5,11 @@
    Necesita Logo/Logo.jpeg y Logo/Portada2.jpeg en la misma app. */
 (function () {
   var HOME = "https://claude.ai/artifact/6JToyjGUcckWgDcWUKnVtd";
+  /* Running locally (docker portal on localhost:8000, or an app on its own local port): the tabs go to the LOCAL panel, in the same tab,
+     never to the artifact. Only the published artifact keeps the claude.ai link. */
+  var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var TARGET = ' target="_blank" rel="noopener"';
+  if (LOCAL) { HOME = location.port === "8000" ? "/" : location.protocol + "//" + location.hostname + ":8000/"; TARGET = ""; }
   /* mismas pestañas que la página principal; el id es el #hash que abre esa pestaña allá */
   var TABS = [
     ["directory", "🗂️", "Directorio"],
@@ -46,13 +51,13 @@
   h.id = "vx-hdr";
   h.setAttribute("role", "banner");
   var tabs = TABS.map(function (t) {
-    return '<a href="' + HOME + "#" + t[0] + '" target="_blank" rel="noopener"' +
+    return '<a href="' + HOME + "#" + t[0] + '"' + TARGET +
       (t[0] === active ? ' class="vxh-on" aria-current="page"' : "") +
       '><span class="vxh-ic">' + t[1] + "</span>" + t[2] + "</a>";
   }).join("");
   h.innerHTML =
     '<img class="vxh-cover" src="Logo/Portada2.jpeg" alt="">' +
-    '<div class="vxh-top"><a class="vxh-brand" href="' + HOME + '" target="_blank" rel="noopener">' +
+    '<div class="vxh-top"><a class="vxh-brand" href="' + HOME + '"' + TARGET + '>' +
     '<img class="vxh-logo" src="Logo/Logo.jpeg" alt="Logo de Vortex 3D" width="56" height="56">' +
     '<div><p class="vxh-h">Vortex 3D</p><p class="vxh-p">Todo el proyecto en la nube</p></div></a></div>' +
     '<nav class="vxh-tabs" aria-label="Secciones de Vortex 3D nube">' + tabs + "</nav>";
