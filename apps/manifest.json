@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-22",
- "totalBytes": 21746022,
+ "generated": "2026-12-23",
+ "totalBytes": 21746901,
  "fileCount": 224,
  "apps": [
   {
@@ -450,7 +450,7 @@
          "name": "vx-header.js",
          "type": "file",
          "path": "apps/ideas/fe/vx-header.js",
-         "size": 4094,
+         "size": 4536,
          "ext": "js"
         }
        ]
@@ -512,7 +512,7 @@
        "name": "vx-header.js",
        "type": "file",
        "path": "apps/merger/vx-header.js",
-       "size": 4079,
+       "size": 4516,
        "ext": "js"
       }
      ]
@@ -2136,7 +2136,7 @@
   },
   {
    "path": "apps/ideas/fe/vx-header.js",
-   "size": 4094,
+   "size": 4536,
    "ext": "js"
   },
   {
@@ -2166,7 +2166,7 @@
   },
   {
    "path": "apps/merger/vx-header.js",
-   "size": 4079,
+   "size": 4516,
    "ext": "js"
   },
   {
