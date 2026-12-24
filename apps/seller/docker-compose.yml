@@ -8,7 +8,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: vortex
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-vortex-dev-password}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env (copy .env.example)}
       POSTGRES_DB: seller
     volumes:
       - dbdata:/var/lib/postgresql/data
@@ -30,10 +30,15 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://vortex:${DB_PASSWORD:-vortex-dev-password}@db:5432/seller
-      API_KEY: ${API_KEY:-dev-only-key-change-me-0123456789}
+      DATABASE_URL: postgres://vortex:${DB_PASSWORD:?Set DB_PASSWORD in .env (copy .env.example)}@db:5432/seller
+      API_KEY: ${API_KEY:?Set API_KEY in .env (copy .env.example, min 16 chars)}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-localhost:8080,127.0.0.1:8080}
       SEED_MODE: ${SEED_MODE:-if-empty}   # if-empty | always | off
+      # Chat agent. Without ANTHROPIC_API_KEY the chat answers 503 "chat no disponible"; the rest of the shop works.
+      # The key comes only from the environment (shell or .env); never write it in a tracked file.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CHAT_MODEL: ${CHAT_MODEL:-claude-haiku-5-5}
+      CHAT_DAILY_TOKENS: ${CHAT_DAILY_TOKENS:-400000}
     expose: ["8080"]                  # solo red interna: el público entra por fe
 
   fe:                                 # nginx: sirve la tienda y reenvía /api con la clave
@@ -42,7 +47,7 @@ services:
     depends_on:
       - api
     environment:
-      API_KEY: ${API_KEY:-dev-only-key-change-me-0123456789}
+      API_KEY: ${API_KEY:?Set API_KEY in .env (copy .env.example, min 16 chars)}
       API_UPSTREAM: http://api:8080
     ports:
       - "8080:80"

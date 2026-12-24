@@ -15,7 +15,10 @@ import (
 
 var ErrNotFound = errors.New("no encontrado")
 
-type Store struct{ pool *pgxpool.Pool }
+type Store struct {
+	pool *pgxpool.Pool
+	emb  Embedder // embedder for the knowledge base and chat search (default HashEmbedder)
+}
 
 func Open(ctx context.Context, url string) (*Store, error) {
 	cfg, err := pgxpool.ParseConfig(url)
@@ -31,8 +34,14 @@ func Open(ctx context.Context, url string) (*Store, error) {
 		pool.Close()
 		return nil, err
 	}
-	return &Store{pool: pool}, nil
+	return &Store{pool: pool, emb: HashEmbedder{}}, nil
 }
+
+// SetEmbedder replaces the knowledge-base embedder. Its dimension must match kb_chunks.embedding;
+// run a KB sync afterwards (the chunk hash includes the embedder name, so everything is re-embedded).
+func (s *Store) SetEmbedder(e Embedder) { s.emb = e }
+
+func (s *Store) Embedder() Embedder { return s.emb }
 
 func (s *Store) Close()                         { s.pool.Close() }
 func (s *Store) Ping(ctx context.Context) error { return s.pool.Ping(ctx) }
@@ -302,9 +311,9 @@ FROM categories c WHERE c.active ORDER BY c.sort, c.code`)
 	return out, nil
 }
 
-// Settings devuelve los ajustes públicos (marca, WhatsApp, envío gratis...).
+// Settings devuelve solo los ajustes de la lista blanca publicSettings.
 func (s *Store) Settings(ctx context.Context) (map[string]json.RawMessage, error) {
-	rows, err := s.pool.Query(ctx, `SELECT key, value FROM settings`)
+	rows, err := s.pool.Query(ctx, `SELECT key, value FROM settings WHERE key = ANY($1)`, publicSettings)
 	if err != nil {
 		return nil, err
 	}
@@ -321,25 +330,43 @@ func (s *Store) Settings(ctx context.Context) (map[string]json.RawMessage, error
 	return out, rows.Err()
 }
 
+// dbq is what both the pool and a transaction offer; lets quoting run inside an order transaction.
+type dbq interface {
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+}
+
+// DefaultFreeShippingMin is the fallback when the free_shipping_min setting is missing.
+const DefaultFreeShippingMin = 10000
+
+// publicSettings is the allow-list of settings keys the public API may expose.
+var publicSettings = []string{"brand", "whatsapp", "free_shipping_min", "currency", "made_to_order_min_days", "page_size"}
+
 // Quote calcula el precio de un pedido con los precios de la base (la fuente de verdad).
 func (s *Store) Quote(ctx context.Context, items []QuoteItem) (Quote, error) {
+	q, _, err := s.quote(ctx, s.pool, items)
+	return q, err
+}
+
+// quote prices the items and also returns the free-shipping threshold that was applied.
+func (s *Store) quote(ctx context.Context, db dbq, items []QuoteItem) (Quote, int, error) {
 	if len(items) == 0 || len(items) > 100 {
-		return Quote{}, errors.New("pedido vacío o demasiado grande")
+		return Quote{}, 0, errors.New("pedido vacío o demasiado grande")
 	}
 	codes := make([]string, 0, len(items))
 	for _, it := range items {
 		if it.Qty < 1 || it.Qty > 99 {
-			return Quote{}, fmt.Errorf("cantidad inválida para %s", it.Code)
+			return Quote{}, 0, fmt.Errorf("cantidad inválida para %s", it.Code)
 		}
 		codes = append(codes, it.Code)
 	}
-	rows, err := s.pool.Query(ctx, `
+	rows, err := db.Query(ctx, `
 SELECT p.code, p.name, c.slug, p.price, c.made_to_order, c.lead_days,
  COALESCE((SELECT json_agg(json_build_object('min_qty', t.min_qty, 'unit_price', t.unit_price)) FROM price_tiers t WHERE t.category_id=c.id), '[]'::json)
 FROM products p JOIN categories c ON c.id=p.category_id
-WHERE p.code = ANY($1) AND p.sellable AND p.active AND c.active`, codes)
+WHERE p.code = ANY($1) AND p.sellable AND p.active AND p.licence = 'si' AND c.active`, codes)
 	if err != nil {
-		return Quote{}, err
+		return Quote{}, 0, err
 	}
 	defer rows.Close()
 	info := map[string]priceItem{}
@@ -347,27 +374,28 @@ WHERE p.code = ANY($1) AND p.sellable AND p.active AND c.active`, codes)
 		var pi priceItem
 		var tj []byte
 		if err := rows.Scan(&pi.Code, &pi.Name, &pi.Category, &pi.Fixed, &pi.MadeToOrder, &pi.LeadDays, &tj); err != nil {
-			return Quote{}, err
+			return Quote{}, 0, err
 		}
 		if err := json.Unmarshal(tj, &pi.Tiers); err != nil {
-			return Quote{}, err
+			return Quote{}, 0, err
 		}
 		info[pi.Code] = pi
 	}
 	if err := rows.Err(); err != nil {
-		return Quote{}, err
+		return Quote{}, 0, err
 	}
+	rows.Close()
 	for _, it := range items {
 		if _, ok := info[it.Code]; !ok {
-			return Quote{}, fmt.Errorf("modelo no disponible: %s", it.Code)
+			return Quote{}, 0, fmt.Errorf("modelo no disponible: %s", it.Code)
 		}
 	}
-	free := 8000
+	free := DefaultFreeShippingMin
 	var raw []byte
-	if err := s.pool.QueryRow(ctx, `SELECT value FROM settings WHERE key='free_shipping_min'`).Scan(&raw); err == nil {
+	if err := db.QueryRow(ctx, `SELECT value FROM settings WHERE key='free_shipping_min'`).Scan(&raw); err == nil {
 		_ = json.Unmarshal(raw, &free)
 	}
-	return buildQuote(items, info, free), nil
+	return buildQuote(items, info, free), free, nil
 }
 
 func escapeLike(s string) string {

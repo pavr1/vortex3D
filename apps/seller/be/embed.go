@@ -7,8 +7,27 @@ import (
 	"unicode"
 )
 
-// Dimensión de los vectores. Debe coincidir con vector(256) en db/init/001_schema.sql.
-const embedDim = 256
+// EmbedDim is the vector dimension. It must match vector(256) in db/init/001_schema.sql and 003_kb.sql.
+// Changing it (for example to use a real embedding model) needs a schema change AND a full reindex:
+// see docs/chat-agent.md, "Changing the embedder".
+const EmbedDim = 256
+const embedDim = EmbedDim
+
+// Embedder turns text into a vector of Dim() floats. The default is HashEmbedder (local, no network).
+// Swap it for a model-backed implementation with Store.SetEmbedder; Name() is part of every chunk hash,
+// so a different embedder makes the knowledge base re-embed itself on the next sync.
+type Embedder interface {
+	Name() string
+	Dim() int
+	Embed(text string) ([]float32, error)
+}
+
+// HashEmbedder is the default embedder: hashing of words and letter trigrams, 256 dimensions.
+type HashEmbedder struct{}
+
+func (HashEmbedder) Name() string                      { return "hash-v1" }
+func (HashEmbedder) Dim() int                          { return EmbedDim }
+func (HashEmbedder) Embed(t string) ([]float32, error) { return Embed(t), nil }
 
 var accentMap = strings.NewReplacer(
 	"á", "a", "é", "e", "í", "i", "ó", "o", "ú", "u", "ü", "u", "ñ", "n",

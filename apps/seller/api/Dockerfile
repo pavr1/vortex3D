@@ -9,6 +9,7 @@ RUN go mod download && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/api /api
 COPY db/seed/catalog.json /seed/catalog.json
-ENV PORT=8080 SEED_FILE=/seed/catalog.json
+COPY kb/ /kb/
+ENV PORT=8080 SEED_FILE=/seed/catalog.json KB_DIR=/kb
 EXPOSE 8080
 ENTRYPOINT ["/api"]

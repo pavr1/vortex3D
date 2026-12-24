@@ -20,12 +20,12 @@ func TestQuoteMixed(t *testing.T) {
 		"vtx-01-002": {Code: "vtx-01-002", Name: "Ajolote", Category: "llaveros", Tiers: llTiers},
 		"vtx-02-002": {Code: "vtx-02-002", Name: "Lito 15x10", Category: "litofanias", Fixed: &fixed, MadeToOrder: true, LeadDays: 4},
 	}
-	q := buildQuote([]QuoteItem{{"vtx-01-001", 1}, {"vtx-01-002", 1}, {"vtx-02-002", 1}}, info, 8000)
+	q := buildQuote([]QuoteItem{{"vtx-01-001", 1}, {"vtx-01-002", 1}, {"vtx-02-002", 1}}, info, 10000)
 	if q.Subtotal != 23500 || !q.FreeShipping || !q.MadeToOrder || q.LeadDays != 4 {
 		t.Fatalf("quote inesperado: %+v", q)
 	}
-	small := buildQuote([]QuoteItem{{"vtx-01-001", 1}}, info, 8000)
-	if small.Subtotal != 3000 || small.FreeShipping || small.MissingForFreeShipping != 5000 {
+	small := buildQuote([]QuoteItem{{"vtx-01-001", 1}}, info, 10000)
+	if small.Subtotal != 3000 || small.FreeShipping || small.MissingForFreeShipping != 7000 {
 		t.Fatalf("quote chico inesperado: %+v", small)
 	}
 }

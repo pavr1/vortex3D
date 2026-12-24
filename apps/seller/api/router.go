@@ -18,10 +18,24 @@ import (
 // la API responde 403. Si llega una cabecera Origin, además debe estar en ALLOWED_ORIGINS.
 const clientHeader = "X-Vortex-Client"
 
-type api struct{ store *be.Store }
+type api struct {
+	store       *be.Store
+	orderLimit  *limiter // per client IP
+	orderGlobal *limiter // whole shop, caps a distributed flood
+	chat        chatBot  // nil when ANTHROPIC_API_KEY is not set: /chat answers 503
+	chatLimits  chatLimits
+}
 
-func newRouter(store *be.Store, key string, origins []string) http.Handler {
-	a := &api{store: store}
+// routerOption customizes newRouter (the chat agent is optional).
+type routerOption func(*api)
+
+func withChat(c chatBot) routerOption { return func(a *api) { a.chat = c } }
+
+func newRouter(store *be.Store, key string, origins []string, opts ...routerOption) http.Handler {
+	a := &api{store: store, orderLimit: newLimiter(5, time.Hour), orderGlobal: newLimiter(200, time.Hour), chatLimits: newChatLimits()}
+	for _, o := range opts {
+		o(a)
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		if err := store.Ping(r.Context()); err != nil {
@@ -36,6 +50,8 @@ func newRouter(store *be.Store, key string, origins []string) http.Handler {
 	mux.HandleFunc("GET /api/v1/products/{code}", a.product)
 	mux.HandleFunc("GET /api/v1/products/{code}/similar", a.similar)
 	mux.HandleFunc("POST /api/v1/quote", a.quote)
+	mux.HandleFunc("POST /api/v1/orders", a.orders)
+	mux.HandleFunc("POST /api/v1/chat", a.chatHandler)
 	return chain(mux, recoverer, logger, security, guard(key, origins))
 }
 
