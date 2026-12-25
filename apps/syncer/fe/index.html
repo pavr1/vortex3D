@@ -49,6 +49,12 @@ input[type=text], input[type=password], input[type=url] { min-width: 260px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .dim { color: var(--dim); font-size: .9rem; }
+.code, .nowrap { white-space: nowrap; }
+td.code { min-width: 9.5em; font-variant-numeric: tabular-nums; }
+a.btn { display: inline-block; padding: 3px 10px; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; background: var(--surface-2); }
+img.thumb { cursor: zoom-in; }
+img.preview { display: none; position: fixed; z-index: 50; width: 320px; height: 320px; object-fit: contain; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.35); pointer-events: none; }
+.danger { color: var(--bad); }
 .badge { display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); }
 .badge.ok { color: var(--ok); } .badge.warn { color: var(--warn); } .badge.bad { color: var(--bad); }
 table { width: 100%; border-collapse: collapse; font-size: .92rem; }
@@ -64,6 +70,10 @@ th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--bord
 #login { max-width: 360px; margin: 80px auto; }
 #login .row { flex-direction: column; align-items: stretch; }
 .err { color: var(--bad); }
+.isnew { background: color-mix(in srgb, var(--ok) 18%, transparent); }
+.gone, .gone b { color: var(--bad); }
+.model img { border-radius: 6px; object-fit: cover; }
+details > summary { cursor: pointer; padding: 4px 0; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -105,11 +115,10 @@ if (location.port === '8082') document.querySelectorAll('#portalTabs a').forEach
   <main>
     <nav id="tabs"></nav>
     <section id="tab-sync"></section>
-    <section id="tab-tree" class="hidden"></section>
-    <section id="tab-licenses" class="hidden"></section>
-    <section id="tab-settings" class="hidden"></section>
+    <section id="tab-categories" class="hidden"></section>
+    <section id="tab-catalog" class="hidden"></section>
   </main>
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=1798158315"></script>
 </body>
 </html>
