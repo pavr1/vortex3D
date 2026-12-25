@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Método 3D — Biblioteca STL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#0d0715;
+    --bg-1:#150c22;
+    --panel:#1c1230;
+    --panel-2:#241735;
+    --line: rgba(212,175,55,.18);
+    --line-strong: rgba(212,175,55,.34);
+    --gold:#e9c46a;
+    --gold-2:#f4d989;
+    --violet:#8b5cf6;
+    --violet-2:#a78bfa;
+    --ink:#f3eef8;
+    --ink-dim:#b7abc9;
+    --display:'Poppins', sans-serif;
+    --body:'Inter', sans-serif;
+    --maxw: 1180px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(139,92,246,.16), transparent 60%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1));
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.5;
+    min-height:100vh;
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px 60px;}
+  a{color:inherit; text-decoration:none;}
+
+  header.top{
+    border-bottom:1px solid var(--line);
+    background:rgba(13,7,21,.7);
+    backdrop-filter: blur(6px);
+    position:sticky; top:0; z-index:10;
+  }
+  .top-inner{
+    max-width:var(--maxw); margin:0 auto; padding:16px 20px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand .badge{
+    width:34px; height:34px; border-radius:8px;
+    background: linear-gradient(135deg, var(--violet), #5b21b6);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--display); font-weight:800; font-size:14px; color:var(--gold-2);
+    border:1px solid var(--line-strong);
+  }
+  .brand-text .name{ font-family:var(--display); font-weight:700; font-size:16px; letter-spacing:.02em; }
+  .brand-text .sub{ font-family:var(--body); font-size:11.5px; color:var(--ink-dim); }
+
+  .search-box{
+    display:flex; align-items:center; gap:8px;
+    background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    padding:8px 12px; min-width:180px;
+  }
+  .search-box input{
+    background:none; border:none; outline:none; color:var(--ink); font-family:var(--body); font-size:13.5px; width:100%;
+  }
+  .search-box input::placeholder{ color:var(--ink-dim); }
+  .search-box svg{ width:15px; height:15px; stroke:var(--ink-dim); flex:none; }
+
+  .breadcrumb{
+    display:flex; align-items:center; gap:8px; margin:24px 0 6px;
+    font-family:var(--body); font-size:13px; color:var(--ink-dim);
+  }
+  .breadcrumb button{
+    background:none; border:none; color:var(--gold-2); font-family:var(--body); font-size:13px;
+    cursor:pointer; display:flex; align-items:center; gap:5px; padding:0;
+  }
+  .breadcrumb button:hover{ text-decoration:underline; }
+
+  h1.page-title{
+    font-family:var(--display); font-weight:700; font-size:clamp(20px,3vw,26px);
+    margin:6px 0 22px;
+  }
+
+  /* ---------- GRID VIEW ---------- */
+  #gridView .grid{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:10px;
+  }
+  @media(min-width:640px){ #gridView .grid{ grid-template-columns:repeat(3,1fr); } }
+  @media(min-width:900px){ #gridView .grid{ grid-template-columns:repeat(4,1fr); } }
+
+  .cat-card{
+    display:block; border:1px solid var(--line); border-radius:10px; overflow:hidden;
+    background:var(--panel); cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .cat-card:hover{ transform:translateY(-2px); border-color:var(--line-strong); }
+  .cat-thumb{
+    aspect-ratio:1/1; position:relative; display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .cat-thumb svg{ width:42%; height:42%; opacity:.92; }
+  .cat-thumb img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  }
+  .cat-thumb .drive-badge{
+    position:absolute; top:8px; right:8px;
+    background:rgba(139,92,246,.9); color:#fff; font-size:9.5px; font-weight:700;
+    padding:3px 7px; border-radius:20px; letter-spacing:.04em; text-transform:uppercase;
+    font-family:var(--body);
+  }
+  .cat-info{ padding:10px 12px 12px; }
+  .cat-info .t{ font-family:var(--display); font-weight:600; font-size:13.5px; line-height:1.25; }
+  .cat-info .n{ font-family:var(--body); font-size:11px; color:var(--ink-dim); margin-top:3px; }
+  .cat-info .open{
+    margin-top:8px; font-family:var(--body); font-size:11.5px; color:var(--gold-2);
+    display:flex; align-items:center; gap:4px; font-weight:600;
+  }
+
+  /* ---------- DETAIL VIEW ---------- */
+  #detailView{ display:none; }
+  .detail-head{
+    display:flex; align-items:center; gap:16px; margin-bottom:20px;
+  }
+  .detail-thumb{
+    width:64px; height:64px; border-radius:10px; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; flex:none;
+    position:relative; overflow:hidden;
+  }
+  .detail-thumb svg{ width:56%; height:56%; }
+  .detail-head h1{ margin:0; }
+  .detail-head .count{ color:var(--ink-dim); font-size:13px; margin-top:2px; }
+
+  .folder-list{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:10px; }
+  @media(min-width:640px){ .folder-list{ grid-template-columns:repeat(3,1fr); } }
+  @media(min-width:900px){ .folder-list{ grid-template-columns:repeat(4,1fr); } }
+  .cat-card.disabled{ cursor:default; opacity:.55; }
+  .cat-card.disabled:hover{ transform:none; border-color:var(--line); }
+
+  .empty-note{
+    margin-top:30px; padding:18px; border:1px dashed var(--line-strong); border-radius:8px;
+    color:var(--ink-dim); font-size:13px; text-align:center;
+  }
+  .update-note{
+    display:flex; align-items:center; gap:10px;
+    background:rgba(139,92,246,.08); border:1px solid var(--line-strong);
+    border-radius:8px; padding:12px 16px; margin-bottom:20px;
+    font-family:var(--body); font-size:13px; color:var(--ink-dim);
+  }
+  .update-note svg{ width:18px; height:18px; color:var(--gold-2); flex:none; }
+
+  /* ---------- VISOR DE PACKS (modelos dentro de la página) ---------- */
+  #packView{ display:none; }
+  .pack-tools{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:4px 0 14px; }
+  .pack-tools .search-box{ flex:1 1 240px; }
+  .seg{ display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg button{
+    background:var(--panel); border:none; color:var(--ink-dim); font-family:var(--body); font-size:12.5px;
+    padding:9px 14px; cursor:pointer; font-weight:600;
+  }
+  .seg button.on{ background:rgba(139,92,246,.28); color:var(--gold-2); }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+  .chip{
+    background:rgba(139,92,246,.12); border:1px solid var(--line-strong); color:var(--gold-2);
+    border-radius:20px; padding:6px 13px; font-family:var(--body); font-size:12.5px; font-weight:600; cursor:pointer;
+  }
+  .chip:hover{ background:rgba(139,92,246,.26); }
+  .crumbs{ font-family:var(--body); font-size:12.5px; color:var(--ink-dim); margin:0 0 12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .crumbs a{ color:var(--gold-2); cursor:pointer; }
+  .crumbs a:hover{ text-decoration:underline; }
+  .pack-note{ font-family:var(--body); font-size:12.5px; color:var(--ink-dim); margin:0 0 12px; }
+  .more-btn{
+    display:block; margin:22px auto 0; background:var(--panel-2); border:1px solid var(--line-strong);
+    color:var(--gold-2); font-family:var(--body); font-weight:600; font-size:13.5px; padding:11px 22px; border-radius:8px; cursor:pointer;
+  }
+  .more-btn:hover{ background:rgba(139,92,246,.22); }
+  .cat-thumb .kind-badge{
+    position:absolute; top:8px; left:8px; z-index:2;
+    background:rgba(13,7,21,.82); color:var(--gold-2); font-size:9.5px; font-weight:700;
+    padding:3px 7px; border-radius:20px; letter-spacing:.04em; text-transform:uppercase; font-family:var(--body);
+    border:1px solid var(--line-strong);
+  }
+  .cat-info .grp{ font-family:var(--body); font-size:11px; color:var(--ink-dim); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cat-info .t{ word-break:break-word; }
+  #packList .icon-fallback{ display:flex; align-items:center; justify-content:center; width:100%; height:100%; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="badge">M3D</div>
+      <div class="brand-text">
+        <div class="name">MÉTODO 3D</div>
+        <div class="sub">Biblioteca de la Impresión 3D</div>
+      </div>
+    </div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" type="text" placeholder="Buscar categoría...">
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ GRID VIEW ============ -->
+  <div id="gridView">
+    <div class="breadcrumb"><span>PACKS MÉTODO 3D</span></div>
+    <h1 class="page-title">Elegí una categoría</h1>
+    <div class="grid" id="catGrid"></div>
+    <div class="empty-note" id="emptyNote" style="display:none;">No encontramos ninguna categoría con ese nombre.</div>
+  </div>
+
+  <!-- ============ DETAIL VIEW ============ -->
+  <div id="detailView">
+    <div class="breadcrumb">
+      <button id="backBtn">&larr; Volver</button>
+      <span>/ PACKS MÉTODO 3D</span>
+    </div>
+    <div class="detail-head">
+      <div>
+        <h1 id="detailTitle" style="font-family:var(--display); font-weight:700; font-size:22px;"></h1>
+        <div class="count" id="detailCount"></div>
+      </div>
+    </div>
+    <div class="folder-list" id="folderList"></div>
+  </div>
+
+  <!-- ============ PACK VIEW (modelos listados dentro de la página) ============ -->
+  <div id="packView">
+    <div class="breadcrumb">
+      <button id="packBack">&larr; Volver</button>
+      <span id="packPath">/ PACKS MÉTODO 3D</span>
+    </div>
+    <div class="detail-head">
+      <div>
+        <h1 id="packTitle" style="font-family:var(--display); font-weight:700; font-size:22px;"></h1>
+        <div class="count" id="packCount"></div>
+      </div>
+    </div>
+    <div class="pack-tools">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="packSearch" type="text" placeholder="Buscar modelo... (ej: goku)">
+      </div>
+      <div class="seg">
+        <button id="segGal" class="on">Galería</button>
+        <button id="segExp">Carpetas</button>
+      </div>
+    </div>
+    <div class="chips" id="packChips"></div>
+    <div class="crumbs" id="packCrumbs"></div>
+    <div class="pack-note" id="packNote"></div>
+    <div class="folder-list" id="packList"></div>
+    <button class="more-btn" id="packMore" style="display:none;">Mostrar más modelos</button>
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   PARA EDITAR EL CATÁLOGO: solo tocá este objeto CATEGORIES.
+   - "drive" en cada carpeta: pegá ahí el link real de Google Drive.
+   - Podés agregar o sacar categorías y carpetas libremente,
+     el resto de la página se arma solo a partir de esta lista.
+   ===================================================================== */
+const CATEGORIES = [
+  {"id":"principal","name":"+90.000 Modelos 3D","icon":"principal","folders":[
+      {"name":"Armas","drive":"https://drive.google.com/drive/folders/1S7aG4_E--pHoWVgTZB8C_UP0Jx6fwLzg?usp=sharing"},
+      {"name":"Chibis","drive":"https://drive.google.com/drive/folders/11kIi7rx07yjHG6sfwQHQTQagrSQ435Ch?usp=sharing"},
+      {"name":"Religión","drive":"https://drive.google.com/drive/folders/1tpjeeIasQGHeLdnbUrQd7oMgRzbXz2Ts?usp=sharing"},
+      {"name":"Mitología","drive":"https://drive.google.com/drive/folders/1sjJTA8VhDFBHZh9LXngq3AGO2iQzLJCh?usp=sharing"},
+      {"name":"Soldados","drive":"https://drive.google.com/drive/folders/1UJW0tvUfTQrn6tZ23P_US5ywTbmXvpKm?usp=sharing"},
+      {"name":"Utensilios","drive":"https://drive.google.com/drive/folders/1RWTQn27b-7KnM4SXoo0kWWq1bADrcrXz?usp=sharing"},
+      {"name":"Decoración Pet","drive":"https://drive.google.com/drive/folders/1wts7iI6BAUdmOPT0GwVjFyIF7I5SXP32?usp=sharing"},
+      {"name":"RPGs","drive":"https://drive.google.com/drive/folders/1i5aiSWhgYqmmlYLY7bhV7L3xm8_TzIqu?usp=sharing"},
+      {"name":"Macetas","drive":"https://drive.google.com/drive/folders/1dq5ou4MjAOsWPnQ4D5I9dffyp_w88sFo?usp=sharing"},
+      {"name":"Miniaturas","img":"images/principal-miniaturas.jpg","pack":"q-miniaturas-nuevas"},
+      {"name":"Games","img":"images/principal-games.jpg","drive":"https://drive.google.com/drive/folders/13ArYjdIc0Y98ogB98jWuXikBgdp--G-h?usp=sharing"},
+      {"name":"Goku — todos los modelos","pack":"dragonball","q":"goku","img":"https://drive.google.com/thumbnail?id=1p18_a5wXS0_AX2pL8eGqQ8aYzMXZ5xQH&sz=w400"},
+      {"name":"Dragon Ball (incluye Goku)","pack":"dragonball","img":"https://drive.google.com/thumbnail?id=1p18_a5wXS0_AX2pL8eGqQ8aYzMXZ5xQH&sz=w400"}
+    ]},
+  {"id":"lineal","name":"Packs Lineal","icon":"lineal","folders":[
+      {"name":"Lineal Animales","img":"images/lineal-lineal-animales.jpg","pack":"q-animales"},
+      {"name":"Lineal Articulados","img":"images/lineal-lineal-articulados.jpg","pack":"q-articulados-plus"},
+      {"name":"Lineal Dibujos Animados","img":"images/lineal-lineal-dibujos-animados.jpg","pack":"q-dibujos-animados"},
+      {"name":"Lineal Chibi","img":"images/lineal-lineal-chibi.jpg","drive":"https://drive.google.com/drive/folders/11kIi7rx07yjHG6sfwQHQTQagrSQ435Ch?usp=sharing"},
+      {"name":"Lineal Cortadores de Galletas","img":"images/lineal-lineal-cortadores-de-galletas.jpg","pack":"q-cortadores-galletas"},
+      {"name":"Lineal DC","img":"images/lineal-lineal-dc.jpg","pack":"q-dc-comics"},
+      {"name":"Lineal Marvel","img":"images/lineal-lineal-marvel.jpg","pack":"q-marvel"},
+      {"name":"Lineal Religion","img":"images/lineal-lineal-religion.jpg","drive":"https://drive.google.com/drive/folders/1tpjeeIasQGHeLdnbUrQd7oMgRzbXz2Ts?usp=sharing"},
+      {"name":"Lineal Vehiculos y Aviones","img":"images/lineal-lineal-vehiculos-y-aviones.jpg","drive":"https://drive.google.com/drive/folders/1s7-9_YVy_LuS-galrP1mNVeYp735GnqQ?usp=sharing"},
+      {"name":"Aviones","drive":"https://drive.google.com/drive/folders/1AkHfMkpfr3N2dpf4Zb00H5_eL3e5LI4N?usp=sharing","img":"images/lineal-lineal-vehiculos-y-aviones.jpg"},
+      {"name":"Lineal Games","drive":"https://drive.google.com/drive/folders/13ArYjdIc0Y98ogB98jWuXikBgdp--G-h?usp=sharing"},
+      {"name":"Modelo Mascara","drive":"https://drive.google.com/drive/folders/1KpNXcRSN5iX5KOO_dobDxXDl1SN_Og31?usp=sharing"},
+      {"name":"Guerra","drive":"https://drive.google.com/drive/folders/1Skejs3ki9wQbSAS4M01itCPYK6FjECWu?usp=sharing"},
+      {"name":"Modelo Cara Cool","drive":"https://drive.google.com/drive/folders/1qIaa2U2jlLA6iLSw5fraIjMy-cnAvzvC?usp=sharing"},
+      {"name":"Modelo Spiderman","drive":"https://drive.google.com/drive/folders/1_HE8K6d-EwegO45h8Kl4gjiGKxOgCAqH?usp=sharing"}
+    ]},
+  {"id":"flexibles","name":"Modelos Flexibles y Articulados","icon":"articulado","folders":[
+      {"name":"Modelos articulados","drive":"https://drive.google.com/drive/folders/1m4VLV0bcEmprvAOektJ5rJvVcH7aSrIK?usp=sharing"}
+    ]},
+  {"id":"clasicos","name":"Colección Clásicos de Dibujos Animados 3D","icon":"clasico","folders":[
+      {"name":"Ben 10","drive":"https://drive.google.com/drive/folders/192xIwGPklPKB_HPCzr8lIYR_4i6WrzMh?usp=sharing"},
+      {"name":"Colección 2","drive":"https://drive.google.com/drive/folders/1GHSgLVgEgew_mFTbw7R1qSM_h_xGLtt5?usp=sharing"},
+      {"name":"Speed Racer","drive":"https://drive.google.com/drive/folders/1s_iC86APOx15xz_p8Jlkgx7Q0HVvIbqr?usp=sharing"}
+    ]},
+  {"id":"argentina","name":"Pack Argentina — Lo Más Vendido","icon":"argentina","folders":[
+      {"name":"Modelos articulados","drive":"https://drive.google.com/drive/folders/1m4VLV0bcEmprvAOektJ5rJvVcH7aSrIK?usp=sharing"},
+      {"name":"Autos","drive":"https://drive.google.com/drive/folders/1s7-9_YVy_LuS-galrP1mNVeYp735GnqQ?usp=sharing"},
+      {"name":"Autos 2","drive":"https://drive.google.com/drive/folders/1Ij9v963mRgQmKqKx1k9296ZYrc_VTG4f?usp=sharing"},
+      {"name":"Camiones","drive":"https://drive.google.com/drive/folders/12aPiAgd4KLgayUzv4cLTN0wDjIcMsDZv?usp=sharing"},
+      {"name":"Aviones","drive":"https://drive.google.com/drive/folders/1AkHfMkpfr3N2dpf4Zb00H5_eL3e5LI4N?usp=sharing"}
+    ]},
+  {"id":"mas-pedidos","name":"Los Más Pedidos","icon":"regalo","folders":[
+      {"name":"Scooby Doo","drive":"https://drive.google.com/drive/folders/1Ggb5qndphB4t6_3yg5VFZ-TbGCVppPD1?usp=sharing"},
+      {"name":"Juguete Sensorial","drive":"https://drive.google.com/drive/folders/1SVqnfaJH5-lHqjNx10sRZujMuFFlwo7a?usp=sharing"},
+      {"name":"Juguete de Esferas","drive":"https://drive.google.com/drive/folders/1Ohpj6TKu2z3WaXXtg0lfoZDSS3Rv9Cpm?usp=sharing"},
+      {"name":"Bob Esponja","drive":"https://drive.google.com/drive/folders/18xejgUKi6sUEMLARCiEZVuw0e5xICYQJ?usp=sharing"},
+      {"name":"Mesa de Centro","drive":"https://drive.google.com/drive/folders/18ICTjCluerXYLqVqqpswKkRsBVYiJDK2?usp=sharing"},
+      {"name":"Buzz Lightyear Multipartes","drive":"https://drive.google.com/drive/folders/1EUoFKnZVv7o6QCeAa-7EMZsG46dY9Y5j?usp=sharing"},
+      {"name":"Bart Street Fighter","drive":"https://drive.google.com/drive/folders/1M45opjcqpwrpqo_WUQEYSFjcAahBgcTz?usp=sharing"},
+      {"name":"Crash","drive":"https://drive.google.com/drive/folders/1_5oNlGY18QPCkoS2yuM21DMKolapbPNW?usp=sharing"},
+      {"name":"Naranja Fidget","drive":"https://drive.google.com/drive/folders/1X3NEGdorvhSEwTZblUYQ9RHX2Bl1pgwN?usp=sharing"},
+      {"name":"Llavero Stitch Mini","drive":"https://drive.google.com/drive/folders/11ae_xRCFC6ssiSTPYwFqfCmADV6illiv?usp=sharing"},
+      {"name":"Batman Gordo","drive":"https://drive.google.com/drive/folders/1DnFFHGlnheeumg4oYnNc5ePil5EgmiAI?usp=sharing"},
+      {"name":"Inodoro","drive":"https://drive.google.com/drive/folders/17jH7o07RqSD_XTArSjSZJXaFqEt1F1SB?usp=sharing"},
+      {"name":"Portarrollos de Papel Higiénico","drive":"https://drive.google.com/drive/folders/1turcs8DvF7w5UcLhZapZywqfQrQR8Sc4?usp=sharing"},
+      {"name":"Palillos de Sushi","drive":"https://drive.google.com/drive/folders/1jq9y_UsMUmIFzhPefR5y6zEjanWGnQtZ?usp=sharing"},
+      {"name":"Pez","drive":"https://drive.google.com/drive/folders/1ufY7bWInIjULKKFcxz7cqIdhz_dRYtZy?usp=sharing"},
+      {"name":"Tortuga Articulada","drive":"https://drive.google.com/drive/folders/1r8myMOUEjcSoRMfHVskv52hWIGfwGEEV?usp=sharing"},
+      {"name":"Serpiente Articulada","drive":"https://drive.google.com/drive/folders/14V5LPBNmCDd-6r6DpFP_XDDZF9rnnGdB?usp=sharing"},
+      {"name":"Portabotellas de Vino","drive":"https://drive.google.com/drive/folders/1Wr0pgK1dup8kJfm6TDkm7-vzvYBOCCy2?usp=sharing"},
+      {"name":"Batman","drive":"https://drive.google.com/drive/folders/1tCDTqb9_10F8O2Q76Ni4eZFiEdRtJb3C?usp=sharing"},
+      {"name":"Dispensador de Caramelos Calavera","drive":"https://drive.google.com/drive/folders/1t9xRWkHEHONT6cPpCrFEQ5oGnwNg4Tod?usp=sharing"},
+      {"name":"Cuervo","drive":"https://drive.google.com/drive/folders/1qaPO_ZLqOTUkdLYHVi4qh9_ILBgslWWN?usp=sharing"},
+      {"name":"Twisty Fidget Ball","drive":"https://drive.google.com/drive/folders/1jZ9KlFe1g8waWE7HYaxFZc39AER-iMZ2?usp=sharing"},
+      {"name":"Llavero Bonsái","drive":"https://drive.google.com/drive/folders/1nuF6be6KzjItj6P6ZXDHOi8UlbpuyLMX?usp=sharing"},
+      {"name":"Perchero","drive":"https://drive.google.com/drive/folders/1hn_TJLhBFJGJ4xdbtle0szSWud4ZCPdH?usp=sharing"},
+      {"name":"Repisa para Enchufe","drive":"https://drive.google.com/drive/folders/1Iqt_Qt6hPejwmIg7Th6nwgCsfX1hzd6c?usp=sharing"},
+      {"name":"Organizador de Cables Oreo","drive":"https://drive.google.com/drive/folders/1fECJFeRQmeHFvLEfnA3SUvo5RjLyT-4m?usp=sharing"},
+      {"name":"Contador de Cervezas","drive":"https://drive.google.com/drive/folders/1assYkaRsjJGhHXxKurrFm1K7bCQvdA-d?usp=sharing"},
+      {"name":"Lanzador de Tapones","drive":"https://drive.google.com/drive/folders/1YHtpkVPFkubPaq-aK2MQZ_THaWcVWG-4?usp=sharing"},
+      {"name":"Soporte Cyberpunk para iPhone","drive":"https://drive.google.com/drive/folders/1p2J30gLqI8EtU269mWKOekI2XRcnWZHR?usp=sharing"},
+      {"name":"Cubo Origami","drive":"https://drive.google.com/drive/folders/13K8Wsp5DZIE0g44l_8KtTU3OrI-3uzqv?usp=sharing"},
+      {"name":"Alienígena Multipartes","drive":"https://drive.google.com/drive/folders/1JgQ_bEPOAv5cN99cFF8fmYh84FM4-RpO?usp=sharing"},
+      {"name":"Estrella Flexible","drive":"https://drive.google.com/drive/folders/1v_P5PKC9FAG6PAV59ogQ6rTabCwzjsxj?usp=sharing"},
+      {"name":"Tom Multipartes","drive":"https://drive.google.com/drive/folders/1bhHh8BtEnts6c6mSKXF1cJgcf-GEi4wj?usp=sharing"},
+      {"name":"Juguete Antiestrés Virus","drive":"https://drive.google.com/drive/folders/10akLQu86sBzEehcS5UCejtUKmkSB-mQM?usp=sharing"},
+      {"name":"Super Mario Multipartes","drive":"https://drive.google.com/drive/folders/1rYQ2Qyz5IyYOvXLfqn56RCEJ7XNTyM4A?usp=sharing"},
+      {"name":"Pista de Canicas","drive":"https://drive.google.com/drive/folders/1mR0K-HXi7PzpJWUO2jWyKxXvjuvwN0Ej?usp=sharing"},
+      {"name":"Lámpara Pokémon","drive":"https://drive.google.com/drive/folders/1m3W_f3ZotcfVHwpvbDbhRk6Ll0vP6zd6?usp=sharing"},
+      {"name":"Lámpara con Efecto Espiral","drive":"https://drive.google.com/drive/folders/1d8DOLQXq3etrTpMaegAYrr3N1p8uE2bS?usp=sharing"},
+      {"name":"Darth Vader","drive":"https://drive.google.com/drive/folders/1353P6leUbltVdxdau0qH944fdCKy_Iwf?usp=sharing"},
+      {"name":"Máscara","drive":"https://drive.google.com/drive/folders/1HFjeP63vUEXiLdtBZeYfnol8Q4ZO7PvF?usp=sharing"},
+      {"name":"Llavero Zombi","drive":"https://drive.google.com/drive/folders/12gW-K-zDAAGAzHJgyPQOa4XmKrsVFW9e?usp=sharing"},
+      {"name":"Aguacates Magnéticos Tiernos","drive":"https://drive.google.com/drive/folders/1nlcQuJGDwOAYWG-2BE1iTNktNpOsgfU5?usp=sharing"},
+      {"name":"Steve Gigante de Minecraft","drive":"https://drive.google.com/drive/folders/1UgbO0rXIJtxGp0DGZFKUt5K8EqjkFYTg?usp=sharing"},
+      {"name":"Llavero Rex","drive":"https://drive.google.com/drive/folders/1KMG18F-4oURnkDHwfj-W0o7wDdOkzN3n?usp=sharing"},
+      {"name":"Gary Multipartes","drive":"https://drive.google.com/drive/folders/1b_OWGqCsE3E5GbtqZNt9NCW-NftjEmhT?usp=sharing"},
+      {"name":"Scooby Doo Multipartes","drive":"https://drive.google.com/drive/folders/1x4uMOn_K87GO1dPu2qNN_vAmDMbWXFVf?usp=sharing"},
+      {"name":"Llavero Geodude","drive":"https://drive.google.com/drive/folders/1eLKMOiSGW8xUlWlTGYU4MkjxGw_cujpV?usp=sharing"},
+      {"name":"Homero Simpson Multipartes","drive":"https://drive.google.com/drive/folders/1_IDuvhfrUaxd84GMx3qDcI90sH2ZGYI_?usp=sharing"},
+      {"name":"Squirtle","drive":"https://drive.google.com/drive/folders/1F1tN6lFydEDJeckXWSUUmJAFqjRnq4_K?usp=sharing"},
+      {"name":"Patito con Ojos Saltones","drive":"https://drive.google.com/drive/folders/1M0IKvZQq7mi5Lr6myyj7_-aLwNRXObUM?usp=sharing"},
+      {"name":"Soporte para Lata/Jarra Iron Man","drive":"https://drive.google.com/drive/folders/1WjYPiW9tzHx0zPA3e1HZ7vBfakjH28qt?usp=sharing"},
+      {"name":"Lobo de la Película de Minecraft","drive":"https://drive.google.com/drive/folders/136SHI_p1RIpV4-heBW9L4EdZ6k4j8FwI?usp=sharing"},
+      {"name":"Mini Patito","drive":"https://drive.google.com/drive/folders/1szEL4KUuUJfSnEaUs16dMP6sbG-9zSZa?usp=sharing"},
+      {"name":"Portavasos Stitch","drive":"https://drive.google.com/drive/folders/1jEMM8hvDuTyDZZY-eCNmfHsS-e5Hw5Um?usp=sharing"},
+      {"name":"Portamazo de Cartas","drive":"https://drive.google.com/drive/folders/16ojqq-PWoWTJ4Iw3bgZTvK37vNNRk15w?usp=sharing"},
+      {"name":"Dragón Articulado","drive":"https://drive.google.com/drive/folders/1AqVxEvtgliq47VglGsugDH9qr4dY2-cM?usp=sharing"},
+      {"name":"Hierba de Minecraft","drive":"https://drive.google.com/drive/folders/1TIHF7WsUWP1Hvnz7hh8PLaH7OkcyfQjr?usp=sharing"},
+      {"name":"Sonido de Rana","drive":"https://drive.google.com/drive/folders/1uWmJVkbnt94E9vD6Dq3xRIEf4tVFFkmf?usp=sharing"},
+      {"name":"Juguete en Cono","drive":"https://drive.google.com/drive/folders/1qfDYf22-WEvYvVtBI9Q844_agvVHaCqA?usp=sharing"},
+      {"name":"Vaca Bicolor","drive":"https://drive.google.com/drive/folders/1yH0SlbUvLgjfQ8Fsg-Uqm4IBpVRqVlsj?usp=sharing"},
+      {"name":"Portarrollos de Papel Higiénico 2","drive":"https://drive.google.com/drive/folders/1cFl7U0VrnOYJDLV17gKXj5OJzLbzqO02?usp=sharing"},
+      {"name":"Maceta","drive":"https://drive.google.com/drive/folders/1rcDRerI9e_0gZTstDunkjt4v2AY21KrZ?usp=sharing"},
+      {"name":"Cargador Tesla","drive":"https://drive.google.com/drive/folders/1dElbRvf6iZeLnyfykwIvwTGLWbYXGvCj?usp=sharing"},
+      {"name":"Portalápices Ondulado","drive":"https://drive.google.com/drive/folders/1CLHZLYnVq6p1slpkXF-xyVzEqm9ltzVm?usp=sharing"},
+      {"name":"Soporte de Mesa para Bebidas","drive":"https://drive.google.com/drive/folders/133xvk0CesqQELSKXAAX5r2dKuJvURjkk?usp=sharing"},
+      {"name":"Camello Articulado","drive":"https://drive.google.com/drive/folders/1MiGDo4K2zlUtDYqRsfLb4i2_p2EzDJ3V?usp=sharing"},
+      {"name":"Bloque de Césped","drive":"https://drive.google.com/drive/folders/1f83PZzPrkySgTB2RorX3yg0tX3Z6unKL?usp=sharing"},
+      {"name":"Tío Rico McPato Multipartes","drive":"https://drive.google.com/drive/folders/10Vv2nUV9IpJ8rGkSCb6KIunD-nS6KlaU?usp=sharing"},
+      {"name":"Pluto Multipartes","drive":"https://drive.google.com/drive/folders/1Sy7VljvmPSyFFEyGlu71KjnMWaBOKhcO?usp=sharing"},
+      {"name":"Horacio","drive":"https://drive.google.com/drive/folders/1H0gA8c5i1ZhO3jaGHnV0KooqsFOUjAOH?usp=sharing"},
+      {"name":"Llavero Mini Pato Enojado","drive":"https://drive.google.com/drive/folders/1waxwqC_qHVFKu-ToyFekSXRpoI8fkMWj?usp=sharing"},
+      {"name":"Luigi Shelby","drive":"https://drive.google.com/drive/folders/1aKkR9hdFvaL2bdbe7ePeZbrOdF1NCymt?usp=sharing"},
+      {"name":"Psyduck","drive":"https://drive.google.com/drive/folders/1sF1Nmuwy-lVakMtWk9S7A_iPxBnwQorP?usp=sharing"},
+      {"name":"Juguete Sensorial 2","drive":"https://drive.google.com/drive/folders/1MST7YqJmPagbmmIXV5ibYmpuk4FZv67D?usp=sharing"},
+      {"name":"Pato Lucas Multipartes","drive":"https://drive.google.com/drive/folders/1OdG_v6ayIfFkfHATI_LHZS3wf-cGfzu4?usp=sharing"},
+      {"name":"Gengar de Ventana","drive":"https://drive.google.com/drive/folders/1JLVyXRfO-bJQrAMg211IS4ABKB_274I7?usp=sharing"},
+      {"name":"Michael Jackson","drive":"https://drive.google.com/drive/folders/1ZEoZNcUWao0UvSIFhecHCjqVGBIqWWe0?usp=sharing"},
+      {"name":"Pingüino Regordete","drive":"https://drive.google.com/drive/folders/1Gk0XgdlHKg54dTpU4nzdIyK6ro2ZTCtV?usp=sharing"},
+      {"name":"Camiseta de Messi","drive":"https://drive.google.com/drive/folders/14PsrfE1UhS5bAJhfGbUDxEY9r1h_CDF8?usp=sharing"},
+      {"name":"Pájaro en Equilibrio","drive":"https://drive.google.com/drive/folders/1RlAF-UibcUFvjgyXoLwNVhArBhspCeWu?usp=sharing"},
+      {"name":"Cangrejo","drive":"https://drive.google.com/drive/folders/1WUUwCTrYkZKvGKUTU_U24YLfAZC7AEgi?usp=sharing"},
+      {"name":"Langosta","drive":"https://drive.google.com/drive/folders/17zSbiEUJzi5FMRDVOc4FECAMRNlE6BOZ?usp=sharing"},
+      {"name":"Tazas de Café Articuladas","drive":"https://drive.google.com/drive/folders/1uaMLBygp0LlNeSmozGERdTOUrnXHOH9X?usp=sharing"},
+      {"name":"Jesús Flotante","drive":"https://drive.google.com/drive/folders/1m060iAjQG9-fUZmjvPKLZ-NLTi_KvSE-?usp=sharing"},
+      {"name":"Papas Fritas Click","drive":"https://drive.google.com/drive/folders/1EvjgmQ8TpWGOPxlwaX4iJP11pHrwKWp3?usp=sharing"},
+      {"name":"Mariposa","drive":"https://drive.google.com/drive/folders/11mT8CJI6Q2UuBxnBMW4Zi1wrGQL7dmbj?usp=sharing"},
+      {"name":"Chimuelo Fidget","drive":"https://drive.google.com/drive/folders/1we0KJlOS29xVcqkQZTom8Dw7XAB-NypE?usp=sharing"},
+      {"name":"Pájaro","drive":"https://drive.google.com/drive/folders/1A83-Gl2GWiCLjEf3zLVRkEAiuV6f5Zcs?usp=sharing"},
+      {"name":"Dispensador de Palillos","drive":"https://drive.google.com/drive/folders/1vHSLlOnYvDwFxSfhaEptRSYBtnDrXajH?usp=sharing"},
+      {"name":"Hombre Araña","drive":"https://drive.google.com/drive/folders/1cq9itEbAfe2FFFHD3kgfzus7neciYvIT?usp=sharing"},
+      {"name":"Hacha de Leon","drive":"https://drive.google.com/drive/folders/1em4l6ONovoTHsHj70854yZbZ4U-zQ2ir?usp=sharing"},
+      {"name":"Fidget para Lápiz","drive":"https://drive.google.com/drive/folders/1MN3_raym0yR7JNX4ijLnlv5fsa7GemIM?usp=sharing"},
+      {"name":"Fidget Casco","drive":"https://drive.google.com/drive/folders/1sZcDvT-cNE9-dmLUcbyfENVUSEgUvpNi?usp=sharing"},
+      {"name":"Farola","drive":"https://drive.google.com/drive/folders/1chfhjwK4qG8OFI5AD6q2SUTxuwnwNl2N?usp=sharing"},
+      {"name":"Abrebotellas","drive":"https://drive.google.com/drive/folders/14tr93Hrr-rNA_ecjLFrQ4UwQ-3mIW_2A?usp=sharing"},
+      {"name":"Abrebotellas 2","drive":"https://drive.google.com/drive/folders/1K7s6qzrLCWsO3YvZbiSjOd2qclH5CZKc?usp=sharing"},
+      {"name":"Portapilas","drive":"https://drive.google.com/drive/folders/1ihsLH-fN4kPFQPBoplgLta0yVklM_BcN?usp=sharing"},
+      {"name":"Organizador de Paquetes","drive":"https://drive.google.com/drive/folders/1h_5w8CLBAqeL0xvcnX1eLkFMKzQS3JNS?usp=sharing"},
+      {"name":"Mini Cancha de Básquetbol","drive":"https://drive.google.com/drive/folders/1T1DsgLCNZAvI54duLhr7Jlve8tFIrNDE?usp=sharing"},
+      {"name":"Soporte para Lata Motor V8","drive":"https://drive.google.com/drive/folders/1EoCCX1R8z9EXluDbWCGu_aBBFIRz5Js3?usp=sharing"},
+      {"name":"Soporte para Zapatillas","drive":"https://drive.google.com/drive/folders/1p83kYE6GBclmLsIZSXh6kN-Z5fekAzbH?usp=sharing"},
+      {"name":"Portalatas","drive":"https://drive.google.com/drive/folders/1MYBKCi066klAAth-p57ucnrQf3FjeNRH?usp=sharing"},
+      {"name":"Organizador de Baño","drive":"https://drive.google.com/drive/folders/1HibJFnmfSJIYtTzGzbhZy_PsijdwdVy1?usp=sharing"},
+      {"name":"Spinner","drive":"https://drive.google.com/drive/folders/1iPWZEIJaB4tlcBZiOog8z1O0o3KQbFQ6?usp=sharing"},
+      {"name":"Six Seven","drive":"https://drive.google.com/drive/folders/1e6QsKK9mUG1DMtVPKO17mUfSI60CRFMT?usp=sharing"},
+      {"name":"Gato Meme","drive":"https://drive.google.com/drive/folders/1nqen31UC4I5oUcL5n7Xighltvn09awfM?usp=sharing"},
+      {"name":"Portalápices Mario","drive":"https://drive.google.com/drive/folders/10_gVthuDlqdfR7MN-uhzir1-WCjjmTQX?usp=sharing"},
+      {"name":"Juguete Jet","drive":"https://drive.google.com/drive/folders/1SPk_1WDVjrEKj_gceY-LQMEKB-lX0ZW7?usp=sharing"},
+      {"name":"Cubierta para Bambu Lab A1 Mini","drive":"https://drive.google.com/drive/folders/1QtN5z5OKgXTxvKMRuXBVPdglMQw54ZTr?usp=sharing"},
+      {"name":"Pac-Man","drive":"https://drive.google.com/drive/folders/1XsdX8Y-8nEBTyI9kXT_m_iD7dhclShnl?usp=sharing"},
+      {"name":"Beluga","drive":"https://drive.google.com/drive/folders/1lfc_g5YaC_9l-RensUcGR-oiurr4sedV?usp=sharing"},
+      {"name":"Cactus","drive":"https://drive.google.com/drive/folders/1e4KDrlUtzJbKeM6aAX0YAL4gnd_UJCas?usp=sharing"},
+      {"name":"Interruptor Arcade","drive":"https://drive.google.com/drive/folders/1NYIriuzSsgirQnNI2Rj9XNsf-08bx_RC?usp=sharing"}
+    ]},
+  {"id":"proyectos-premium","name":"Proyectos Premium","icon":"joya","folders":[
+      {"name":"Caballo Toy Story","drive":"https://drive.google.com/drive/folders/1dE-UKodZuQckIA3sySxk1TjGIK_yU_PJ?usp=sharing"},
+      {"name":"Boo de Monsters, Inc. + Llavero","drive":"https://drive.google.com/drive/folders/1jLvI5L22vkUQF9ynEglSrajxinIwebGU?usp=sharing"},
+      {"name":"Yoshi","drive":"https://drive.google.com/drive/folders/1Yr-BNPON29W0jA0y3CgjndiQRFmsF4J4?usp=sharing"},
+      {"name":"Budsy","drive":"https://drive.google.com/drive/folders/1ji7NRmX1ExOGUJ7kizLossDnN7pAVkV6?usp=sharing"},
+      {"name":"Mate - Cars","drive":"https://drive.google.com/drive/folders/1QVzk3zUrk1qMzfqylJaFxe839QT_stbc?usp=sharing"},
+      {"name":"Kung Fu Panda + Llavero","drive":"https://drive.google.com/drive/folders/1M7kLvce7Dr86UImKCejn8_r7F--sCfKW?usp=sharing"},
+      {"name":"Piolín + Llavero","drive":"https://drive.google.com/drive/folders/1ltX3BHfp-EopMRdtDMr-24GRLvhbOO6f?usp=sharing"},
+      {"name":"Hombre Araña","drive":"https://drive.google.com/drive/folders/1jkrKCunuSUtP7IGRRI4sxHjUFyyNs7rA?usp=sharing"},
+      {"name":"Princesa Zelda + Llavero","drive":"https://drive.google.com/drive/folders/1wFflyxYZcCOFmU0ZhO7AXt_LbJjj7Xrw?usp=sharing"},
+      {"name":"Scooby Doo","drive":"https://drive.google.com/drive/folders/1JsY1oqDbYVYAnsrJqPwUdIF3ihFTVdRF?usp=sharing"},
+      {"name":"Ratatouille Articulado","drive":"https://drive.google.com/drive/folders/1EJ37jeWOE7THlWxTcCQqRRBapgsrESSg?usp=sharing"},
+      {"name":"Mini Demogorgon + Llavero","drive":"https://drive.google.com/drive/folders/1F0v4CxNqWOz-aLczfx7UOpSIRl2x6QF_?usp=sharing"}
+    ]},
+  {"id":"novedades-virales","name":"Novedades Virales","icon":"juguete","folders":[
+      {"name":"Bailarina Giratoria","drive":"https://drive.google.com/drive/folders/1UxQcuIP6UkGTzF6ulcp4wyFsB-k0vhXq?usp=sharing"},
+      {"name":"Linterna de los No Muertos","drive":"https://drive.google.com/drive/folders/1YWi6C_0hy5bwYSHAQsUeLe92d6cbiA7q?usp=sharing"},
+      {"name":"McLaren","drive":"https://drive.google.com/drive/folders/1BdYBy3lHdO6MnPeIHrJzr5Dskbg_wSgq?usp=sharing"},
+      {"name":"Pikachu Flexible","drive":"https://drive.google.com/drive/folders/1NgNUKNtsE1HMe3RmvAey1uVGhyhJbA5S?usp=sharing"},
+      {"name":"Cama Cubo Flexible","drive":"https://drive.google.com/drive/folders/1mnaVKn8Tss8EvU9OiXwKWYEtxqZBW-Ka?usp=sharing"},
+      {"name":"Juguete Octagonal","drive":"https://drive.google.com/drive/folders/1mNy8n4W8RBsgXYmH1LPi12n-pUINaVhK?usp=sharing"},
+      {"name":"Vela Colgante","drive":"https://drive.google.com/drive/folders/1v06NWiNMUDgrpu8qVAxxXlGUfPrZrNZ-?usp=sharing"},
+      {"name":"Tiburón Sneaker","drive":"https://drive.google.com/drive/folders/12fewDWr0_cA4aLOivRZGE1qQ4DPF1hL2?usp=sharing"},
+      {"name":"Juguete Articulado","drive":"https://drive.google.com/drive/folders/1hspRdRkb5_50egloltLn69D75wPwlcGf?usp=sharing"},
+      {"name":"Casa de \"UP\"","drive":"https://drive.google.com/drive/folders/1LLnjDtQjLsN_xzYUL2HPLaWRFeRTBPY8?usp=sharing"},
+      {"name":"Avión Flexible","drive":"https://drive.google.com/drive/folders/11dFOtwDaez0SBXztIpmLwkuqpk8Q3BZK?usp=sharing"},
+      {"name":"León","drive":"https://drive.google.com/drive/folders/1Ko7iu2sCpC5fmz1cZLgGtIom9DEwO8Lt?usp=sharing"},
+      {"name":"Copa en Espiral","drive":"https://drive.google.com/drive/folders/1wO65-T1wK_vHqqa36Qibaa2_y9z4qZg5?usp=sharing"},
+      {"name":"Bol de Palomitas Hombre Araña","drive":"https://drive.google.com/drive/folders/1aJ5QM7wYDIqsgfGOMFcXD-dxZR_31gGX?usp=sharing"},
+      {"name":"Maceta para Suculentas","drive":"https://drive.google.com/drive/folders/19Mq0Z_2kNdzVlzTNho0fQCi3QNwU2Nqm?usp=sharing"},
+      {"name":"Muñeco Enojado","drive":"https://drive.google.com/drive/folders/1jdrSfch0Shr5cu8xVcvy6pea1dbXKWM9?usp=sharing"},
+      {"name":"Juguete Antiestrés","drive":"https://drive.google.com/drive/folders/1lL_7NZ64IDBuelt0-ysBX0ndMaarqgjU?usp=sharing"},
+      {"name":"Portarrollos de Papel Higiénico","drive":"https://drive.google.com/drive/folders/1LFNwtYTmcK6Pe2PHD7Nrokp_trE3hHq9?usp=sharing"},
+      {"name":"Roronoa Zoro","drive":"https://drive.google.com/drive/folders/18uINUg-rJQd1cH1yVsy_MGNFz99QKtEe?usp=sharing"},
+      {"name":"Samurái","drive":"https://drive.google.com/drive/folders/10-sQIpravBcrMzPEOOagTdKfmjgJzy_f?usp=sharing"},
+      {"name":"KAWS x FUNKO","drive":"https://drive.google.com/drive/folders/1ggoBtgdt5UWSiguHBInUXcZDZmXIWY41?usp=sharing"},
+      {"name":"Portacuchillos","drive":"https://drive.google.com/drive/folders/1irNIX82WPohvNjL8ImF7rp3e30ZY944i?usp=sharing"},
+      {"name":"Decoración","drive":"https://drive.google.com/drive/folders/1In9rm8f3A-cFCbFzu9pj5H0e77uzFtZ7?usp=sharing"},
+      {"name":"Soporte Yoshi","drive":"https://drive.google.com/drive/folders/1nXsdAqC-LNtD3-hTgmZ-q2ELIwchprkN?usp=sharing"},
+      {"name":"Hombre Araña Lego","drive":"https://drive.google.com/drive/folders/13Y3sXz7Nsyi-_QJcbleQ24WVuNIrvU9n?usp=sharing"},
+      {"name":"Minion Peaky Blinders","drive":"https://drive.google.com/drive/folders/1lswLYDSXczec0X7q1_PcLXF1zqCXMMMa?usp=sharing"},
+      {"name":"Rick","drive":"https://drive.google.com/drive/folders/1Ld9t8VgDmsRCh3J6DliV6oXQnBXeWve9?usp=sharing"},
+      {"name":"Llavero Garfield","drive":"https://drive.google.com/drive/folders/1xXD_yLwUVZ2Jqrnmwe7Gm4niTWpr1e40?usp=sharing"},
+      {"name":"Gato Esqueleto","drive":"https://drive.google.com/drive/folders/1Xl2TSRSUnO2o-FJmO9p-WsHvL5vh2TX8?usp=sharing"}
+    ]},
+  {"id":"llaveros","name":"Llaveros","icon":"llavero","folders":[
+      {"name":"Llaveros de Animalitos Articulados y Flexibles","drive":"https://drive.google.com/drive/folders/1tPmYDlNbsGCBaSGTIu38AVNBFggtF4km?usp=sharing"},
+      {"name":"Pack de Llaveros","drive":"https://drive.google.com/drive/folders/1RQ8wmIE2ggOPnugl7Ppmi-v8n5-hFgSb?usp=sharing"},
+      {"name":"Woody Flexible Toy Story","drive":"https://drive.google.com/drive/folders/1xG_1MYeUZSlqXA7KCICw-cFLnpNdbyfi?usp=sharing"},
+      {"name":"Jessie Flexible Toy Story","drive":"https://drive.google.com/drive/folders/1lSVmFLOkGUn5tzPWDTnFKDrP-3CWljwg?usp=sharing"},
+      {"name":"Super Mario Flexible","drive":"https://drive.google.com/drive/folders/1wyvFFHVB97Xiuab9dMbyZA87azsPBZdc?usp=sharing"},
+      {"name":"Luigi Flexible","drive":"https://drive.google.com/drive/folders/10i-oiq8EbRLiNxnnc46G35-k5z8ZiI5h?usp=sharing"},
+      {"name":"Mickey Flexible","drive":"https://drive.google.com/drive/folders/1KiMkcAK2LgN2dzCx6Bylgi-1N_qiUBTz?usp=sharing"},
+      {"name":"Minnie Flexible","drive":"https://drive.google.com/drive/folders/1d7cpy8WV84W0iwTRCWIoWWZs5kl19MlM?usp=sharing"},
+      {"name":"Tom Flexible","drive":"https://drive.google.com/drive/folders/1_128e8-jqCEka6W3u-aTbYL1iNO7uIqh?usp=sharing"},
+      {"name":"Jerry Flexible","drive":"https://drive.google.com/drive/folders/1hcTVDNX08dbDL5sAvFSgzll8bDOb-8zu?usp=sharing"},
+      {"name":"Batman Flexible","drive":"https://drive.google.com/drive/folders/1BZNVKaOQQcndhBQhMS1SAKScaMfbpjTl?usp=sharing"},
+      {"name":"Vegeta Flexible","drive":"https://drive.google.com/drive/folders/1f-_zoIgkfFFNn-hJdm3pJPLVOhVixoxj?usp=sharing"},
+      {"name":"Pantera Rosa Flexible","drive":"https://drive.google.com/drive/folders/1lsvpoog3IXKrEqlgEjF_7Ud3o5KuPfxk?usp=sharing"},
+      {"name":"El Chavo Flexible","drive":"https://drive.google.com/drive/folders/1jr_JUizd2ozDee6GpcdnSc39ggyEB1qU?usp=sharing"},
+      {"name":"Shrek Flexible","drive":"https://drive.google.com/drive/folders/17iL2QP1JGk1RWMebNlTct_wWm6NV3mQE?usp=sharing"},
+      {"name":"Hulk Flexible","drive":"https://drive.google.com/drive/folders/19aJQgnqFoaKb1W5vYwZACTLKWuA1hi-A?usp=sharing"},
+      {"name":"Hombre Araña Flexible","drive":"https://drive.google.com/drive/folders/1JzdxsZ_MMM7_lAYyDt-o1sKaBCm5yQ1p?usp=sharing"},
+      {"name":"Garfield Flexible","drive":"https://drive.google.com/drive/folders/1VFjb5b27rky0j0Tbw23z5KUlr-Ba58VY?usp=sharing"},
+      {"name":"Minion Flexible","drive":"https://drive.google.com/drive/folders/1Ug-n4Y8CJveixKWXWAT4kg8DYEjL0NKy?usp=sharing"},
+      {"name":"Jesús Flexible","drive":"https://drive.google.com/drive/folders/1o3yhOdlmgNfUtatLJ6DLxPHCJrUfiZiL?usp=sharing"},
+      {"name":"Naruto Flexible","drive":"https://drive.google.com/drive/folders/13UsQCTCwMyPNdlYROd4zpuux7Ncopw-i?usp=sharing"},
+      {"name":"Harry Potter Flexible","drive":"https://drive.google.com/drive/folders/1M0SN2h2WVvFT1jUyBC_BhMj6YHZXNv3-?usp=sharing"},
+      {"name":"Albert Einstein Flexible","drive":"https://drive.google.com/drive/folders/1VyYud-FnOzi5JzBIv75NNvp5Lhmruz-Y?usp=sharing"},
+      {"name":"Chimuelo Flexible","drive":"https://drive.google.com/drive/folders/1BYFb2KxN5CdNMIAUNqj4jPNYu7cGw0WI?usp=sharing"},
+      {"name":"Pikachu Flexible","drive":"https://drive.google.com/drive/folders/1NV7IR8ipFIdH7K0-X_9NOKYZYzpIwJ2L?usp=sharing"},
+      {"name":"Goku Flexible","drive":"https://drive.google.com/drive/folders/1VZFJyv4jCHT3hWm27Ea_bpaWWD9rrNIG?usp=sharing"}
+    ]},
+  {"id":"marvel","name":"Héroes de Marvel 3D","icon":"heroe","folders":[
+      {"name":"Héroes de Marvel 3D","pack":"q-marvel","img":"images/marvel.jpg"}
+    ]},
+  {"id":"pack-vehiculos","name":"Pack Vehículos 3D","icon":"vehiculo","folders":[
+      {"name":"Jets y aviones de combate","pack":"jets","img":"https://drive.google.com/thumbnail?id=1n7Dxj1xMAghggjM_ggVJGaUKRufgYyoF&sz=w400"},
+      {"name":"Helicópteros","pack":"helicopteros","img":"https://drive.google.com/thumbnail?id=18VKLh8xRtPmmNVAxMJVEY9kEz571vtiN&sz=w400"},
+      {"name":"Trenes","pack":"trenes","img":"https://drive.google.com/thumbnail?id=18NMULKQBOQM0UNnrOQmat2vVhZ1Rueg1&sz=w400"},
+      {"name":"Barcos","pack":"barcos","img":"https://drive.google.com/thumbnail?id=1UF3fFTS-6-O4UnKUtj_4g_RkjYtsntEg&sz=w400"},
+      {"name":"Tanques","pack":"tanques","img":"https://drive.google.com/thumbnail?id=1a0keAu2hozF6-W59oAeSNyKxkwAm7ktk&sz=w400"}
+    ]},
+  {"id":"hogar-decoracion","name":"Hogar, Utensilios y Decoración","icon":"hogar","folders":[
+      {"name":"Decoración y Casas","pack":"decoracion-casas","img":"https://drive.google.com/thumbnail?id=1r0YGiO5BNGxKgxrcnPWfkeiuUT81lvzD&sz=w400"},
+      {"name":"Porta Llaves","pack":"porta-llaves","img":"https://drive.google.com/thumbnail?id=1ESIxxp6Ju0RZqDuilpBh0iXGQ181VsbK&sz=w400"},
+      {"name":"Biblioteca de Utensilios","pack":"utensilios-biblioteca","img":"https://drive.google.com/thumbnail?id=1n6wfJ31xTWjJwUMXVYqFWPYy2RcX5SLx&sz=w400"},
+      {"name":"Luminarias","pack":"luminarias","img":"https://drive.google.com/thumbnail?id=1HfTRYUVSOd5AriWyPH4e6eRh60NC-b-m&sz=w400"},
+      {"name":"Biblioteca de Vasos 1","pack":"vasos1","img":"https://drive.google.com/thumbnail?id=1xj7nCclVe21Juxx4TB625T_Kf_I_7nY2&sz=w400"}
+    ]},
+  {"id":"pokemon","name":"Pokémon 3D","icon":"criatura","folders":[
+      {"name":"Pokémon — Generación 1","pack":"pokemon-gen1"},
+      {"name":"Pokémon — Generación 2","pack":"pokemon-gen2"},
+      {"name":"Pokémon — Generación 3","pack":"pokemon-gen3"},
+      {"name":"Pokémon — Generación 4","pack":"pokemon-gen4"}
+    ]},
+  {"id":"colecciones","name":"Colecciones Especiales","icon":"regalo","folders":[
+      {"name":"Colección de Navidad","pack":"navidad","img":"https://drive.google.com/thumbnail?id=1KqTYRw5R5cBLi2g4i_4htXUNQ1pqFgns&sz=w400"}
+    ]},
+  {"id":"manual","name":"Manual de Impresión 3D","icon":"herramienta","badge":"App","folders":[
+      {"name":"Manual 3D Interactivo","drive":"manual-3d/","internal":true}
+    ]}
+];
+
+const ICONS = {
+  mate: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><path d="M35 35 C35 30 65 30 65 35 L62 68 C62 74 38 74 38 68 Z"/><path d="M62 45 C75 45 75 58 62 58"/></svg>',
+  hogar: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><rect x="25" y="35" width="50" height="35"/><line x1="25" y1="52" x2="75" y2="52"/><line x1="45" y1="35" x2="45" y2="70"/></svg>',
+  articulado: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><circle cx="50" cy="32" r="11"/><line x1="50" y1="43" x2="50" y2="62"/><line x1="38" y1="52" x2="62" y2="52"/><line x1="42" y1="62" x2="35" y2="78"/><line x1="58" y1="62" x2="65" y2="78"/></svg>',
+  herramienta: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><rect x="25" y="45" width="50" height="10"/><rect x="45" y="25" width="10" height="50"/></svg>',
+  maceta: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><path d="M32 40 L68 40 L62 75 L38 75 Z"/><line x1="27" y1="40" x2="73" y2="40"/><path d="M40 40 C40 25 60 25 60 40"/></svg>',
+  regalo: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><rect x="25" y="42" width="50" height="35"/><line x1="25" y1="55" x2="75" y2="55"/><line x1="50" y1="42" x2="50" y2="77"/><path d="M50 42 C40 30 30 35 33 42 C36 46 46 44 50 42 Z"/><path d="M50 42 C60 30 70 35 67 42 C64 46 54 44 50 42 Z"/></svg>',
+  religioso: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><line x1="50" y1="20" x2="50" y2="80"/><line x1="32" y1="40" x2="68" y2="40"/></svg>',
+  vehiculo: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><rect x="20" y="45" width="60" height="18" rx="4"/><path d="M28 45 L36 30 H64 L72 45"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></svg>',
+  llavero: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><circle cx="38" cy="35" r="12"/><line x1="47" y1="44" x2="70" y2="67"/><line x1="70" y1="67" x2="62" y2="75"/><line x1="60" y1="65" x2="52" y2="73"/></svg>',
+  mascota: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><circle cx="50" cy="55" r="20"/><path d="M35 40 L28 22 L42 32 Z"/><path d="M65 40 L72 22 L58 32 Z"/><circle cx="43" cy="52" r="2.5" fill="#e9c46a"/><circle cx="57" cy="52" r="2.5" fill="#e9c46a"/></svg>',
+  joya: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><polygon points="50,25 65,42 50,78 35,42"/><line x1="35" y1="42" x2="65" y2="42"/></svg>',
+  juguete: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><rect x="28" y="28" width="44" height="44" rx="8"/><line x1="28" y1="50" x2="72" y2="50"/><line x1="50" y1="28" x2="50" y2="72"/></svg>',
+  principal: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><ellipse cx="50" cy="28" rx="24" ry="9"/><path d="M26 28 v20 c0 5 11 9 24 9 s24 -4 24 -9 V28"/><path d="M26 48 v20 c0 5 11 9 24 9 s24 -4 24 -9 V48"/></svg>',
+  redes: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><rect x="38" y="18" width="24" height="42" rx="4"/><circle cx="50" cy="72" r="17"/></svg>',
+  lineal: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><polygon points="50,22 82,39 50,56 18,39"/><polyline points="18,53 50,70 82,53"/><polyline points="18,67 50,84 82,67"/></svg>',
+  heroe: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><path d="M50 22 C42 22 36 28 36 35 L36 40 C30 42 26 50 30 58 L50 78 L70 58 C74 50 70 42 64 40 L64 35 C64 28 58 22 50 22 Z"/><path d="M42 35 h16"/></svg>',
+  utensilio: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><line x1="35" y1="18" x2="35" y2="82"/><line x1="28" y1="18" x2="28" y2="40"/><line x1="42" y1="18" x2="42" y2="40"/><path d="M65 18 C58 18 58 35 65 40 L65 82"/></svg>',
+  clasico: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><rect x="20" y="26" width="60" height="40" rx="4"/><line x1="42" y1="74" x2="58" y2="74"/><line x1="50" y1="66" x2="50" y2="74"/><polygon points="50,36 53,43 61,43 55,48 57,56 50,51 43,56 45,48 39,43 47,43"/></svg>',
+  criatura: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><ellipse cx="50" cy="58" rx="26" ry="20"/><line x1="40" y1="38" x2="36" y2="24"/><line x1="60" y1="38" x2="64" y2="24"/><circle cx="36" cy="24" r="3" fill="#e9c46a"/><circle cx="64" cy="24" r="3" fill="#e9c46a"/><circle cx="42" cy="55" r="3" fill="#e9c46a"/><circle cx="58" cy="55" r="3" fill="#e9c46a"/></svg>',
+  argentina: '<svg viewBox="0 0 100 100" fill="none" stroke="#e9c46a" stroke-width="2.2"><circle cx="50" cy="50" r="16"/><g stroke-width="2"><line x1="50" y1="18" x2="50" y2="10"/><line x1="50" y1="90" x2="50" y2="82"/><line x1="18" y1="50" x2="10" y2="50"/><line x1="90" y1="50" x2="82" y2="50"/><line x1="27" y1="27" x2="21" y2="21"/><line x1="79" y1="79" x2="73" y2="73"/><line x1="27" y1="73" x2="21" y2="79"/><line x1="79" y1="21" x2="73" y2="27"/></g></svg>',
+};
+
+const gridEl = document.getElementById('catGrid');
+const emptyNote = document.getElementById('emptyNote');
+const gridView = document.getElementById('gridView');
+const detailView = document.getElementById('detailView');
+
+function renderGrid(filter){
+  const f = (filter || '').trim().toLowerCase();
+  gridEl.innerHTML = '';
+  let shown = 0;
+  CATEGORIES.forEach(cat => {
+    if(f && !cat.name.toLowerCase().includes(f)) return;
+    shown++;
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.innerHTML = `
+      <div class="cat-thumb">
+        <span class="drive-badge">${cat.badge || 'Drive'}</span>
+        <span class="icon-fallback">${ICONS[cat.icon] || ''}</span>
+        <img src="images/${cat.id}.jpg" alt="${cat.name}"
+             onerror="this.style.display='none'"
+             onload="this.previousElementSibling.style.display='none'">
+      </div>
+      <div class="cat-info">
+        <div class="t">${cat.name}</div>
+        <div class="n">${cat.folders.length} carpeta${cat.folders.length===1?'':'s'}</div>
+        <div class="open">Abrir carpeta &rsaquo;</div>
+      </div>`;
+    card.addEventListener('click', () => openCategory(cat.id));
+    gridEl.appendChild(card);
+  });
+  emptyNote.style.display = shown === 0 ? 'block' : 'none';
+}
+
+// Convierte "Decoración Pet" -> "decoracion-pet" para nombres de archivo de imagen
+function slug(s){
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+}
+
+function openCategory(id){
+  const cat = CATEGORIES.find(c => c.id === id);
+  if(!cat) return;
+  document.getElementById('detailTitle').textContent = cat.name;
+  document.getElementById('detailCount').textContent = `${cat.folders.length} carpeta${cat.folders.length===1?'':'s'} disponible${cat.folders.length===1?'':'s'}`;
+  const list = document.getElementById('folderList');
+  list.innerHTML = '';
+  cat.folders.forEach(f => {
+    const imgFile = f.img || `images/${cat.id}-${slug(f.name)}.jpg`;
+    const card = document.createElement((f.comingSoon || f.pack) ? 'div' : 'a');
+    card.className = 'cat-card' + (f.comingSoon ? ' disabled' : '');
+    if(f.pack){ card.addEventListener('click', () => openPack(f.pack, f.name, cat.id, f.q || '')); }
+    if(!f.comingSoon && !f.pack){ card.href = f.drive; if(!f.internal){ card.target = '_blank'; card.rel = 'noopener'; } }
+    card.innerHTML = `
+      <div class="cat-thumb">
+        <span class="drive-badge">${f.comingSoon ? 'Pronto' : (f.pack ? 'Modelos' : (f.internal ? 'App' : 'Drive'))}</span>
+        <span class="icon-fallback">${ICONS[cat.icon] || ''}</span>
+        <img src="${imgFile}" alt="${f.name}" referrerpolicy="no-referrer"
+             onerror="this.style.display='none'"
+             onload="this.previousElementSibling.style.display='none'">
+      </div>
+      <div class="cat-info">
+        <div class="t">${f.name}</div>
+        <div class="open">${f.comingSoon ? 'Próximamente' : (f.pack ? 'Ver modelos &rsaquo;' : (f.internal ? 'Abrir manual &rsaquo;' : 'Abrir carpeta &rsaquo;'))}</div>
+      </div>`;
+    list.appendChild(card);
+  });
+  gridView.style.display = 'none';
+  detailView.style.display = 'block';
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+function backToGrid(){
+  if(typeof packView !== 'undefined') packView.style.display = 'none';
+  detailView.style.display = 'none';
+  gridView.style.display = 'block';
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+document.getElementById('backBtn').addEventListener('click', backToGrid);
+document.getElementById('searchInput').addEventListener('input', (e) => renderGrid(e.target.value));
+
+
+/* =====================================================================
+   VISOR DE PACKS: muestra los modelos de un pack dentro de la página
+   (galería con vista previa + carpetas), igual que la app de STL Studio.
+   Los datos de cada pack viven en data/<pack>.js. Cada modelo abre en Drive.
+   ===================================================================== */
+window.M3D_PACKS = window.M3D_PACKS || {};
+const packView = document.getElementById('packView');
+const KIND_LABEL = {1:'STL', 2:'ZIP', 4:'Archivo'};
+const PAGE_SIZE = 90;
+let PK = null, PK_STATE = { mode:'gal', cur:-1, q:'', limit:PAGE_SIZE, back:null, chips:[] };
+
+function nrm(s){ return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+function fmtSize(mb){ if(!mb) return ''; return mb >= 1024 ? (mb/1024).toFixed(1)+' GB' : (mb < 1 ? '<1 MB' : Math.round(mb)+' MB'); }
+function escHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function cleanName(n){ return n.replace(/\.(rar|zip|7z|stl|obj|3mf|x-zip-compressed)$/i,'').replace(/[_]+/g,' ').trim(); }
+function extOf(n){ const m = /\.([A-Za-z0-9]{2,4})$/.exec(n); return m ? m[1].toUpperCase() : ''; }
+function thumbUrl(id){ return 'https://drive.google.com/thumbnail?id='+id+'&sz=w400'; }
+function fileUrl(id){ return 'https://drive.google.com/file/d/'+id+'/view'; }
+function folderUrl(id){ return 'https://drive.google.com/drive/folders/'+id; }
+
+function loadPack(key){
+  return new Promise((resolve, reject) => {
+    if(window.M3D_PACKS[key]) return resolve(window.M3D_PACKS[key]);
+    const s = document.createElement('script');
+    s.src = 'data/'+key+'.js';
+    s.onload = () => window.M3D_PACKS[key] ? resolve(window.M3D_PACKS[key]) : reject(new Error('vacío'));
+    s.onerror = () => reject(new Error('no cargó'));
+    document.head.appendChild(s);
+  });
+}
+
+function preparePack(pk){
+  if(pk._ready) return pk;
+  const N = pk.nodes;
+  pk.kids = new Map(); pk.imgs = new Map(); pk.low = new Array(N.length); pk.files = [];
+  N.forEach((x, i) => {
+    pk.low[i] = nrm(x[1]);
+    if(x[3] === 3){ const a = pk.imgs.get(x[2]) || []; a.push(x[0]); pk.imgs.set(x[2], a); return; }
+    const a = pk.kids.get(x[2]) || []; a.push(i); pk.kids.set(x[2], a);
+    if(x[3] !== 0) pk.files.push(i);
+  });
+  pk.pathOf = i => { const out = []; let p = N[i][2]; while(p >= 0){ out.push(N[p][1]); p = N[p][2]; } return out.reverse(); };
+  pk._ready = true;
+  return pk;
+}
+
+function previewFor(i){
+  // la imagen de vista previa es la que está en la misma carpeta (si hay una sola)
+  const imgs = PK.imgs.get(PK.nodes[i][2]);
+  return imgs && imgs.length === 1 ? imgs[0] : (imgs && imgs.length ? imgs[0] : null);
+}
+
+function fileCard(i){
+  const x = PK.nodes[i];
+  const prev = previewFor(i);
+  const path = PK.pathOf(i);
+  const esCarpeta = x[5] === 1; // en Drive es una carpeta, no un archivo
+  const kind = esCarpeta ? 'CARPETA' : (x[3] === 1 ? 'STL' : (extOf(x[1]) || 'ZIP'));
+  const a = document.createElement('a');
+  a.className = 'cat-card'; a.href = esCarpeta ? folderUrl(x[0]) : fileUrl(x[0]); a.target = '_blank'; a.rel = 'noopener';
+  a.innerHTML = `
+    <div class="cat-thumb">
+      <span class="kind-badge">${escHtml(kind)}</span>
+      <span class="drive-badge">Drive</span>
+      <span class="icon-fallback">${ICONS.principal}</span>
+      ${prev ? `<img src="${thumbUrl(prev)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'">` : ''}
+    </div>
+    <div class="cat-info">
+      <div class="t">${escHtml(cleanName(x[1]))}</div>
+      <div class="grp">${escHtml(path.length ? path[path.length-1] : PK.name)}${x[4] ? ' · '+fmtSize(x[4]) : ''}</div>
+      <div class="open">Abrir en Drive &rsaquo;</div>
+    </div>`;
+  return a;
+}
+
+function folderCard(i){
+  const x = PK.nodes[i];
+  const kids = (PK.kids.get(i) || []).length;
+  const prev = (PK.imgs.get(i) || [])[0];
+  const d = document.createElement('div');
+  d.className = 'cat-card';
+  d.innerHTML = `
+    <div class="cat-thumb">
+      <span class="drive-badge">Carpeta</span>
+      <span class="icon-fallback">${ICONS.hogar}</span>
+      ${prev ? `<img src="${thumbUrl(prev)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" onload="this.previousElementSibling.style.display='none'">` : ''}
+    </div>
+    <div class="cat-info">
+      <div class="t">${escHtml(x[1])}</div>
+      <div class="grp">${kids} elemento${kids===1?'':'s'}</div>
+      <div class="open">Abrir carpeta &rsaquo;</div>
+    </div>`;
+  d.addEventListener('click', () => { PK_STATE.cur = i; PK_STATE.limit = PAGE_SIZE; renderPack(); window.scrollTo({top:0, behavior:'instant'}); });
+  return d;
+}
+
+function renderPack(){
+  const st = PK_STATE, list = document.getElementById('packList'), more = document.getElementById('packMore');
+  const crumbs = document.getElementById('packCrumbs'), note = document.getElementById('packNote');
+  list.innerHTML = ''; crumbs.innerHTML = ''; note.textContent = '';
+  document.getElementById('segGal').classList.toggle('on', st.mode === 'gal' || !!st.q);
+  document.getElementById('segExp').classList.toggle('on', st.mode === 'exp' && !st.q);
+  let items = [];
+  if(st.q){
+    const q = nrm(st.q).trim();
+    const words = q.split(/\s+/).filter(Boolean);
+    items = PK.files.filter(i => {
+      const hay = PK.low[i] + ' ' + nrm(PK.pathOf(i).join(' '));
+      return words.every(w => hay.includes(w));
+    });
+    note.textContent = items.length + ' resultado' + (items.length===1?'':'s') + ' para "' + st.q + '"';
+    items.slice(0, st.limit).forEach(i => list.appendChild(fileCard(i)));
+  } else if(st.mode === 'gal'){
+    items = PK.files;
+    items.slice(0, st.limit).forEach(i => list.appendChild(fileCard(i)));
+  } else {
+    // modo carpetas
+    const root = document.createElement('a'); root.textContent = PK.name;
+    root.addEventListener('click', () => { st.cur = -1; st.limit = PAGE_SIZE; renderPack(); });
+    crumbs.appendChild(root);
+    if(st.cur >= 0){
+      const chain = []; let p = st.cur; while(p >= 0){ chain.unshift(p); p = PK.nodes[p][2]; }
+      chain.forEach((idx, k) => {
+        crumbs.appendChild(document.createTextNode('›'));
+        const a = document.createElement('a'); a.textContent = PK.nodes[idx][1];
+        a.addEventListener('click', () => { st.cur = idx; st.limit = PAGE_SIZE; renderPack(); });
+        crumbs.appendChild(a);
+      });
+    }
+    const kids = (PK.kids.get(st.cur) || []).slice().sort((a, b) => {
+      const fa = PK.nodes[a][3] === 0 ? 0 : 1, fb = PK.nodes[b][3] === 0 ? 0 : 1;
+      return fa - fb || PK.nodes[a][1].localeCompare(PK.nodes[b][1], 'es', {numeric:true});
+    });
+    items = kids;
+    kids.slice(0, st.limit).forEach(i => list.appendChild(PK.nodes[i][3] === 0 ? folderCard(i) : fileCard(i)));
+    if(!kids.length) note.textContent = 'Esta carpeta no tiene modelos para mostrar.';
+  }
+  if(!items.length && st.q) note.textContent = 'No encontramos modelos con ese nombre. Probá en inglés o con otra palabra.';
+  more.style.display = items.length > st.limit ? 'block' : 'none';
+  more.textContent = 'Mostrar más (' + (items.length - st.limit) + ' restantes)';
+}
+
+async function openPack(key, title, backCatId, q){
+  document.getElementById('packTitle').textContent = title;
+  document.getElementById('packCount').textContent = 'Cargando modelos…';
+  document.getElementById('packList').innerHTML = '';
+  document.getElementById('packChips').innerHTML = '';
+  document.getElementById('packCrumbs').innerHTML = '';
+  document.getElementById('packNote').textContent = '';
+  document.getElementById('packMore').style.display = 'none';
+  gridView.style.display = 'none'; detailView.style.display = 'none'; packView.style.display = 'block';
+  window.scrollTo({top:0, behavior:'instant'});
+  try{
+    PK = preparePack(await loadPack(key));
+  }catch(e){
+    document.getElementById('packCount').textContent = 'No se pudieron cargar los modelos. Verificá que la carpeta "data" esté junto al index.html.';
+    return;
+  }
+  const nFolders = PK.nodes.reduce((a, x) => a + (x[3] === 0 ? 1 : 0), 0);
+  const startMode = (PK.files.length > 300 && nFolders >= 20) ? 'exp' : 'gal';
+  PK_STATE = { mode:startMode, cur:-1, q:q||'', limit:PAGE_SIZE, back:backCatId, chips:PK.chips||[] };
+  document.getElementById('packSearch').value = q || '';
+  const nf = PK.files.length;
+  document.getElementById('packCount').textContent = nf + ' modelo' + (nf===1?'':'s') + ' · se abren en Google Drive';
+  const chipsEl = document.getElementById('packChips');
+  (PK.chips || []).forEach(c => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = c[0];
+    b.addEventListener('click', () => { document.getElementById('packSearch').value = c[1]; PK_STATE.q = c[1]; PK_STATE.limit = PAGE_SIZE; renderPack(); });
+    chipsEl.appendChild(b);
+  });
+  renderPack();
+}
+
+function closePack(){
+  packView.style.display = 'none';
+  if(PK_STATE.back) openCategory(PK_STATE.back); else backToGrid();
+}
+
+document.getElementById('packBack').addEventListener('click', closePack);
+document.getElementById('packMore').addEventListener('click', () => { PK_STATE.limit += PAGE_SIZE; renderPack(); });
+document.getElementById('segGal').addEventListener('click', () => { PK_STATE.mode = 'gal'; PK_STATE.q = ''; document.getElementById('packSearch').value=''; PK_STATE.limit = PAGE_SIZE; renderPack(); });
+document.getElementById('segExp').addEventListener('click', () => { PK_STATE.mode = 'exp'; PK_STATE.q = ''; document.getElementById('packSearch').value=''; PK_STATE.cur = -1; PK_STATE.limit = PAGE_SIZE; renderPack(); });
+let packTimer = null;
+document.getElementById('packSearch').addEventListener('input', e => {
+  clearTimeout(packTimer);
+  packTimer = setTimeout(() => { PK_STATE.q = e.target.value; PK_STATE.limit = PAGE_SIZE; renderPack(); }, 180);
+});
+
+renderGrid('');
+</script>
+</body>
+</html>

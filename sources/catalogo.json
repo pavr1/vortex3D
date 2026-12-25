@@ -11,18 +11,38 @@
       "productos": [
         {
           "id": "lampara-litofania-foto",
-          "nombre": "Lámpara litofanía con foto",
-          "descripcion": "Panel con la foto del cliente sobre base con luz LED.",
+          "nombre": "Litofanía con foto (caja de luz)",
+          "descripcion": "Caja con la foto del cliente y luz LED, horizontal o vertical. Precios de Finanzas (2026-12-25), envío incluido. Los STL se generan por pedido con Claude o con generador-litofanias.netlify.app.",
           "source": "Vortex 3D",
           "referencia": null,
           "comercializable": "Sí",
           "destacado": true,
           "imagenes": [],
           "tamanos": [
-            { "tamano": "10x10 cm", "precio": 14500, "horas": "~4 h" },
-            { "tamano": "15x10 cm", "precio": 18500, "horas": "~6 h" },
-            { "tamano": "20x15 cm", "precio": 24500, "horas": "~10 h" },
-            { "tamano": "30x20 cm", "precio": 36000, "horas": "~17 h" }
+            {
+              "tamano": "P 10x15 cm, 2 litofanías, 9 cm de profundidad",
+              "precio": 23500
+            },
+            {
+              "tamano": "P 10x15 cm, 4 litofanías, 10 cm de profundidad",
+              "precio": 26000
+            },
+            {
+              "tamano": "M 13x18 cm, 2 litofanías, 9 cm de profundidad",
+              "precio": 26500
+            },
+            {
+              "tamano": "M 13x18 cm, 4 litofanías, 13 cm de profundidad",
+              "precio": 32000
+            },
+            {
+              "tamano": "L 15x20 cm, 2 litofanías, 9 cm de profundidad",
+              "precio": 29500
+            },
+            {
+              "tamano": "L 15x20 cm, 4 litofanías, 15 cm de profundidad",
+              "precio": 37000
+            }
           ]
         },
         {
@@ -35,7 +55,11 @@
           "destacado": false,
           "imagenes": [],
           "tamanos": [
-            { "tamano": "15 cm", "precio": 22500, "horas": "~11 h" }
+            {
+              "tamano": "15 cm",
+              "precio": 22500,
+              "horas": "~11 h"
+            }
           ]
         },
         {
@@ -48,7 +72,11 @@
           "destacado": false,
           "imagenes": [],
           "tamanos": [
-            { "tamano": "15 cm", "precio": 19500, "horas": "~15 h" }
+            {
+              "tamano": "15 cm",
+              "precio": 19500,
+              "horas": "~15 h"
+            }
           ]
         },
         {
@@ -61,10 +89,26 @@
           "destacado": false,
           "imagenes": [],
           "tamanos": [
-            { "tamano": "10 cm", "precio": 14500, "horas": "5 h" },
-            { "tamano": "15 cm", "precio": 18500, "horas": "14 h" },
-            { "tamano": "20 cm", "precio": 24500, "horas": "~25 h" },
-            { "tamano": "30 cm", "precio": 36000, "horas": "~60 h" }
+            {
+              "tamano": "10 cm",
+              "precio": 14500,
+              "horas": "5 h"
+            },
+            {
+              "tamano": "15 cm",
+              "precio": 18500,
+              "horas": "14 h"
+            },
+            {
+              "tamano": "20 cm",
+              "precio": 24500,
+              "horas": "~25 h"
+            },
+            {
+              "tamano": "30 cm",
+              "precio": 36000,
+              "horas": "~60 h"
+            }
           ]
         },
         {
@@ -77,10 +121,27 @@
           "destacado": false,
           "imagenes": [],
           "tamanos": [
-            { "tamano": "10 cm", "precio": 14500, "horas": "5 h" },
-            { "tamano": "15 cm", "precio": 19500, "horas": "~15 h" },
-            { "tamano": "20 cm", "precio": 24500, "horas": "~25 h" },
-            { "tamano": "30 cm", "precio": null, "horas": null, "nota": "Cotizar aparte, muy pesada para precio fijo" }
+            {
+              "tamano": "10 cm",
+              "precio": 14500,
+              "horas": "5 h"
+            },
+            {
+              "tamano": "15 cm",
+              "precio": 19500,
+              "horas": "~15 h"
+            },
+            {
+              "tamano": "20 cm",
+              "precio": 24500,
+              "horas": "~25 h"
+            },
+            {
+              "tamano": "30 cm",
+              "precio": null,
+              "horas": null,
+              "nota": "Cotizar aparte, muy pesada para precio fijo"
+            }
           ]
         }
       ]
