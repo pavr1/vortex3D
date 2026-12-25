@@ -34,6 +34,12 @@ services:
       API_KEY: ${API_KEY:-dev-only-key-change-me-0123456789}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-localhost:8080,127.0.0.1:8080}
       SEED_MODE: ${SEED_MODE:-if-empty}   # if-empty | always | off
+      SYNCER_URL: ${SYNCER_URL:-http://host.docker.internal:8082}   # catálogo que llena el Syncer; vacío = no sincronizar
+      FEED_INTERVAL: ${FEED_INTERVAL:-30s}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - mediacache:/cache               # fotos reducidas de los modelos del Syncer
     expose: ["8080"]                  # solo red interna: el público entra por fe
 
   fe:                                 # nginx: sirve la tienda y reenvía /api con la clave
@@ -49,3 +55,4 @@ services:
 
 volumes:
   dbdata:
+  mediacache:

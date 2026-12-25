@@ -1,8 +1,9 @@
 {
  "settings": {
-  "brand": "Vertex 3D",
+  "brand": "Vortex 3D",
   "whatsapp": "50661033136",
-  "free_shipping_min": 8000,
+  "free_shipping_min": 10000,
+  "shipping_fee": 4000,
   "currency": "CRC",
   "made_to_order_min_days": 4,
   "page_size": 24
@@ -1866,11 +1867,55 @@
   {
    "code": "vtx-02-001",
    "category": "litofanias",
-   "name": "Litofanía con tu foto 10x10 cm",
-   "title": null,
-   "description": "Panel de 10 x 10 cm con tu foto y luz LED, hecha a pedido.",
-   "size_label": "10 x 10 cm",
-   "price": 14500,
+   "name": "Litofanía con tu foto 10x15: 2 litofanías (caja 9 cm)",
+   "title": "2 litofanías 10x15",
+   "description": "Caja de 9 cm de profundidad con 2 litofanías de 10x15 cm con tu foto (horizontal o vertical) y luz LED adentro, hecha a pedido.",
+   "size_label": "2 litofanías 10x15 cm × 9 cm de profundidad",
+   "price": 23500,
+   "colors": [],
+   "facts": null,
+   "image": "img/lito-5.webp",
+   "images": [
+    "img/lito-5.webp"
+   ],
+   "illustrative": false,
+   "sellable": true,
+   "licence": "si",
+   "source": "Vortex 3D",
+   "source_ref": null,
+   "source_path": null,
+   "featured": true
+  },
+  {
+   "code": "vtx-02-002",
+   "category": "litofanias",
+   "name": "Litofanía con tu foto 10x15: 4 litofanías (caja 10 cm)",
+   "title": "4 litofanías 10x15",
+   "description": "Caja de 10 cm de profundidad con 4 litofanías de 10x15 cm con tu foto (horizontal o vertical) y luz LED adentro, hecha a pedido.",
+   "size_label": "4 litofanías 10x15 cm × 10 cm de profundidad",
+   "price": 26000,
+   "colors": [],
+   "facts": null,
+   "image": "img/lito-1.webp",
+   "images": [
+    "img/lito-1.webp"
+   ],
+   "illustrative": false,
+   "sellable": true,
+   "licence": "si",
+   "source": "Vortex 3D",
+   "source_ref": null,
+   "source_path": null,
+   "featured": false
+  },
+  {
+   "code": "vtx-02-007",
+   "category": "litofanias",
+   "name": "Litofanía con tu foto 13x18: 2 litofanías (caja 9 cm)",
+   "title": "2 litofanías 13x18",
+   "description": "Caja de 9 cm de profundidad con 2 litofanías de 13x18 cm con tu foto (horizontal o vertical) y luz LED adentro, hecha a pedido.",
+   "size_label": "2 litofanías 13x18 cm × 9 cm de profundidad",
+   "price": 26500,
    "colors": [],
    "facts": null,
    "image": "img/lito-5.webp",
@@ -1886,13 +1931,13 @@
    "featured": false
   },
   {
-   "code": "vtx-02-002",
+   "code": "vtx-02-008",
    "category": "litofanias",
-   "name": "Litofanía con tu foto 15x10 cm",
-   "title": null,
-   "description": "Panel de 15 x 10 cm con tu foto y luz LED, hecha a pedido.",
-   "size_label": "15 x 10 cm",
-   "price": 18500,
+   "name": "Litofanía con tu foto 13x18: 4 litofanías (caja 13 cm)",
+   "title": "4 litofanías 13x18",
+   "description": "Caja de 13 cm de profundidad con 4 litofanías de 13x18 cm con tu foto (horizontal o vertical) y luz LED adentro, hecha a pedido.",
+   "size_label": "4 litofanías 13x18 cm × 13 cm de profundidad",
+   "price": 32000,
    "colors": [],
    "facts": null,
    "image": "img/lito-1.webp",
@@ -1905,21 +1950,21 @@
    "source": "Vortex 3D",
    "source_ref": null,
    "source_path": null,
-   "featured": true
+   "featured": false
   },
   {
-   "code": "vtx-02-003",
+   "code": "vtx-02-009",
    "category": "litofanias",
-   "name": "Litofanía con tu foto 20x15 cm",
-   "title": null,
-   "description": "Panel de 20 x 15 cm con tu foto y luz LED, hecha a pedido.",
-   "size_label": "20 x 15 cm",
-   "price": 24500,
+   "name": "Litofanía con tu foto 15x20: 2 litofanías (caja 9 cm)",
+   "title": "2 litofanías 15x20",
+   "description": "Caja de 9 cm de profundidad con 2 litofanías de 15x20 cm con tu foto (horizontal o vertical) y luz LED adentro, hecha a pedido.",
+   "size_label": "2 litofanías 15x20 cm × 9 cm de profundidad",
+   "price": 29500,
    "colors": [],
    "facts": null,
-   "image": "img/lito-3.webp",
+   "image": "img/lito-5.webp",
    "images": [
-    "img/lito-3.webp"
+    "img/lito-5.webp"
    ],
    "illustrative": false,
    "sellable": true,
@@ -1930,18 +1975,18 @@
    "featured": false
   },
   {
-   "code": "vtx-02-004",
+   "code": "vtx-02-010",
    "category": "litofanias",
-   "name": "Litofanía con tu foto 30x20 cm",
-   "title": null,
-   "description": "Panel de 30 x 20 cm con tu foto y luz LED, hecha a pedido.",
-   "size_label": "30 x 20 cm",
-   "price": 36000,
+   "name": "Litofanía con tu foto 15x20: 4 litofanías (caja 15 cm)",
+   "title": "4 litofanías 15x20",
+   "description": "Caja de 15 cm de profundidad con 4 litofanías de 15x20 cm con tu foto (horizontal o vertical) y luz LED adentro, hecha a pedido.",
+   "size_label": "4 litofanías 15x20 cm × 15 cm de profundidad",
+   "price": 37000,
    "colors": [],
    "facts": null,
-   "image": "img/lito-2.webp",
+   "image": "img/lito-1.webp",
    "images": [
-    "img/lito-2.webp"
+    "img/lito-1.webp"
    ],
    "illustrative": false,
    "sellable": true,

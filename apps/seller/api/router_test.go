@@ -8,7 +8,7 @@ import (
 
 // La protección debe responder 403 antes de tocar la base de datos.
 func TestGuard(t *testing.T) {
-	h := newRouter(nil, "clave-de-prueba-123456", []string{"vortex.local"})
+	h := newRouter(nil, "clave-de-prueba-123456", []string{"vortex.local"}, nil)
 	call := func(path, key, origin string) int {
 		r := httptest.NewRequest("GET", path, nil)
 		if key != "" {

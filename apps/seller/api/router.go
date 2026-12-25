@@ -18,23 +18,28 @@ import (
 // la API responde 403. Si llega una cabecera Origin, además debe estar en ALLOWED_ORIGINS.
 const clientHeader = "X-Vortex-Client"
 
-type api struct{ store *be.Store }
+type api struct {
+	store *be.Store
+	media *be.MediaCache
+}
 
-func newRouter(store *be.Store, key string, origins []string) http.Handler {
-	a := &api{store: store}
+func newRouter(store *be.Store, key string, origins []string, media *be.MediaCache) http.Handler {
+	a := &api{store: store, media: media}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		if err := store.Ping(r.Context()); err != nil {
 			http.Error(w, "db", http.StatusServiceUnavailable)
 			return
 		}
-		w.Write([]byte("ok"))
+		w.Write([]byte("ok\nsyncer: " + feedStatus() + "\n"))
 	})
 	mux.HandleFunc("GET /api/v1/settings", a.settings)
 	mux.HandleFunc("GET /api/v1/categories", a.categories)
 	mux.HandleFunc("GET /api/v1/products", a.products)
 	mux.HandleFunc("GET /api/v1/products/{code}", a.product)
 	mux.HandleFunc("GET /api/v1/products/{code}/similar", a.similar)
+	mux.HandleFunc("GET /api/v1/facets", a.facets)
+	mux.HandleFunc("GET /api/v1/img/{code}", a.img)
 	mux.HandleFunc("POST /api/v1/quote", a.quote)
 	return chain(mux, recoverer, logger, security, guard(key, origins))
 }
@@ -165,8 +170,8 @@ func atoi(s string, def int) int {
 func (a *api) products(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	f := be.Filter{
-		Category: q.Get("category"), Q: q.Get("q"), Featured: q.Get("featured") == "1",
-		Sort: q.Get("sort"), Limit: atoi(q.Get("limit"), 20), Offset: atoi(q.Get("offset"), 0),
+		Category: q.Get("category"), Q: q.Get("q"), Featured: q.Get("featured") == "1", HasImage: q.Get("image") == "1",
+		Type: q.Get("type"), Tag: q.Get("tag"), Sort: q.Get("sort"), Limit: atoi(q.Get("limit"), 20), Offset: atoi(q.Get("offset"), 0),
 	}
 	items, total, err := a.store.Products(r.Context(), f)
 	if err != nil {
@@ -208,4 +213,23 @@ func (a *api) quote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, q)
+}
+
+func (a *api) facets(w http.ResponseWriter, r *http.Request) {
+	types, tags, err := a.store.Facets(r.Context(), r.URL.Query().Get("category"))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	w.Header().Set("Cache-Control", "public, max-age=60")
+	writeJSON(w, 200, map[string]any{"types": types, "tags": tags})
+}
+
+// img sirve la foto reducida de un modelo del Syncer (w=240|480|800), con caché en disco.
+func (a *api) img(w http.ResponseWriter, r *http.Request) {
+	if a.media == nil {
+		http.NotFound(w, r)
+		return
+	}
+	a.media.Serve(w, r, a.store, r.PathValue("code"), atoi(r.URL.Query().Get("w"), 480))
 }

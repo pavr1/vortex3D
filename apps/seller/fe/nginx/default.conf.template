@@ -1,6 +1,8 @@
 # nginx sirve el front end y reenvía /api al servicio api agregando la clave del UI.
 # Las variables ${API_KEY} y ${API_UPSTREAM} se rellenan al arrancar (plantilla de la imagen oficial).
 limit_req_zone $binary_remote_addr zone=vx_api:10m rate=20r/s;
+limit_req_zone $binary_remote_addr zone=vx_media:10m rate=200r/s;
+proxy_cache_path /var/cache/nginx/media levels=1:2 keys_zone=vx_media_cache:10m max_size=1g inactive=14d use_temp_path=off;
 
 server {
     listen 80;
@@ -27,6 +29,22 @@ server {
         proxy_read_timeout 15s;
         add_header X-Content-Type-Options "nosniff" always;
         add_header Cache-Control "no-store" always;
+    }
+
+    # Fotos de los modelos: la API las descarga, reduce y guarda; nginx las vuelve a guardar para servirlas sin molestarla.
+    location /media/ {
+        limit_req zone=vx_media burst=400 nodelay;
+        rewrite ^/media/([A-Za-z0-9-]+)$ /api/v1/img/$1 break;
+        proxy_pass ${API_UPSTREAM};
+        proxy_set_header X-Vortex-Client "${API_KEY}";
+        proxy_cache vx_media_cache;
+        proxy_cache_valid 200 14d;
+        proxy_cache_valid 404 5m;
+        proxy_cache_lock on;
+        proxy_read_timeout 30s;
+        proxy_ignore_headers Cache-Control;
+        add_header Cache-Control "public, max-age=604800" always;
+        add_header X-Content-Type-Options "nosniff" always;
     }
 
     location /img/ {

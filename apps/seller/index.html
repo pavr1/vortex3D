@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vortex Seller</title>
-<meta name="claude:search" content="Tienda de catálogo de llaveros impresos en 3D para clientes de Costa Rica. Se busca y filtra el catálogo, se arma un carrito con precio por cantidad y se envía el pedido por WhatsApp. Estilo morado y turquesa sobre fondo claro u oscuro. También conocida como Vortex Seller o Vertex 3D.">
+<meta name="claude:search" content="Tienda de catálogo de llaveros impresos en 3D para clientes de Costa Rica. Se busca y filtra el catálogo, se arma un carrito con precio por cantidad y se envía el pedido por WhatsApp. Estilo morado y turquesa sobre fondo claro u oscuro. También conocida como Vortex Seller o Vortex 3D.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -204,8 +204,8 @@ aside.drawer.open{transform:none}
 <header class="top">
   <img class="cover" src="Logo/Portada2.jpeg" alt="">
   <div class="header-top">
-    <a class="brand" href="#inicio" aria-label="Ir al inicio de Vertex 3D">
-      <img class="logo" src="Logo/Logo.jpeg" alt="Logo de Vertex 3D" width="56" height="56">
+    <a class="brand" href="#inicio" aria-label="Ir al inicio de Vortex 3D">
+      <img class="logo" src="Logo/Logo.jpeg" alt="Logo de Vortex 3D" width="56" height="56">
       <div><h1>Vortex 3D</h1><p>Todo el proyecto en la nube</p></div>
     </a>
     <div class="spacer"></div>
@@ -301,7 +301,7 @@ if (location.port === '8080') document.querySelectorAll('#tabs a').forEach(a => 
 </section>
 </main>
 
-<footer><div class="wrap">Vertex 3D · WhatsApp <span class="num">6103-3136</span> · ¿Tenés otra idea? Contamos con miles de modelos, escribinos.</div></footer>
+<footer><div class="wrap">Vortex 3D · WhatsApp <span class="num">6103-3136</span> · ¿Tenés otra idea? Contamos con miles de modelos, escribinos.</div></footer>
 
 <dialog id="dlg" aria-label="Detalle del llavero"></dialog>
 
@@ -376,7 +376,7 @@ function renderChips(){
 function message(){
   const n=nLL(), sub=subtotal();
   const lines=Object.entries(cart).map(([c,q])=>{const p=byCode[c];return `- ${q} x ${p.name} (${c}) = ${fmt(q*lineUnit(p,n))}`;});
-  let m='Hola Vertex 3D, quiero hacer este pedido:\n'+lines.join('\n')+`\n\nTotal: ${fmt(sub)}`;
+  let m='Hola Vortex 3D, quiero hacer este pedido:\n'+lines.join('\n')+`\n\nTotal: ${fmt(sub)}`;
   m+= sub>=FREE_SHIP?' (envío gratis)':' (más envío)';
   if(hasLito()) m+='\n\nLa litofanía es personalizada, te mando la foto por este chat.';
   if(who.trim()) m+='\nMi nombre: '+who.trim();

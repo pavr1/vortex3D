@@ -1,6 +1,6 @@
 {
  "name": "Vortex Seller",
- "description": "Customer store (customers see it as Vertex 3D): catalog of keychains and lithophanes with ordering through WhatsApp. Local only for now, no public link.",
+ "description": "Customer store (customers see it as Vortex 3D): catalog of keychains and lithophanes with ordering through WhatsApp. Local only for now, no public link.",
  "icon": "🛒",
  "entry": "apps/seller/index.html",
  "link": "http://localhost:8080"

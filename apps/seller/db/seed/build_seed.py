@@ -46,14 +46,14 @@ for x in json.loads((here / "catalogo-litofanias.json").read_text(encoding="utf-
     lamp = x["slug"].startswith("lamp")
     products.append({
         "code": x["code"], "category": "litofanias", "name": x["name"], "title": x.get("title"),
-        "description": ("Lámpara" if lamp else "Panel") + f" de {x['size']} con tu foto y luz LED, hecha a pedido.",
+        "description": x.get("description") or (("Lámpara" if lamp else "Panel") + f" de {x['size']} con tu foto y luz LED, hecha a pedido."),
         "size_label": x["size"], "price": x["price"], "colors": [], "facts": x.get("facts"),
-        "image": f"img/{x['slug']}.webp", "images": [f"img/{x['slug']}.webp"], "illustrative": bool(x.get("ilus")),
+        "image": f"img/{x.get('img', x['slug'])}.webp", "images": [f"img/{x.get('img', x['slug'])}.webp"], "illustrative": bool(x.get("ilus")),
         "sellable": True, "licence": "si", "source": "Vortex 3D", "source_ref": None, "source_path": None,
-        "featured": x["size"] == "15 x 10 cm"})
+        "featured": x["code"] == "vtx-02-001"})
 
 catalog = {
-  "settings": {"brand": "Vertex 3D", "whatsapp": "50661033136", "free_shipping_min": 8000, "currency": "CRC",
+  "settings": {"brand": "Vortex 3D", "whatsapp": "50661033136", "free_shipping_min": 10000, "shipping_fee": 4000, "currency": "CRC",
                "made_to_order_min_days": 4, "page_size": 24},
   "categories": [
     {"code": "01", "slug": "llaveros", "name": "Llaveros", "sort": 1,

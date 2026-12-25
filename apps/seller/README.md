@@ -1,4 +1,4 @@
-# Vortex Seller (la tienda la ven como "Vertex 3D")
+# Vortex Seller (la tienda la ven como "Vortex 3D")
 
 Catálogo dinámico: PostgreSQL con vectores + API REST en Go + tienda web. Todo corre con Docker Compose.
 
