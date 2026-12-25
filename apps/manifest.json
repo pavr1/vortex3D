@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-25",
- "totalBytes": 261851796,
- "fileCount": 728,
+ "totalBytes": 261433180,
+ "fileCount": 698,
  "apps": [
   {
    "id": "ideas",
@@ -18,22 +18,6 @@
    "icon": "../Logo/Vortex-Merger.svg",
    "entry": "apps/merger/index.html",
    "featured": true
-  },
-  {
-   "id": "seller",
-   "name": "Vortex Seller",
-   "description": "Customer store (customers see it as Vortex 3D): catalog of keychains and lithophanes with direct order registration in the app (contact number 8844-3317). Local only for now, no public link.",
-   "icon": "🛒",
-   "entry": null,
-   "link": "http://localhost:8080"
-  },
-  {
-   "id": "seller",
-   "name": "Vortex Seller",
-   "description": "Customer store (customers see it as Vortex 3D): catalog of keychains and lithophanes with direct order registration in the app (contact number 8844-3317). Local only for now, no public link.",
-   "icon": "🛒",
-   "entry": null,
-   "link": "http://localhost:8080"
   },
   {
    "id": "seller",
@@ -3714,14 +3698,14 @@
          "name": "order.go",
          "type": "file",
          "path": "apps/seller/be/order.go",
-         "size": 8958,
+         "size": 9133,
          "ext": "go"
         },
         {
          "name": "order_test.go",
          "type": "file",
          "path": "apps/seller/be/order_test.go",
-         "size": 4594,
+         "size": 4620,
          "ext": "go"
         },
         {
@@ -3945,7 +3929,7 @@
          "name": "app.js",
          "type": "file",
          "path": "apps/seller/fe/app.js",
-         "size": 59977,
+         "size": 60023,
          "ext": "js"
         },
         {
@@ -4522,7 +4506,7 @@
          "name": "precios.md",
          "type": "file",
          "path": "apps/seller/kb/precios.md",
-         "size": 790,
+         "size": 902,
          "ext": "md"
         },
         {
@@ -4543,7 +4527,7 @@
          "name": "tamanos.md",
          "type": "file",
          "path": "apps/seller/kb/tamanos.md",
-         "size": 738,
+         "size": 751,
          "ext": "md"
         },
         {
@@ -7751,16 +7735,6 @@
    "ext": ""
   },
   {
-   "path": "apps/seller/api/Dockerfile",
-   "size": 581,
-   "ext": ""
-  },
-  {
-   "path": "apps/seller/api/Dockerfile",
-   "size": 581,
-   "ext": ""
-  },
-  {
    "path": "apps/seller/api/chat.go",
    "size": 3723,
    "ext": "go"
@@ -7786,28 +7760,8 @@
    "ext": "go"
   },
   {
-   "path": "apps/seller/api/main.go",
-   "size": 6348,
-   "ext": "go"
-  },
-  {
-   "path": "apps/seller/api/main.go",
-   "size": 6348,
-   "ext": "go"
-  },
-  {
    "path": "apps/seller/api/orders.go",
    "size": 2604,
-   "ext": "go"
-  },
-  {
-   "path": "apps/seller/api/router.go",
-   "size": 7638,
-   "ext": "go"
-  },
-  {
-   "path": "apps/seller/api/router.go",
-   "size": 7638,
    "ext": "go"
   },
   {
@@ -7819,16 +7773,6 @@
    "path": "apps/seller/api/router_test.go",
    "size": 2596,
    "ext": "go"
-  },
-  {
-   "path": "apps/seller/app.json",
-   "size": 306,
-   "ext": "json"
-  },
-  {
-   "path": "apps/seller/app.json",
-   "size": 306,
-   "ext": "json"
   },
   {
    "path": "apps/seller/app.json",
@@ -7932,27 +7876,17 @@
   },
   {
    "path": "apps/seller/be/order.go",
-   "size": 8958,
+   "size": 9133,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/order_test.go",
-   "size": 4594,
+   "size": 4620,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/pricing.go",
    "size": 3500,
-   "ext": "go"
-  },
-  {
-   "path": "apps/seller/be/pricing_test.go",
-   "size": 3716,
-   "ext": "go"
-  },
-  {
-   "path": "apps/seller/be/pricing_test.go",
-   "size": 3716,
    "ext": "go"
   },
   {
@@ -7973,16 +7907,6 @@
   {
    "path": "apps/seller/be/sizes.go",
    "size": 2395,
-   "ext": "go"
-  },
-  {
-   "path": "apps/seller/be/store.go",
-   "size": 17928,
-   "ext": "go"
-  },
-  {
-   "path": "apps/seller/be/store.go",
-   "size": 17928,
    "ext": "go"
   },
   {
@@ -8036,38 +7960,8 @@
    "ext": "py"
   },
   {
-   "path": "apps/seller/db/seed/build_seed.py",
-   "size": 4331,
-   "ext": "py"
-  },
-  {
-   "path": "apps/seller/db/seed/build_seed.py",
-   "size": 4331,
-   "ext": "py"
-  },
-  {
    "path": "apps/seller/db/seed/catalog.json",
    "size": 55877,
-   "ext": "json"
-  },
-  {
-   "path": "apps/seller/db/seed/catalog.json",
-   "size": 55877,
-   "ext": "json"
-  },
-  {
-   "path": "apps/seller/db/seed/catalog.json",
-   "size": 55877,
-   "ext": "json"
-  },
-  {
-   "path": "apps/seller/db/seed/catalogo-litofanias.json",
-   "size": 3385,
-   "ext": "json"
-  },
-  {
-   "path": "apps/seller/db/seed/catalogo-litofanias.json",
-   "size": 3385,
    "ext": "json"
   },
   {
@@ -8091,16 +7985,6 @@
    "ext": "yml"
   },
   {
-   "path": "apps/seller/docker-compose.yml",
-   "size": 2509,
-   "ext": "yml"
-  },
-  {
-   "path": "apps/seller/docker-compose.yml",
-   "size": 2509,
-   "ext": "yml"
-  },
-  {
    "path": "apps/seller/docs/chat-agent.md",
    "size": 14434,
    "ext": "md"
@@ -8109,16 +7993,6 @@
    "path": "apps/seller/docs/requirements.md",
    "size": 12262,
    "ext": "md"
-  },
-  {
-   "path": "apps/seller/fe/Dockerfile",
-   "size": 329,
-   "ext": ""
-  },
-  {
-   "path": "apps/seller/fe/Dockerfile",
-   "size": 329,
-   "ext": ""
   },
   {
    "path": "apps/seller/fe/Dockerfile",
@@ -8137,17 +8011,7 @@
   },
   {
    "path": "apps/seller/fe/app.js",
-   "size": 59977,
-   "ext": "js"
-  },
-  {
-   "path": "apps/seller/fe/app.js",
-   "size": 59977,
-   "ext": "js"
-  },
-  {
-   "path": "apps/seller/fe/app.js",
-   "size": 59977,
+   "size": 60023,
    "ext": "js"
   },
   {
@@ -8501,26 +8365,6 @@
    "ext": "html"
   },
   {
-   "path": "apps/seller/fe/index.html",
-   "size": 37350,
-   "ext": "html"
-  },
-  {
-   "path": "apps/seller/fe/index.html",
-   "size": 37350,
-   "ext": "html"
-  },
-  {
-   "path": "apps/seller/fe/nginx/default.conf.template",
-   "size": 4070,
-   "ext": "template"
-  },
-  {
-   "path": "apps/seller/fe/nginx/default.conf.template",
-   "size": 4070,
-   "ext": "template"
-  },
-  {
    "path": "apps/seller/fe/nginx/default.conf.template",
    "size": 4070,
    "ext": "template"
@@ -8562,7 +8406,7 @@
   },
   {
    "path": "apps/seller/kb/precios.md",
-   "size": 790,
+   "size": 902,
    "ext": "md"
   },
   {
@@ -8577,7 +8421,7 @@
   },
   {
    "path": "apps/seller/kb/tamanos.md",
-   "size": 738,
+   "size": 751,
    "ext": "md"
   },
   {
@@ -8854,16 +8698,6 @@
    "path": "rules.md",
    "size": 11052,
    "ext": "md"
-  },
-  {
-   "path": "sources/catalogo.json",
-   "size": 5149,
-   "ext": "json"
-  },
-  {
-   "path": "sources/catalogo.json",
-   "size": 5149,
-   "ext": "json"
   },
   {
    "path": "sources/catalogo.json",
