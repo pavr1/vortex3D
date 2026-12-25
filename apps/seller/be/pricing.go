@@ -86,7 +86,13 @@ func buildQuote(items []QuoteItem, info map[string]priceItem, freeMin, shipFee i
 		unit := 0
 		name := p.Name
 		size := ""
-		if p.Sized {
+		if it.Code == LithoCode {
+			o, err := ParseLitho(it.Size)
+			if err != nil {
+				continue
+			}
+			unit, size, name = o.Price, o.Key(), o.Name()
+		} else if p.Sized {
 			z, err := findSize(sizes, it.Size)
 			if err != nil { // el pedido ya se validó en Store.Quote; esto solo protege al cálculo
 				continue

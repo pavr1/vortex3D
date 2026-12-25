@@ -159,12 +159,12 @@ function route(){
   if(c){
     qs('#catTitle').textContent=c===ALL?(term?`Resultados para “${term}”`:'Todo el catálogo'):c.name; qs('#q').value=term;
     const mto=c.made_to_order;
-    qs('#llTop').hidden=mto||!c.tiers.length; qs('#llTools').hidden=mto; qs('#litoTop').hidden=!mto; qs('#litoSteps').hidden=!mto;
+    qs('#llTop').hidden=mto||!c.tiers.length; qs('#llTools').hidden=mto; qs('#litoTop').hidden=!mto; qs('#litoSteps').hidden=!mto; qs('#cards').hidden=mto;
     qs('#tiers').innerHTML=tiersHTML(c);
     if(mto){
       qs('#litoNote').innerHTML=`<b class="t">Hecha a pedido con tu foto</b><span>${esc(c.notice||'')} Si la necesitás para una fecha especial, escribinos con tiempo.</span>`;
       document.querySelectorAll('[data-lead]').forEach(e=>e.textContent=`mínimo ${c.lead_days} días`);
-      buildGallery(c);
+      buildGallery(c); renderLito();
     } else {
       api('/facets?'+new URLSearchParams(c.slug?{category:c.slug}:{})).then(f=>{ if(cat===c){FACETS=f; renderChips();} }).catch(()=>{});
     }
@@ -299,7 +299,7 @@ function renderCart(){
   const codes=Object.keys(cart);
   qs('#cartCnt').textContent=count();
   qs('#lines').innerHTML=codes.length?codes.map(c=>{const p=P[kCode(c)]; if(!p) return '';const l=qLine(c);const zi=kSize(c)?sizeInfo(p,kSize(c)):null;
-    return `<div class="line">${p.image?`<img src="${esc(imgSrc(p,240))}" alt="" width="64" height="64" data-ph="m">`:ph0(p)}<div><h3>${esc(p.name)}${zi?` <small>(${esc(zi.label)} ${zi.cm} cm)</small>`:''}</h3><span class="code">${esc(kCode(c))}</span><span class="lp num">${l?`${cart[c]} × ${fmt(l.unit)} = ${fmt(l.total)}`:'Calculando…'}</span><div class="r"><span class="step"><button data-dec="${esc(c)}" aria-label="Quitar uno">−</button><span class="num">${cart[c]}</span><button data-inc="${esc(c)}" aria-label="Agregar uno">+</button></span><button class="rm" data-rm="${esc(c)}">Quitar</button></div></div></div>`}).join('')
+    return `<div class="line">${p.image?`<img src="${esc(imgSrc(p,240))}" alt="" width="64" height="64" data-ph="m">`:ph0(p)}<div><h3>${esc(l&&kCode(c)===LITHO.code?l.name:p.name)}${zi?` <small>(${esc(zi.label)} ${zi.cm} cm)</small>`:''}</h3><span class="code">${esc(kCode(c))}</span><span class="lp num">${l?`${cart[c]} × ${fmt(l.unit)} = ${fmt(l.total)}`:'Calculando…'}</span><div class="r"><span class="step"><button data-dec="${esc(c)}" aria-label="Quitar uno">−</button><span class="num">${cart[c]}</span><button data-inc="${esc(c)}" aria-label="Agregar uno">+</button></span><button class="rm" data-rm="${esc(c)}">Quitar</button></div></div></div>`}).join('')
     :'<p class="empty">Tu pedido está vacío. Agregá productos del catálogo.</p>';
   if(!codes.length){qs('#df').innerHTML=`<div class="msg">Escribinos al WhatsApp <span class="num">6103-3136</span> si querés algo que no está en el catálogo.</div>`;return;}
   if(quoteErr){qs('#df').innerHTML='<div class="warn">No pudimos calcular el precio ahora. Revisá tu conexión e intentá de nuevo.</div>';return;}
@@ -366,6 +366,176 @@ window.addEventListener('hashchange',route);
 if('IntersectionObserver' in window) new IntersectionObserver(es=>{if(es[0].isIntersecting&&cat&&!cat.made_to_order) loadPage(false);},{rootMargin:'600px'}).observe(qs('#more'));
 
 
+/* ---------- formulario de litofanías: foto, marco, caras y tamaño, con vista previa con luz ---------- */
+const LITHO={code:'vtx-02-001',shapes:null};
+const LZ={shape:'rect',size:'P',faces:2,orient:'v',qty:1,light:true,zoom:1,ox:0,oy:0,img:null,tone:null,quote:null};
+const lzShape=()=>LITHO.shapes.find(s=>s.id===LZ.shape)||LITHO.shapes[0];
+const lzKey=()=>{const s=lzShape();return `${s.id}.${LZ.size}.${LZ.faces}`+(s.orient?'.'+LZ.orient:'');};
+/* Medidas de la etiqueta ("13 x 18 cm" -> [13,18]; "16 cm" -> [16,16]); la orientación elegida decide cuál es el ancho. */
+function lzDims(){
+  const s=lzShape(), z=s.sizes.find(x=>x.key===LZ.size)||s.sizes[0];
+  const n=(z.label.match(/\d+/g)||['10']).map(Number); let a=n[0],b=n[1]||n[0];
+  const w=Math.min(a,b), h=Math.max(a,b);
+  return s.orient&&LZ.orient==='h'?[h,w]:[w,h];
+}
+async function lzLoad(){
+  if(LITHO.shapes) return;
+  const r=await api('/litho'); LITHO.shapes=r.shapes; LITHO.code=r.code;
+}
+function renderLito(){
+  const box=qs('#litoForm'); if(!box) return;
+  if(!LITHO.shapes){box.innerHTML='<p class="empty">Cargando…</p>'; lzLoad().then(renderLito).catch(()=>{box.innerHTML='<p class="empty">No pudimos cargar el formulario. Recargá la página.</p>';}); return;}
+  const s=lzShape(); if(!s.sizes.some(z=>z.key===LZ.size)) LZ.size='P';
+  box.innerHTML=`<div class="lz">
+  <div class="lz-form">
+    <fieldset><legend><b>1</b> Subí tu foto</legend>
+      <label class="lz-file"><input type="file" id="lzFile" accept="image/*"><span>${LZ.img?'Cambiar foto':'Elegir foto'}</span></label>
+      <p class="hint" style="margin:6px 0 0">${LZ.img?'Arrastrá la vista previa para encuadrar y usá el zoom.':'La foto se queda en tu dispositivo: después nos la mandás por WhatsApp. Mientras tanto ves un ejemplo.'}</p>
+      ${LZ.img?`<label class="hint lz-zoom">Zoom <input type="range" id="lzZoom" min="1" max="3" step="0.05" value="${LZ.zoom}"></label>`:''}
+    </fieldset>
+    <fieldset><legend><b>2</b> Elegí el marco</legend>
+      <div class="lz-opts" role="group" aria-label="Marco">${LITHO.shapes.map(x=>`<button type="button" class="szb" data-lz-shape="${esc(x.id)}" aria-pressed="${x.id===s.id}"><b>${esc(x.name)}</b></button>`).join('')}</div>
+      ${s.orient?`<div class="lz-opts" role="group" aria-label="Orientación" style="margin-top:8px"><button type="button" class="szb" data-lz-orient="v" aria-pressed="${LZ.orient==='v'}"><b>Vertical</b></button><button type="button" class="szb" data-lz-orient="h" aria-pressed="${LZ.orient==='h'}"><b>Horizontal</b></button></div>`:''}
+      ${s.id==='tematico'?'<p class="hint" style="margin:6px 0 0">Después de pedir, escribinos qué tema querés para el marco.</p>':''}
+    </fieldset>
+    <fieldset><legend><b>3</b> Cantidad de caras</legend>
+      <div class="lz-opts" role="group" aria-label="Caras">${[2,4].map(n=>`<button type="button" class="szb" data-lz-faces="${n}" aria-pressed="${LZ.faces===n}"><b>${n} caras</b><span>${n===2?'Caja con luz':'Lámpara con luz'}</span></button>`).join('')}</div>
+    </fieldset>
+    <fieldset><legend><b>4</b> Elegí el tamaño</legend>
+      <div class="lz-opts" role="group" aria-label="Tamaño">${s.sizes.map(z=>`<button type="button" class="szb" data-lz-size="${esc(z.key)}" aria-pressed="${z.key===LZ.size}"><b>${esc(z.label)}</b><em class="num">${fmt(s.prices[z.key][LZ.faces/2-1])}</em></button>`).join('')}</div>
+    </fieldset>
+  </div>
+  <div class="lz-side">
+    <div class="lz-stage"><canvas id="lzCanvas" width="720" height="460" aria-label="Vista previa de tu litofanía"></canvas></div>
+    <label class="lz-light"><input type="checkbox" id="lzLight" ${LZ.light?'checked':''}> Luz encendida</label>
+    <p class="hint" style="margin:0">Vista previa aproximada: el resultado real depende de tu foto.</p>
+    <div class="lz-total" id="lzTotal"></div>
+  </div></div>`;
+  lzDraw(); lzQuote();
+}
+/* ---- vista previa ---- */
+function lzPath(c,id,x,y,w,h){
+  c.beginPath();
+  const r=Math.min(w,h)*0.06;
+  if(id==='ovalo'||id==='circulo'){c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);}
+  else if(id==='corazon'){
+    const cx=x+w/2, t=y+h*0.30;
+    c.moveTo(cx,y+h);
+    c.bezierCurveTo(x-w*0.15,y+h*0.62,x+w*0.02,y,cx,t);
+    c.bezierCurveTo(x+w*0.98,y,x+w*1.15,y+h*0.62,cx,y+h);
+  }
+  else if(id==='arco'){const rr=w/2; c.moveTo(x,y+h); c.lineTo(x,y+rr); c.arc(x+rr,y+rr,rr,Math.PI,0); c.lineTo(x+w,y+h); c.closePath();}
+  else if(id==='hexagono'){const k=0.25; c.moveTo(x+w*k,y); c.lineTo(x+w*(1-k),y); c.lineTo(x+w,y+h/2); c.lineTo(x+w*(1-k),y+h); c.lineTo(x+w*k,y+h); c.lineTo(x,y+h/2); c.closePath();}
+  else {c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();}
+}
+function lzSample(){ /* foto de ejemplo cuando todavía no subió la suya */
+  const c=document.createElement('canvas'); c.width=480; c.height=480; const g=c.getContext('2d');
+  const sky=g.createLinearGradient(0,0,0,480); sky.addColorStop(0,'#2b2f6b'); sky.addColorStop(.55,'#d9806b'); sky.addColorStop(1,'#f3d49a'); g.fillStyle=sky; g.fillRect(0,0,480,480);
+  g.fillStyle='#fff3c4'; g.beginPath(); g.arc(330,190,60,0,7); g.fill();
+  g.fillStyle='#3a2c4f'; g.beginPath(); g.moveTo(0,480); g.lineTo(0,330); g.lineTo(120,250); g.lineTo(220,350); g.lineTo(330,270); g.lineTo(480,380); g.lineTo(480,480); g.fill();
+  g.fillStyle='#1d1530'; g.beginPath(); g.moveTo(0,480); g.lineTo(0,410); g.lineTo(160,370); g.lineTo(300,420); g.lineTo(480,390); g.lineTo(480,480); g.fill();
+  return c;
+}
+let lzSampleImg=null;
+/* Foto -> tono de litofanía (luz encendida: cálida y brillante; apagada: blanco con relieve) a la medida de un panel. */
+function lzTone(pw,ph){
+  const src=LZ.img||(lzSampleImg||(lzSampleImg=lzSample()));
+  const c=document.createElement('canvas'); c.width=pw; c.height=ph; const g=c.getContext('2d',{willReadFrequently:true});
+  const iw=src.width, ih=src.height, base=Math.max(pw/iw,ph/ih)*LZ.zoom, dw=iw*base, dh=ih*base;
+  const mx=Math.max(0,(dw-pw)/2), my=Math.max(0,(dh-ph)/2);
+  const ox=Math.max(-1,Math.min(1,LZ.ox)), oy=Math.max(-1,Math.min(1,LZ.oy));
+  g.fillStyle='#000'; g.fillRect(0,0,pw,ph);
+  g.drawImage(src,(pw-dw)/2+ox*mx,(ph-dh)/2+oy*my,dw,dh);
+  const d=g.getImageData(0,0,pw,ph), a=d.data;
+  for(let i=0;i<a.length;i+=4){
+    let l=(a[i]*0.299+a[i+1]*0.587+a[i+2]*0.114)/255;
+    l=Math.min(1,Math.max(0,(l-0.5)*1.25+0.52));   // contraste
+    if(LZ.light){const v=Math.pow(l,0.85); a[i]=Math.min(255,255*v*1.02+8); a[i+1]=Math.min(255,236*v+6); a[i+2]=Math.min(255,185*v);}
+    else{const v=238-(1-l)*70; a[i]=v; a[i+1]=v-3; a[i+2]=v-10;}
+  }
+  g.putImageData(d,0,0);
+  return c;
+}
+function lzDraw(){
+  const cv=qs('#lzCanvas'); if(!cv||!LITHO.shapes) return;
+  const g=cv.getContext('2d'), W=cv.width, H=cv.height, n=LZ.faces, s=lzShape(), [dw,dh]=lzDims();
+  const bg=g.createRadialGradient(W/2,H/2,40,W/2,H/2,W*0.7);
+  if(LZ.light){bg.addColorStop(0,'#2a2046'); bg.addColorStop(1,'#0d0a1c');} else {bg.addColorStop(0,'#cfc9dd'); bg.addColorStop(1,'#a9a2c0');}
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+  const gap=n>2?14:22, pad=34, cellW=(W-pad*2-gap*(n-1))/n, cellH=H-pad*2-26;
+  const k=Math.min(cellW/dw,cellH/dh), pw=Math.round(dw*k), ph=Math.round(dh*k);
+  const tone=lzTone(pw,ph); LZ.tone={pw,ph,x0:pad+(cellW-pw)/2,y0:pad+(cellH-ph)/2};
+  for(let i=0;i<n;i++){
+    const x=pad+i*(cellW+gap)+(cellW-pw)/2, y=pad+(cellH-ph)/2;
+    g.save();
+    if(LZ.light){g.shadowColor='rgba(255,205,120,.85)'; g.shadowBlur=46; g.fillStyle='#ffd88a'; lzPath(g,s.id,x,y,pw,ph); g.fill();}
+    else{g.shadowColor='rgba(40,30,70,.35)'; g.shadowBlur=18; g.shadowOffsetY=8; g.fillStyle='#e9e5ee'; lzPath(g,s.id,x,y,pw,ph); g.fill();}
+    g.restore(); g.save();
+    lzPath(g,s.id,x,y,pw,ph); g.clip(); g.drawImage(tone,x,y);
+    if(s.id==='curva'){const sh=g.createLinearGradient(x,0,x+pw,0); sh.addColorStop(0,'rgba(0,0,0,.35)'); sh.addColorStop(.25,'rgba(0,0,0,0)'); sh.addColorStop(.75,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(0,0,0,.35)'); g.fillStyle=sh; g.fillRect(x,y,pw,ph);}
+    g.restore();
+    g.save(); lzPath(g,s.id,x,y,pw,ph); g.lineWidth=s.id==='tematico'?9:5; g.strokeStyle=s.id==='tematico'?'#7a5cf0':(LZ.light?'#f6efe2':'#ffffff'); g.stroke();
+    if(s.id==='tematico'){lzPath(g,s.id,x+9,y+9,pw-18,ph-18); g.lineWidth=2; g.strokeStyle='#ffd88a'; g.stroke();}
+    g.restore();
+  }
+  g.fillStyle=LZ.light?'rgba(255,236,200,.85)':'rgba(40,30,70,.7)'; g.font='700 15px system-ui,sans-serif'; g.textAlign='center';
+  g.fillText(`${n} caras · ${lzShape().name.toLowerCase()} ${(lzShape().sizes.find(z=>z.key===LZ.size)||{}).label||''}`,W/2,H-16);
+}
+/* ---- total (lo calcula el servidor) ---- */
+let lzTimer=0, lzSeq=0;
+function lzQuote(){
+  const box=qs('#lzTotal'); if(!box) return;
+  const s=lzShape(), p=s.prices[LZ.size][LZ.faces/2-1];
+  box.innerHTML=`<div class="sum t"><span>Total a pagar</span><span class="num">${fmt(p*LZ.qty)}</span></div><div class="hint">Calculando envío…</div>`;
+  clearTimeout(lzTimer); const my=++lzSeq;
+  lzTimer=setTimeout(async()=>{
+    let q=null;
+    try{q=await api('/quote',{method:'POST',body:JSON.stringify({items:[{code:LITHO.code,qty:LZ.qty,size:lzKey()}]})});}catch(e){}
+    if(my!==lzSeq||!qs('#lzTotal')) return; LZ.quote=q;
+    const b=qs('#lzTotal'); if(!b) return;
+    if(!q){b.innerHTML='<div class="warn">No pudimos calcular el precio ahora. Intentá de nuevo.</div>'; return;}
+    const l=q.lines[0];
+    b.innerHTML=`<div class="sum"><span>${LZ.qty>1?LZ.qty+' × '+fmt(l.unit):'Litofanía'}</span><b class="num">${fmt(q.subtotal)}</b></div>
+      <div class="sum"><span>Envío</span><b class="num">${q.free_shipping?'Gratis':fmt(q.shipping_fee)}</b></div>
+      <div class="sum t"><span>Total a pagar</span><span class="num">${fmt(q.total)}</span></div>
+      <div class="lz-qty"><span class="step"><button type="button" data-lz-qty="-1" aria-label="Quitar uno">−</button><span class="num">${LZ.qty}</span><button type="button" data-lz-qty="1" aria-label="Agregar uno">+</button></span>
+      <button class="add" type="button" data-lz-add style="flex:1;padding:12px 14px">Agregar a mi pedido · ${fmt(q.subtotal)}</button></div>
+      <p class="hint" style="margin:8px 0 0">Hecha a pedido: mínimo ${q.lead_days||4} días. Después de pedir, mandanos tu foto por WhatsApp.</p>`;
+  },180);
+}
+function lzPhoto(file){
+  if(!file||!/^image\//.test(file.type)) return;
+  const fr=new FileReader();
+  fr.onload=()=>{const im=new Image(); im.onload=()=>{
+    const k=Math.min(1,900/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height); LZ.img=c; LZ.zoom=1; LZ.ox=0; LZ.oy=0; renderLito();
+  }; im.src=fr.result;};
+  fr.readAsDataURL(file);
+}
+(function lzEvents(){
+  const root=()=>qs('#litoForm');
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b||!root()||!root().contains(b)) return;
+    const d=b.dataset;
+    if(d.lzShape){LZ.shape=d.lzShape; renderLito();}
+    else if(d.lzOrient){LZ.orient=d.lzOrient; renderLito();}
+    else if(d.lzFaces){LZ.faces=Number(d.lzFaces); renderLito();}
+    else if(d.lzSize){LZ.size=d.lzSize; renderLito();}
+    else if(d.lzQty){LZ.qty=Math.max(1,Math.min(20,LZ.qty+Number(d.lzQty))); lzQuote();}
+    else if('lzAdd' in d){const k=LITHO.code+'|'+lzKey(); setQty(k,(cart[k]||0)+LZ.qty); cartOpen(true);}
+  });
+  document.addEventListener('change',e=>{
+    if(e.target.id==='lzFile') lzPhoto(e.target.files[0]);
+    else if(e.target.id==='lzLight'){LZ.light=e.target.checked; lzDraw();}
+  });
+  document.addEventListener('input',e=>{ if(e.target.id==='lzZoom'){LZ.zoom=Number(e.target.value); lzDraw();} });
+  let drag=null;
+  document.addEventListener('pointerdown',e=>{const cv=e.target.closest&&e.target.closest('#lzCanvas'); if(!cv||!LZ.img) return; drag={x:e.clientX,y:e.clientY,ox:LZ.ox,oy:LZ.oy}; cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);});
+  document.addEventListener('pointermove',e=>{if(!drag) return; const cv=qs('#lzCanvas'); if(!cv||!LZ.tone) return; const r=cv.getBoundingClientRect(), sc=cv.width/r.width;
+    LZ.ox=drag.ox-(e.clientX-drag.x)*sc/(LZ.tone.pw/2); LZ.oy=drag.oy-(e.clientY-drag.y)*sc/(LZ.tone.ph/2); LZ.ox=Math.max(-1,Math.min(1,LZ.ox)); LZ.oy=Math.max(-1,Math.min(1,LZ.oy)); lzDraw();});
+  document.addEventListener('pointerup',()=>{drag=null;});
+})();
+
 /* ---------- sides: modelos en los márgenes laterales (pantallas anchas) ---------- */
 function initSides(){
   const wide=window.matchMedia('(min-width:1500px)');
@@ -376,26 +546,61 @@ function initSides(){
   const L=mk('l','<h2>Modelos en tendencia</h2>');
   const R=mk('r','<h2>Modelos en tendencia</h2>');
   const card=p=>`<button class="sc" type="button" data-open="${esc(p.code)}" aria-label="Ver ${esc(p.name)}">${pic(p,240,'loading="lazy" width="240" height="240"')}<span><b>${esc(p.name)}</b><em class="num">${sized(p)?'desde ':''}${fmt(p.price)}</em></span></button>`;
-  let busy=false;
-  async function load(){
-    if(busy||!wide.matches||document.hidden) return; busy=true;
+  // Cada tarjeta (slot) cambia por su cuenta en un momento aleatorio (40-80 s), con fundido, sin repetir modelos visibles.
+  const slots=[];
+  [L,R].forEach(side=>{const sd=side.querySelector('.sd');for(let k=0;k<PER;k++){const e=document.createElement('div');e.className='slot off';sd.appendChild(e);slots.push({el:e,code:'',timer:0});}});
+  const reduce=()=>window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let pool=[], poolKey='', loadingPool=false;
+  const visible=()=>new Set(slots.map(x=>x.code).filter(Boolean));
+  async function refreshPool(force){
+    if(loadingPool) return; loadingPool=true;
     try{
       try{const st=await api('/settings');SET.sides_mode=st.sides_mode;SET.sides_category=st.sides_category;}catch(e){}
-      const sel=cfg(); const qp={sort:'random',limit:PER*2+2,image:1}; if(sel!=='any') qp.category=sel;
+      const sel=cfg();
+      if(sel!==poolKey){force=true;}
+      if(!force&&pool.length>=PER*2) return;
+      const qp={sort:'random',limit:60,image:1}; if(sel!=='any') qp.category=sel;
       const r=await api('/products?'+new URLSearchParams(qp));
       remember(r.items);
-      const seen=new Set(), items=r.items.filter(p=>p.price>0&&!seen.has(p.code)&&seen.add(p.code));
-      const parts=[items.slice(0,PER),items.slice(PER,PER*2)];
-      const boxes=[L.querySelector('.sd'),R.querySelector('.sd')];
-      boxes.forEach(b=>b.classList.add('off'));
-      setTimeout(()=>{boxes.forEach((b,i)=>{b.innerHTML=parts[i].map(card).join('');b.classList.remove('off');});},window.matchMedia('(prefers-reduced-motion:reduce)').matches?0:450);
-    }catch(e){} finally{busy=false;}
+      const seen=new Set();
+      pool=r.items.filter(p=>p.price>0&&!seen.has(p.code)&&seen.add(p.code));
+      if(sel!==poolKey){poolKey=sel; slots.forEach(x=>{x.code='';});}
+    }catch(e){} finally{loadingPool=false;}
   }
-  setInterval(load,SEC);
-  wide.addEventListener&&wide.addEventListener('change',load);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden) load();});
-  load();
+  function nextItem(){
+    const vis=visible(); const i=pool.findIndex(p=>!vis.has(p.code));
+    return i<0?null:pool.splice(i,1)[0];
+  }
+  function swap(slot,instant){
+    const p=nextItem(); if(!p){refreshPool(true);return;}
+    const put=()=>{slot.el.innerHTML=card(p);slot.code=p.code;slot.el.classList.remove('off');};
+    if(instant||reduce()||!slot.code){put();return;}
+    slot.el.classList.add('off'); setTimeout(put,450);
+  }
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  function schedule(slot,first){
+    clearTimeout(slot.timer);
+    slot.timer=setTimeout(async()=>{
+      if(wide.matches&&!document.hidden){
+        if(pool.length<PER*2) await refreshPool(false);
+        swap(slot);
+      }
+      schedule(slot,false);
+    },first?rnd(2000,60000):rnd(40000,80000));
+  }
+  async function start(){
+    await refreshPool(true);
+    slots.forEach(x=>{swap(x,true);});
+    slots.forEach(x=>schedule(x,true));
+  }
+  // si cambia la configuración en el Syncer, se recarga todo (se revisa cada 60 s)
+  setInterval(async()=>{ if(document.hidden) return; const before=poolKey; await refreshPool(false); if(poolKey!==before) slots.forEach(x=>swap(x,true)); },60000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!pool.length) refreshPool(true); });
+  start();
 }
+
+/* Header + marquesina fijos arriba: su alto va en --hdr para que filtros y sides queden debajo */
+(function(){const tb=document.getElementById('topbar');if(!tb)return;const set=()=>document.documentElement.style.setProperty('--hdr',tb.offsetHeight+'px');set();if(window.ResizeObserver)new ResizeObserver(set).observe(tb);window.addEventListener('resize',set);})();
 
 /* ---------- arranque ---------- */
 async function init(){
@@ -408,7 +613,7 @@ async function init(){
     // recuperar los modelos del carrito guardado (descarta los que ya no existen)
     await Promise.all([...new Set(Object.keys(cart).map(kCode))].map(async code=>{try{remember([await api('/products/'+encodeURIComponent(code))]);}catch(e){if(e.status===404) for(const k of Object.keys(cart)) if(kCode(k)===code) delete cart[k];}}));
     // carritos guardados antes de los tamaños: 'código' sin talla pasa a tamaño S si el modelo es por tamaño; talla desconocida pasa a S
-    for(const k of Object.keys(cart)){const p=P[kCode(k)]; if(!p) continue; const nk=keyOf(p,sized(p)&&p.sizes.some(z=>z.label===kSize(k))?kSize(k):''); if(nk!==k){cart[nk]=Math.min(99,(cart[nk]||0)+cart[k]); delete cart[k];}}
+    for(const k of Object.keys(cart)){const p=P[kCode(k)]; if(!p) continue; if(kCode(k)===LITHO.code){ if(!kSize(k)) delete cart[k]; continue; } const nk=keyOf(p,sized(p)&&p.sizes.some(z=>z.label===kSize(k))?kSize(k):''); if(nk!==k){cart[nk]=Math.min(99,(cart[nk]||0)+cart[k]); delete cart[k];}}
     save(); renderChips(); renderCart(); requestQuote();
     showModelsHero(); await Promise.all([buildCats(),buildMarquee()]); route(); initSides(); startModelsRefresh();
   }catch(e){

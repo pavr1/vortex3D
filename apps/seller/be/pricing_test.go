@@ -64,3 +64,23 @@ func TestFindSize(t *testing.T) {
 		t.Fatal("isSized")
 	}
 }
+
+func TestLitho(t *testing.T) {
+	cases := map[string]int{"rect.P.2": 23500, "rect.P.4.v": 26000, "corazon.M.4": 25000, "tematico.L.4.h": 39500, "hexagono.L.2": 26000}
+	for k, want := range cases {
+		o, err := ParseLitho(k)
+		if err != nil || o.Price != want {
+			t.Errorf("%s: got %+v err %v want %d", k, o, err, want)
+		}
+	}
+	for _, bad := range []string{"", "rect.P", "rect.X.2", "rect.P.3", "corazon.P.2.h", "nada.P.2"} {
+		if _, err := ParseLitho(bad); err == nil {
+			t.Errorf("%q debería fallar", bad)
+		}
+	}
+	info := map[string]priceItem{LithoCode: {Code: LithoCode, Name: "Lito", Category: "litofanias", MadeToOrder: true, LeadDays: 4}}
+	q := buildQuote([]QuoteItem{{LithoCode, 2, "circulo.M.2"}}, info, 10000, 4000, defaultSizes)
+	if q.Subtotal != 46000 || !q.FreeShipping || q.Lines[0].Size != "circulo.M.2" {
+		t.Fatalf("quote lito: %+v", q)
+	}
+}

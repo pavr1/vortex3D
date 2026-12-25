@@ -41,6 +41,7 @@ func newRouter(store *be.Store, key string, origins []string, media *be.MediaCac
 	mux.HandleFunc("GET /api/v1/facets", a.facets)
 	mux.HandleFunc("GET /api/v1/img/{code}", a.img)
 	mux.HandleFunc("POST /api/v1/quote", a.quote)
+	mux.HandleFunc("GET /api/v1/litho", a.litho)
 	return chain(mux, recoverer, logger, security, guard(key, origins))
 }
 
@@ -213,6 +214,12 @@ func (a *api) quote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, q)
+}
+
+// litho entrega el menú del formulario de litofanías (marcos, tamaños y precios por caras).
+func (a *api) litho(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, 200, map[string]any{"code": be.LithoCode, "shapes": be.LithoShapes})
 }
 
 func (a *api) facets(w http.ResponseWriter, r *http.Request) {

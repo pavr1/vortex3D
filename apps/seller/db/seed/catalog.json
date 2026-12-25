@@ -1867,11 +1867,11 @@
   {
    "code": "vtx-02-001",
    "category": "litofanias",
-   "name": "Litofanía con tu foto 10x15: 2 litofanías (caja 9 cm)",
-   "title": "2 litofanías 10x15",
-   "description": "Caja de 9 cm de profundidad con 2 litofanías de 10x15 cm con tu foto (horizontal o vertical) y luz LED adentro, hecha a pedido.",
-   "size_label": "2 litofanías 10x15 cm × 9 cm de profundidad",
-   "price": 23500,
+   "name": "Litofanía con tu foto",
+   "title": "Litofanía con tu foto",
+   "description": "Elegís el marco, las caras y el tamaño; hecha a pedido con luz LED.",
+   "size_label": null,
+   "price": 21000,
    "colors": [],
    "facts": null,
    "image": "img/lito-5.webp",
@@ -1901,7 +1901,7 @@
     "img/lito-1.webp"
    ],
    "illustrative": false,
-   "sellable": true,
+   "sellable": false,
    "licence": "si",
    "source": "Vortex 3D",
    "source_ref": null,
@@ -1923,7 +1923,7 @@
     "img/lito-5.webp"
    ],
    "illustrative": false,
-   "sellable": true,
+   "sellable": false,
    "licence": "si",
    "source": "Vortex 3D",
    "source_ref": null,
@@ -1945,7 +1945,7 @@
     "img/lito-1.webp"
    ],
    "illustrative": false,
-   "sellable": true,
+   "sellable": false,
    "licence": "si",
    "source": "Vortex 3D",
    "source_ref": null,
@@ -1967,7 +1967,7 @@
     "img/lito-5.webp"
    ],
    "illustrative": false,
-   "sellable": true,
+   "sellable": false,
    "licence": "si",
    "source": "Vortex 3D",
    "source_ref": null,
@@ -1989,7 +1989,7 @@
     "img/lito-1.webp"
    ],
    "illustrative": false,
-   "sellable": true,
+   "sellable": false,
    "licence": "si",
    "source": "Vortex 3D",
    "source_ref": null,
@@ -2015,7 +2015,7 @@
     "img/lamp-cil.webp"
    ],
    "illustrative": true,
-   "sellable": true,
+   "sellable": false,
    "licence": "si",
    "source": "Vortex 3D",
    "source_ref": null,
@@ -2041,7 +2041,7 @@
     "img/lamp-luna.webp"
    ],
    "illustrative": true,
-   "sellable": true,
+   "sellable": false,
    "licence": "si",
    "source": "Vortex 3D",
    "source_ref": null,

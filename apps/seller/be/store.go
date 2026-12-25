@@ -417,7 +417,13 @@ WHERE p.code = ANY($1) AND p.sellable AND p.active AND c.active`, codes)
 		if !ok {
 			return Quote{}, fmt.Errorf("modelo no disponible: %s", it.Code)
 		}
-		if p.Sized {
+		if it.Code == LithoCode {
+			o, err := ParseLitho(it.Size)
+			if err != nil {
+				return Quote{}, err
+			}
+			items[i].Size = o.Key()
+		} else if p.Sized {
 			z, err := findSize(sizes, it.Size)
 			if err != nil {
 				return Quote{}, err
