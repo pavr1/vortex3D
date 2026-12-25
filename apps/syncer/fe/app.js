@@ -1,8 +1,7 @@
-// Vortex Syncer UI. Chrome only (File System Access API). All text is inserted with textContent.
+// Vortex Syncer UI. All text is inserted with textContent.
 'use strict';
 
 const $ = (id) => document.getElementById(id);
-const IMG_EXT = /\.(jpe?g|png|webp|gif)$/i;
 
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -51,352 +50,312 @@ $('loginForm').addEventListener('submit', async (e) => {
 });
 $('logout').addEventListener('click', async () => { await api('POST', '/api/auth/logout'); showLogin(); });
 
-const TABS = { sync: ['Sync', renderSync], tree: ['Catalog', renderTree], licenses: ['Licenses', renderLicenses], settings: ['Settings', renderSettings] };
+const TABS = { sync: ['Sources & sync', renderSync], categories: ['Categories', renderCategories], catalog: ['Catalog', renderCatalog] };
 function show(name) {
   $('tabs').replaceChildren(...Object.entries(TABS).map(([k, [label]]) => h('button', { class: k === name ? 'on' : '', onclick: () => show(k) }, label)));
   for (const k of Object.keys(TABS)) $('tab-' + k).classList.toggle('hidden', k !== name);
   TABS[name][1]($('tab-' + name));
 }
 
-// ---------- local folder scan (File System Access API) ----------
-const state = { files: new Map(), manifest: null, plan: null, source: null };
+// Same idea as normKey on the server: lower case, no accents.
+const normTerm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const KINDS = { feed: 'Feed (JSON)', html: 'Web page (HTML)', blacknet3d: 'BlackNet3D', vyral: 'Vyral', metodo3d: 'Método 3D (90000stlfilespro)' };
+const LICENSES = ['Com', 'NotCom', 'NotSet'];
+const PRODUCT_TYPES = ['Llavero', 'Imán', 'Lámpara', 'Soporte', 'Articulado', 'Maceta', 'Figura'];
+let pollTimer = null;
 
-async function sha256(file) {
-  const buf = await file.arrayBuffer();   // whole file in memory: fine for typical STLs; see docs for the limit
-  const d = await crypto.subtle.digest('SHA-256', buf);
-  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+function licBadge(l) { return h('span', { class: 'badge ' + (l === 'Com' ? 'ok' : l === 'NotCom' ? 'bad' : 'warn') }, l); }
+
+// ---------- "Show in the store": which license states the public catalog exposes ----------
+async function renderShow(card) {
+  card.replaceChildren(h('p', { class: 'dim' }, 'Loading...'));
+  const st = await api('GET', '/api/admin/settings');
+  const boxes = LICENSES.map((l) => {
+    const cb = h('input', { type: 'checkbox', checked: !!st.show[l], onchange: async () => {
+      cb.disabled = true;
+      try { await api('PUT', '/api/admin/settings', { show: { [l]: cb.checked } }); } catch (err) { alert(err.message); }
+      renderShow(card);
+    } });
+    return h('label', { class: 'row', style: 'gap:6px;cursor:pointer' }, cb, licBadge(l), h('span', { class: 'dim' }, (st.counts[l] || 0).toLocaleString() + ' models'));
+  });
+  card.replaceChildren(h('h3', {}, 'Show in the store'),
+    h('p', { class: 'dim' }, 'Which license states the public catalog (/api/catalog) includes. Saved instantly. Models switched off by hand stay hidden whatever the license.'),
+    h('div', { class: 'row', style: 'gap:22px' }, boxes));
 }
 
-async function pool(items, limit, fn) {
-  let i = 0;
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (i < items.length) { const item = items[i++]; await fn(item); }
-  }));
-}
+// ---------- sources + sync ----------
+async function renderSync(root) {
+  root.replaceChildren(h('p', { class: 'dim' }, 'Loading...'));
+  const [sources, cats] = await Promise.all([api('GET', '/api/admin/sources'), api('GET', '/api/admin/categories')]);
 
-async function entries(dir) {
-  const out = [];
-  for await (const e of dir.values()) out.push(e);
-  return out.sort((a, b) => a.name.localeCompare(b.name));
-}
+  const form = h('form', { class: 'row', onsubmit: async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await api('POST', '/api/admin/sources', { name: f.name.value, url: f.url.value, kind: f.kind.value, description: f.description.value });
+      renderSync(root);
+    } catch (err) { alert(err.message); }
+  } },
+    h('input', { name: 'name', type: 'text', placeholder: 'Name', required: true }),
+    h('input', { name: 'url', type: 'url', placeholder: 'https://...', required: true, size: 40 }),
+    h('select', { name: 'kind', title: 'How the URL is read' }, Object.entries(KINDS).map(([k, label]) => h('option', { value: k }, label))),
+    h('input', { name: 'description', type: 'text', placeholder: 'Description' }),
+    h('button', { class: 'primary' }, 'Add source'));
 
-async function scanFolder(root, onStatus) {
-  state.files = new Map();
-  const jobs = [];
-  const manifest = { categories: [] };
-  for (const cat of await entries(root)) {
-    if (cat.kind !== 'directory') continue;
-    const mc = { slug: cat.name, models: [] };
-    for (const mod of await entries(cat)) {
-      if (mod.kind !== 'directory') continue;
-      const m = { folder: mod.name, info: null, infoHash: '', images: [], stl: null };
-      for (const f of await entries(mod)) {
-        if (f.kind !== 'file') continue;
-        const file = await f.getFile();
-        if (f.name.toLowerCase() === 'info.json') {
-          const text = await file.text();
-          try { m.info = JSON.parse(text); } catch { m.info = null; }
-          m.infoHash = await sha256(new Blob([text]));
-        } else if (IMG_EXT.test(f.name)) {
-          const ref = { name: f.name, sha256: '', size: file.size };
-          m.images.push(ref); jobs.push([ref, file]);
-        } else if (/\.stl$/i.test(f.name) && !m.stl) {
-          m.stl = { name: f.name, sha256: '', size: file.size }; jobs.push([m.stl, file]);
+  const picked = new Set();
+  const syncSel = h('button', { disabled: true, onclick: () => startSync(progress, () => renderSync(root), false, [...picked]) }, 'Sync selected (0)');
+  const refreshPick = () => { syncSel.textContent = 'Sync selected (' + picked.size + ')'; syncSel.disabled = !picked.size; };
+  const pickAll = h('input', { type: 'checkbox', title: 'Select all', onchange: (e) => {
+    picked.clear();
+    for (const s of sources) if (e.target.checked && s.enabled) picked.add(s.id);
+    document.querySelectorAll('input.srcpick').forEach((x) => { x.checked = picked.has(Number(x.dataset.id)); });
+    refreshPick();
+  } });
+  const rows = sources.map((s) => h('tr', { class: s.enabled ? '' : 'off' },
+    h('td', {}, (() => { const x = h('input', { type: 'checkbox', class: 'srcpick', disabled: !s.enabled, onchange: (e) => { if (e.target.checked) picked.add(s.id); else picked.delete(s.id); refreshPick(); } }); x.dataset.id = s.id; return x; })()),
+    h('td', {}, h('b', {}, s.id)),
+    h('td', {}, s.name, h('div', { class: 'dim' }, s.description)),
+    h('td', { class: 'dim' }, KINDS[s.kind] || s.kind),
+    h('td', {}, s.active + ' active', s.discontinued ? h('span', { class: 'badge bad' }, s.discontinued + ' discontinued') : '',
+      s.unmapped ? h('span', { class: 'badge warn' }, s.unmapped + ' without category') : ''),
+    h('td', { class: 'dim' }, s.lastError ? h('span', { class: 'err' }, s.lastError) : (s.lastSyncAt ? new Date(s.lastSyncAt).toLocaleString() : 'never')),
+    h('td', {}, h('button', { class: 'primary', disabled: !s.enabled, title: 'Sync only this source', onclick: () => startSync(progress, () => renderSync(root), false, [s.id]) }, 'Sync'),
+      h('button', { onclick: async () => { await api('PATCH', '/api/admin/sources/' + s.id, { enabled: !s.enabled }); renderSync(root); } }, s.enabled ? 'Disable' : 'Enable'),
+      h('button', { class: 'danger', onclick: async () => {
+        if (!confirm('Delete source "' + s.name + '" with all its models and mappings?')) return;
+        try { await api('DELETE', '/api/admin/sources/' + s.id); } catch (err) {
+          if (!/catalog/.test(err.message) || !confirm(err.message + '\n\nDelete them from the catalog too?')) { alert(err.message); return; }
+          await api('DELETE', '/api/admin/sources/' + s.id + '?force=1');
         }
-      }
-      mc.models.push(m);
-    }
-    manifest.categories.push(mc);
-  }
-  let done = 0;
-  await pool(jobs, 3, async ([ref, file]) => {
-    ref.sha256 = await sha256(file);
-    state.files.set(ref.sha256, file);
-    onStatus(`Hashing files… ${++done}/${jobs.length}`);
-  });
-  return manifest;
-}
+        renderSync(root);
+      } }, 'Delete'))));
 
+  const progress = h('div', { id: 'progress' });
+  const tree = h('div', { id: 'srctree' });
+  const syncBtn = h('button', { class: 'primary', onclick: () => startSync(progress, () => renderSync(root)) }, 'Sync all sources');
+  const promoteBtn = h('button', { onclick: async () => {
+    const r = await api('POST', '/api/admin/catalog/promote', {});
+    alert(r.added + ' models added to the catalog, ' + r.removed + ' discontinued models removed.');
+  } }, 'Update catalog (add new, remove discontinued)');
 
-// ---------- ZIP (made by the harvester, or any zip with category/model/ files) ----------
-async function readZip(file, onStatus) {
-  const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer);
-  let e = buf.length - 22;
-  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
-  if (e < 0) throw new Error('Not a valid zip file');
-  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
-  const dec = new TextDecoder(), out = [];
-  for (let i = 0; i < n; i++) {
-    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
-    const path = dec.decode(buf.subarray(p + 46, p + 46 + nl));
-    p += 46 + nl + xl + cl;
-    if (path.endsWith('/')) continue;
-    const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
-    let data = buf.subarray(start, start + csize);
-    if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-    else if (method !== 0) throw new Error('Unsupported zip compression in ' + path);
-    out.push({ path: path.replace(/^\.?\//, ''), data });
-    if (i % 50 === 0) onStatus(`Reading zip… ${i}/${n}`);
-  }
-  // find the category/model/ level: the common prefix before it (a single wrapper folder) is dropped
-  let parts = out.map((f) => f.path.split('/'));
-  while (parts.length && parts.every((q) => q.length > 3) && new Set(parts.map((q) => q[0])).size === 1) parts = parts.map((q) => q.slice(1));
-  state.files = new Map();
-  const cats = new Map(), jobs = [];
-  out.forEach((f, i) => {
-    const q = parts[i]; if (q.length !== 3) return;
-    const [cat, mod, name] = q;
-    if (!cats.has(cat)) cats.set(cat, new Map());
-    const mm = cats.get(cat);
-    if (!mm.has(mod)) mm.set(mod, { folder: mod, info: null, infoHash: '', images: [], stl: null });
-    const m = mm.get(mod), blob = new Blob([f.data]);
-    if (name.toLowerCase() === 'info.json') jobs.push(async () => {
-      const text = await blob.text();
-      try { m.info = JSON.parse(text); } catch { m.info = null; }
-      m.infoHash = await sha256(new Blob([text]));
-    });
-    else if (IMG_EXT.test(name)) { const ref = { name, sha256: '', size: blob.size }; m.images.push(ref); jobs.push(async () => { ref.sha256 = await sha256(blob); state.files.set(ref.sha256, blob); }); }
-    else if (/\.stl$/i.test(name) && !m.stl) { m.stl = { name, sha256: '', size: blob.size }; jobs.push(async () => { m.stl.sha256 = await sha256(blob); state.files.set(m.stl.sha256, blob); }); }
-  });
-  let done = 0;
-  await pool(jobs, 3, async (j) => { await j(); if (++done % 20 === 0) onStatus(`Hashing files… ${done}/${jobs.length}`); });
-  return { categories: [...cats].map(([slug, mm]) => ({ slug, models: [...mm.values()] })) };
-}
-
-// saved local folder handle lives in IndexedDB (a handle cannot be stored on the server)
-const idb = () => new Promise((res, rej) => {
-  const r = indexedDB.open('vortex-syncer', 1);
-  r.onupgradeneeded = () => r.result.createObjectStore('kv');
-  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-});
-async function idbGet(k) { const db = await idb(); return new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); }
-async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
-
-// ---------- Sync tab ----------
-function renderSync(root) {
-  const status = h('div', { class: 'dim' });
-  const planBox = h('div');
-  const setStatus = (t) => { status.textContent = t; };
-
-  async function loadPlan(manifest, plan) {
-    state.manifest = manifest; state.plan = plan;
-    renderPlan(planBox, setStatus);
-  }
-
-  async function fromFolder(handle) {
-    try {
-      setStatus('Scanning folder…');
-      const manifest = await scanFolder(handle, setStatus);
-      setStatus('Comparing with the server…');
-      await loadPlan(manifest, await api('POST', '/api/sync/plan', manifest));
-      setStatus('Review the plan below, then apply.');
-    } catch (err) { setStatus('Error: ' + err.message); }
-  }
-
-  const pick = h('button', { class: 'primary', onclick: async () => {
-    if (!window.showDirectoryPicker) { setStatus('This browser has no File System Access API. Use Chrome.'); return; }
-    let handle;
-    try { handle = await window.showDirectoryPicker({ mode: 'read' }); } catch { return; }
-    await fromFolder(handle);
-  } }, 'Select folder');
-
-  const zipIn = h('input', { type: 'file', accept: '.zip', class: 'hidden', onchange: async () => {
-    const f = zipIn.files[0]; zipIn.value = '';
-    if (!f) return;
-    try {
-      setStatus('Reading zip…');
-      const manifest = await readZip(f, setStatus);
-      if (!manifest.categories.length) { setStatus('The zip has no category/model/ folders.'); return; }
-      setStatus('Comparing with the server…');
-      await loadPlan(manifest, await api('POST', '/api/sync/plan', manifest));
-      setStatus('Review the plan below, then apply.');
-    } catch (err) { setStatus('Error: ' + err.message); }
-  } });
-  const zipBtn = h('button', { onclick: () => zipIn.click() }, 'Load zip');
-
-  const readBtn = h('button', { onclick: async () => {
-    try {
-      const { read_source: src } = await api('GET', '/api/admin/settings');
-      if (!src) { setStatus('No data source saved yet. Set one in Settings.'); return; }
-      if (src.type === 'url') {
-        setStatus('Reading data from the URL (downloading files)…');
-        const r = await api('POST', '/api/admin/sources/read', {});
-        await loadPlan(r.manifest, r.plan);
-        setStatus('Review the plan below, then apply.');
-      } else {
-        const handle = await idbGet('read_folder');
-        if (!handle) { setStatus('The saved folder is not available in this browser. Choose it again in Settings.'); return; }
-        if ((await handle.requestPermission({ mode: 'read' })) !== 'granted') { setStatus('Folder permission denied.'); return; }
-        await fromFolder(handle);
-      }
-    } catch (err) { setStatus('Error: ' + err.message); }
-  } }, 'Read data (saved source)');
+  const showCard = h('div', { class: 'card' });
+  renderShow(showCard);
 
   root.replaceChildren(
-    h('div', { class: 'card' },
-      h('div', { class: 'row' }, pick, zipBtn, zipIn, readBtn),
-      h('p', { class: 'dim' }, 'Select the root folder (category/model/ with info.json, images and an STL), load a zip with that structure (made in Settings → Data source), or read the saved data source. Nothing changes on the server until you apply the plan.'),
-      status),
-    planBox);
-  if (state.plan) renderPlan(planBox, setStatus);
+    showCard,
+    h('div', { class: 'card' }, h('h3', {}, 'Sources'),
+      h('p', { class: 'dim' }, 'The number on the left is the source code used in the Vortex Code (vtx<source>-<category:03d>-<number:03d>).'),
+      h('table', {}, h('tr', {}, h('th', {}, pickAll), h('th', {}, 'Code'), h('th', {}, 'Source'), h('th', {}, 'Kind'), h('th', {}, 'Models'), h('th', {}, 'Last sync'), h('th', {})), rows),
+      h('div', { style: 'margin-top:12px' }, form)),
+    h('div', { class: 'card' }, h('div', { class: 'row' }, syncBtn, syncSel, promoteBtn), progress),
+    tree);
+  for (const s of sources) tree.append(sourceBlock(s, cats));
+  // if a sync is already running (page reloaded), pick it up
+  const st = await api('GET', '/api/admin/sync/status');
+  if (st.running) startSync(progress, () => renderSync(root), true);
 }
 
-const ACTION_BADGE = { create: 'ok', update: 'warn', skip: '', error: 'bad' };
-
-function renderPlan(box, setStatus) {
-  const { plan } = state;
-  const s = plan.summary;
-  const deleteBoxes = plan.deletes.map((d) => ({ d, cb: h('input', { type: 'checkbox' }) }));
-  const bar = h('i'), barWrap = h('div', { class: 'bar hidden' }, bar);
-  const applicable = plan.models.some((m) => m.action === 'create' || m.action === 'update') || plan.deletes.length;
-
-  const apply = h('button', { class: 'primary', disabled: !applicable, onclick: async () => {
-    apply.disabled = true; barWrap.classList.remove('hidden');
-    try {
-      const blobs = plan.blobs;
-      let done = 0;
-      await pool(blobs, 4, async (sha) => {
-        const file = state.files.get(sha);
-        if (!file) throw new Error('A file to upload is no longer available; scan again.');
-        const res = await fetch('/api/sync/blobs/' + sha, { method: 'PUT', headers: { 'X-Requested-With': 'vortex' }, body: file, credentials: 'same-origin' });
-        if (!res.ok) throw new Error(`Upload of ${file.name} failed: ` + ((await res.json().catch(() => ({}))).error || res.status));
-        bar.style.width = `${Math.round((++done / blobs.length) * 90)}%`;
-        setStatus(`Uploading… ${done}/${blobs.length}`);
-      });
-      setStatus('Applying (processing images)…');
-      const result = await api('POST', '/api/sync/apply', { ...state.manifest, delete: deleteBoxes.filter((x) => x.cb.checked).map((x) => x.d) });
-      bar.style.width = '100%';
-      const failed = result.models.filter((m) => m.error);
-      setStatus(`Done. ${result.models.filter((m) => !m.error && m.action !== 'skip').length} applied, ${result.deleted} deleted, ${failed.length} failed.`);
-      box.replaceChildren(h('div', { class: 'card' }, failed.map((m) => h('div', { class: 'err' }, `${m.category}/${m.folder}: ${m.error}`))));
-      state.plan = null;
-    } catch (err) { setStatus('Error: ' + err.message); apply.disabled = false; }
-  } }, 'Apply plan');
-
-  const rows = plan.models.map((m) => h('tr', {},
-    h('td', {}, h('span', { class: 'badge ' + ACTION_BADGE[m.action] }, m.action)),
-    h('td', {}, `${m.category}/${m.folder}`, h('div', { class: 'dim' }, `${m.vortexCode || '(code will be assigned)'} · ${m.title}`)),
-    h('td', {}, m.license || '—', ' ', m.license ? h('span', { class: 'badge ' + (m.commercial ? 'ok' : 'warn') }, m.commercial ? 'commercial' : 'non-commercial') : null),
-    h('td', {}, m.errors.map((e) => h('div', { class: 'err' }, e)), m.warnings.map((w) => h('div', { class: 'dim' }, '⚠ ' + w)))));
-
-  box.replaceChildren(
-    h('div', { class: 'card' },
-      h('div', { class: 'row' },
-        h('span', { class: 'badge ok' }, `${s.Create} new`), h('span', { class: 'badge warn' }, `${s.Update} updated`),
-        h('span', { class: 'badge' }, `${s.Skip} unchanged`), h('span', { class: 'badge bad' }, `${s.Error} with errors`),
-        h('span', { class: 'badge bad' }, `${s.Delete} to delete`), h('span', { class: 'badge' }, `${plan.blobs.length} files to upload`)),
-      h('table', {}, h('thead', {}, h('tr', {}, ['Action', 'Model', 'License', 'Notes'].map((t) => h('th', {}, t)))), h('tbody', {}, rows))),
-    plan.deletes.length ? h('div', { class: 'card' },
-      h('h3', {}, 'No longer in the source (deleting needs your confirmation)'),
-      deleteBoxes.map(({ d, cb }) => h('label', { style: 'display:block' }, cb, ' ', d.folder ? `${d.category}/${d.folder}` : `Whole category ${d.category} and all its models`))) : null,
-    h('div', { class: 'row' }, apply), barWrap);
-}
-
-// ---------- Catalog (tree) tab ----------
-async function renderTree(root) {
-  root.replaceChildren(h('p', { class: 'dim' }, 'Loading…'));
-  let data;
-  try { data = await api('GET', '/api/admin/tree'); } catch (err) { root.replaceChildren(h('p', { class: 'err' }, err.message)); return; }
-  const toggle = (path, id, cur) => async (e) => { e.target.disabled = true; await api('PATCH', `/api/admin/${path}/${id}`, { enabled: !cur }); renderTree(root); };
-  let st = {};
-  try { st = await api('GET', '/api/admin/settings'); } catch { /* keep default */ }
-  const sd = st.sides || { mode: 'any' };
-  const sideMsg = h('span', { class: 'dim' });
-  const sideSel = h('select', { id: 'sidesSel' }, h('option', { value: 'any', selected: sd.mode !== 'category' }, 'Any (random from the whole catalog)'),
-    data.categories.filter((c) => c.models.some((m) => m.visible)).map((c) => h('option', { value: String(c.code), selected: sd.mode === 'category' && sd.category === c.code }, `${String(c.code).padStart(3, '0')} · ${c.title}`)));
-  sideSel.onchange = async () => {
-    try {
-      await api('PUT', '/api/admin/settings', { sides: sideSel.value === 'any' ? { mode: 'any' } : { mode: 'category', category: Number(sideSel.value) } });
-      sideMsg.textContent = 'Saved. The store picks it up within about 30 seconds.';
-    } catch (err) { sideMsg.textContent = 'Error: ' + err.message; }
+async function startSync(box, done, attach, ids) {
+  if (!attach) {
+    try { await api('POST', '/api/admin/sync', ids && ids.length ? { sourceIds: ids } : {}); } catch (err) { alert(err.message); return; }
+  }
+  clearInterval(pollTimer);
+  const tick = async () => {
+    const st = await api('GET', '/api/admin/sync/status');
+    box.replaceChildren(h('table', {}, h('tr', {}, h('th', {}, 'Source'), h('th', {}, 'State'), h('th', {}, 'Read'), h('th', {}, 'New'), h('th', {}, 'Back'), h('th', {}, 'Discontinued'), h('th', {}, 'No category')),
+      (st.sources || []).map((p) => h('tr', {}, h('td', {}, p.sourceId + ' ' + p.name),
+        h('td', {}, p.state === 'error' ? h('span', { class: 'err' }, p.error) : p.state), h('td', {}, p.fetched), h('td', {}, p.new),
+        h('td', {}, p.reactivated), h('td', {}, p.discontinued), h('td', {}, p.unmapped)))));
+    if (!st.running) { clearInterval(pollTimer); done(); }
   };
-  const sidesCard = h('div', { class: 'card' }, h('h3', {}, 'Sides in the store'),
-    h('p', { class: 'dim' }, 'The two side panels on wide screens show random models. Choose "Any" for the whole catalog, or one category.'),
-    h('div', { class: 'row' }, sideSel, sideMsg));
-  root.replaceChildren(sidesCard, ...(data.categories.length ? data.categories.map((c) => h('div', { class: 'card cat' },
-    h('h3', { class: c.enabled ? '' : 'off' }, `${String(c.code).padStart(3, '0')} · ${c.title}`, h('span', { class: 'dim' }, c.slug),
-      h('button', { onclick: toggle('categories', c.id, c.enabled) }, c.enabled ? 'Disable category' : 'Enable category')),
-    c.models.map((m) => h('div', { class: 'model' + (m.enabled ? '' : ' off') },
-      h('div', { class: 'thumbs' }, m.thumbs.slice(0, 3).map((u) => h('img', { src: u, alt: '', loading: 'lazy' }))),
-      h('div', {}, h('strong', {}, m.title), ' ', h('span', { class: 'dim' }, m.vortexCode), h('br'),
-        h('span', { class: 'badge ' + (m.commercial ? 'ok' : 'warn') }, m.commercial ? 'commercial' : 'non-commercial'), ' ',
-        m.license ? h('span', { class: 'badge' }, m.license) : null, ' ',
-        h('span', { class: 'badge ' + (m.visible ? 'ok' : '') }, m.visible ? 'visible' : 'hidden'),
-        m.warnings.map((w) => h('span', { class: 'badge bad', style: 'margin-left:4px' }, w))),
-      h('button', { onclick: toggle('models', m.id, m.enabled) }, m.enabled ? 'Disable' : 'Enable'))))) : [h('p', { class: 'dim' }, 'No models yet. Use the Sync tab.')]));
+  pollTimer = setInterval(() => tick().catch(() => {}), 1000);
+  tick();
 }
 
-// ---------- Licenses tab ----------
-async function renderLicenses(root) {
-  let data;
-  try { data = await api('GET', '/api/admin/licenses'); } catch (err) { root.replaceChildren(h('p', { class: 'err' }, err.message)); return; }
-  const code = h('input', { type: 'text', placeholder: 'Code (as in info.json)' });
-  const desc = h('input', { type: 'text', placeholder: 'Description' });
-  const com = h('select', {}, h('option', { value: 'true' }, 'Commercial'), h('option', { value: 'false' }, 'Non-commercial'));
-  const msg = h('div', { class: 'err' });
-  const unknown = [...new Set((state.plan?.models || []).filter((m) => m.license && m.warnings.some((w) => w.startsWith('unknown license'))).map((m) => m.license))];
-  root.replaceChildren(
-    h('div', { class: 'card' }, h('h3', {}, 'Add a license'),
-      unknown.length ? h('p', { class: 'dim' }, 'Unknown in the last plan: ', unknown.map((u) => h('button', { onclick: () => { code.value = u; } }, u))) : null,
-      h('div', { class: 'row' }, code, desc, com, h('button', { class: 'primary', onclick: async () => {
-        try { await api('POST', '/api/admin/licenses', { code: code.value, description: desc.value, commercial: com.value === 'true' }); renderLicenses(root); } catch (e) { msg.textContent = e.message; }
-      } }, 'Add')), msg),
-    h('div', { class: 'card' }, h('table', {}, h('thead', {}, h('tr', {}, ['Code', 'Description', 'Commercial'].map((t) => h('th', {}, t)))),
-      h('tbody', {}, data.licenses.map((l) => h('tr', {}, h('td', {}, l.code), h('td', {}, l.description),
-        h('td', {}, h('select', { onchange: async (e) => { await api('PUT', '/api/admin/licenses/' + encodeURIComponent(l.code), { description: l.description, commercial: e.target.value === 'true' }); } },
-          h('option', { value: 'true', selected: l.commercial }, 'Commercial'), h('option', { value: 'false', selected: !l.commercial }, 'Non-commercial'))))))),
-      data.licenses.length ? null : h('p', { class: 'dim' }, 'No licenses yet.')));
-}
-
-// ---------- Settings tab ----------
-async function renderSettings(root) {
-  let s;
-  try { s = await api('GET', '/api/admin/settings'); } catch (err) { root.replaceChildren(h('p', { class: 'err' }, err.message)); return; }
-  const msg = h('div', { class: 'dim' });
-  const nc = h('input', { type: 'checkbox', checked: s.show_non_commercial !== false, onchange: async () => {
-    await api('PUT', '/api/admin/settings', { show_non_commercial: nc.checked }); msg.textContent = 'Saved.';
-  } });
-
-  const src = s.read_source || { type: 'url', value: '' };
-  const type = h('select', {}, h('option', { value: 'url', selected: src.type === 'url' }, 'URL'), h('option', { value: 'folder', selected: src.type === 'folder' }, 'Local folder'));
-  const url = h('input', { type: 'url', placeholder: 'https://…', value: src.type === 'url' ? src.value : '' });
-  const folderName = h('span', { class: 'dim' }, src.type === 'folder' ? src.value : '');
-  let pendingHandle = null;
-  const chooseFolder = h('button', { onclick: async () => {
-    if (!window.showDirectoryPicker) { msg.textContent = 'Use Chrome for local folders.'; return; }
-    try { pendingHandle = await window.showDirectoryPicker({ mode: 'read' }); folderName.textContent = pendingHandle.name; } catch { /* cancelled */ }
-  } }, 'Choose folder');
-  const sync = () => { url.classList.toggle('hidden', type.value !== 'url'); chooseFolder.classList.toggle('hidden', type.value !== 'folder'); folderName.classList.toggle('hidden', type.value !== 'folder'); };
-  type.addEventListener('change', sync); sync();
-
-  const harvesterLink = h('a', { style: 'padding:8px 14px;border-radius:10px;text-decoration:none;cursor:grab;background:var(--grad);color:#fff;font-weight:700', title: 'Drag me to the bookmarks bar' }, '⚡ Vortex harvester');
-  const copyBtn = h('button', {}, 'Copy bookmarklet');
-  fetch('harvest.js').then((r) => r.text()).then((code) => {
-    const href = 'javascript:' + encodeURIComponent(code);
-    harvesterLink.setAttribute('href', href);
-    copyBtn.onclick = async () => { await navigator.clipboard.writeText(href); msg.textContent = 'Copied. Create a bookmark and paste it as its URL.'; };
+// source > categories > models; models are loaded when the source is opened.
+function sourceBlock(s, cats) {
+  const body = h('div', {});
+  const d = h('details', { class: 'card' }, h('summary', {}, h('b', {}, 'Source ' + s.id + ': ' + s.name)), body);
+  d.addEventListener('toggle', async () => {
+    if (!d.open || body.dataset.loaded) return;
+    body.dataset.loaded = '1';
+    body.append(h('p', { class: 'dim' }, 'Loading...'));
+    const [catList, models] = await Promise.all([api('GET', `/api/admin/sources/${s.id}/categories`), api('GET', `/api/admin/sources/${s.id}/models`)]);
+    const byCat = new Map();
+    for (const m of models) { if (!byCat.has(m.categoryKey)) byCat.set(m.categoryKey, []); byCat.get(m.categoryKey).push(m); }
+    const auto = h('button', { onclick: async () => {
+      const r = await api('POST', '/api/admin/category-map/auto', { sourceId: s.id });
+      alert(r.mapped + ' source categories mapped, ' + r.byName + ' models categorised by name, ' + r.unmapped + ' still without category.'); body.dataset.loaded = ''; body.replaceChildren(); d.open = false; d.open = true;
+    } }, 'Suggest categories by keywords (only for models without category)');
+    const ctx = { cats, selected: new Set(), refresh: () => {} };
+    const blocks = catList.map((c) => categoryBlock(s, c, byCat.get(c.key) || [], cats, ctx));
+    const found = h('span', { class: 'dim' });
+    const search = h('input', { type: 'search', placeholder: 'Search models of this source...', style: 'min-width:260px' });
+    const onlyUncat = h('input', { type: 'checkbox' });
+    let timer = null;
+    const applyFilter = () => {
+      const term = normTerm(search.value);
+      let n = 0; for (const b of blocks) n += b.setFilter(term, onlyUncat.checked);
+      found.textContent = (term || onlyUncat.checked) ? n + ' models match' : '';
+    };
+    search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(applyFilter, 300); });
+    onlyUncat.addEventListener('change', applyFilter);
+    // bulk assignment of a generic category to the selected models
+    const bulkSel = h('select', {}, h('option', { value: '' }, '— category —'), cats.map((g) => h('option', { value: g.id }, g.code + ' · ' + g.title)));
+    const bulkBtn = h('button', { class: 'primary', disabled: true }, 'Assign to selected (0)');
+    const clearBtn = h('button', { onclick: () => { ctx.selected.clear(); body.querySelectorAll('input.pick').forEach((x) => { x.checked = false; }); ctx.refresh(); } }, 'Clear selection');
+    const allBtn = h('button', { onclick: () => {
+      for (const b of blocks) for (const m of b.shownModels()) if (!m.inCatalog) ctx.selected.add(m.id);
+      body.querySelectorAll('input.pick').forEach((x) => { x.checked = ctx.selected.has(Number(x.dataset.id)); }); ctx.refresh();
+    } }, 'Select all shown');
+    ctx.refresh = () => { bulkBtn.textContent = 'Assign to selected (' + ctx.selected.size + ')'; bulkBtn.disabled = !ctx.selected.size || !bulkSel.value; };
+    bulkSel.addEventListener('change', ctx.refresh);
+    bulkBtn.addEventListener('click', async () => {
+      try {
+        const r = await api('POST', '/api/admin/models/categorize', { ids: [...ctx.selected], categoryId: Number(bulkSel.value) });
+        alert(r.updated + ' models assigned' + (r.refused ? ', ' + r.refused + ' refused (already in the catalog)' : '') + '.');
+        body.dataset.loaded = ''; body.replaceChildren(); d.open = false; d.open = true;
+      } catch (err) { alert(err.message); }
+    });
+    body.replaceChildren(h('div', { class: 'row' }, auto, search, found),
+      h('div', { class: 'row' }, h('label', {}, onlyUncat, ' Only without category'), allBtn, clearBtn, bulkSel, bulkBtn), ...blocks);
   });
+  return d;
+}
 
-  const save = h('button', { class: 'primary', onclick: async () => {
-    try {
-      let value;
-      if (type.value === 'url') value = url.value.trim();
-      else { if (pendingHandle) await idbSet('read_folder', pendingHandle); value = folderName.textContent; }
-      await api('PUT', '/api/admin/settings', { read_source: value ? { type: type.value, value } : null });
-      msg.textContent = 'Data source saved.';
-      if (type.value === 'url' && value) { window.open(value, '_blank'); msg.textContent = 'Data source saved. The site opened in a new tab: log in there, then run the harvester (below).'; }
-    } catch (err) { msg.textContent = 'Error: ' + err.message; }
-  } }, 'Save source');
+function categoryBlock(s, c, models, cats, ctx) {
+  const sel = h('select', { onchange: async (e) => {
+    if (!e.target.value) return;
+    try { await api('PUT', '/api/admin/category-map', { sourceId: s.id, key: c.key, categoryId: Number(e.target.value) }); } catch (err) { alert(err.message); }
+  } }, h('option', { value: '' }, c.categoryId ? '' : '— by model name / none —'),
+    cats.map((g) => h('option', { value: g.id, selected: g.id === c.categoryId }, g.code + ' · ' + g.title)));
+  const list = h('div', {});
+  let shown = [], limit = 100;
+  function renderList() {
+    const more = shown.length > limit ? h('button', { onclick: () => { limit += 100; renderList(); } }, 'Show more (' + (shown.length - limit) + ' left)') : '';
+    list.replaceChildren(...shown.slice(0, limit).map((m) => modelRow(m, ctx)), more);
+  }
+  shown = models;
+  const d = h('details', {}, h('summary', {}, c.name, ' ', h('span', { class: 'dim' }, c.models + ' models'),
+    c.new ? h('span', { class: 'badge ok' }, c.new + ' new') : '', c.discontinued ? h('span', { class: 'badge bad' }, c.discontinued + ' discontinued') : '',
+    c.unmapped ? h('span', { class: 'badge warn' }, c.unmapped + ' without category') : ''), h('div', { class: 'row' }, 'Generic category of the whole source category: ', sel), list);
+  d.addEventListener('toggle', () => { if (d.open && !list.dataset.done) { list.dataset.done = '1'; renderList(); } });
+  // Filter by a normalised search term (name or code); returns how many models match. Lists render 100 at a time.
+  d.setFilter = (term, onlyUncat) => {
+    const active = !!term || !!onlyUncat;
+    shown = active ? models.filter((m) => (!term || normTerm(m.name).includes(term) || (m.code || '').toLowerCase().includes(term)) && (!onlyUncat || !m.categoryId)) : models;
+    d.hidden = active && shown.length === 0;
+    limit = 100;
+    if (active) { d.open = shown.length > 0; list.dataset.done = '1'; renderList(); } else if (list.dataset.done) { renderList(); }
+    return shown.length;
+  };
+  d.shownModels = () => shown;
+  return d;
+}
 
-  root.replaceChildren(
-    h('div', { class: 'card' }, h('label', {}, nc, ' Show non-commercial models in the public catalog')),
-    h('div', { class: 'card' }, h('h3', {}, 'Data source for "Read data"'),
-      h('p', { class: 'dim' }, 'The site to read (a URL, read by the harvester after you log in) or a local folder this browser can read.'),
-      h('div', { class: 'row' }, type, url, chooseFolder, folderName, save)),
-    h('div', { class: 'card' }, h('h3', {}, 'Harvester (reads the site after you log in)'),
-      h('p', { class: 'dim' }, 'A page cannot read another site, so the reading runs inside the site you are logged in to. 1) Save the source: the site opens in a new tab and you log in. 2) Drag this button to your bookmarks bar (or use Copy) and click it on the page that lists the categories. 3) Pick categories, press Read, and it downloads a zip. 4) Back in Sync, use Load zip.'),
-      h('div', { class: 'row' }, harvesterLink, copyBtn)),
-    msg);
+function typeSelect(m, onChange) {
+  const opts = PRODUCT_TYPES.includes(m.productType) || !m.productType ? PRODUCT_TYPES : [...PRODUCT_TYPES, m.productType];
+  return h('select', { title: 'Product type (format)', onchange: async (e) => {
+    try { await api('PATCH', '/api/admin/models/' + m.id, { productType: e.target.value }); if (onChange) onChange(e.target.value); } catch (err) { alert(err.message); }
+  } }, h('option', { value: '' }, '— type —'), opts.map((t) => h('option', { value: t, selected: t === m.productType }, t)));
+}
+
+function modelRow(m, ctx) {
+  const lic = h('select', { onchange: async (e) => { try { await api('PATCH', '/api/admin/models/' + m.id, { license: e.target.value }); } catch (err) { alert(err.message); } } },
+    LICENSES.map((l) => h('option', { value: l, selected: l === m.license }, l)));
+  const en = h('input', { type: 'checkbox', checked: m.enabled, title: 'Enabled (manual; wins over the license)', onchange: async (e) => {
+    try { await api('PATCH', '/api/admin/models/' + m.id, { enabled: e.target.checked }); row.classList.toggle('off', !e.target.checked); } catch (err) { alert(err.message); e.target.checked = !e.target.checked; }
+  } });
+  const pick = h('input', { type: 'checkbox', class: 'pick', title: 'Select for bulk category', disabled: m.inCatalog, checked: !!(ctx && ctx.selected.has(m.id)), onchange: (e) => {
+    if (e.target.checked) ctx.selected.add(m.id); else ctx.selected.delete(m.id); ctx.refresh();
+  } });
+  pick.dataset.id = m.id;
+  const catSel = h('select', { title: m.inCatalog ? 'In the catalog: its code cannot change' : 'Generic category (set by hand: locked against keyword rules)', disabled: m.inCatalog, onchange: async (e) => {
+    if (!e.target.value) return;
+    try { await api('PATCH', '/api/admin/models/' + m.id, { categoryId: Number(e.target.value) }); } catch (err) { alert(err.message); }
+  } }, h('option', { value: '' }, '— category —'), ctx.cats.map((g) => h('option', { value: g.id, selected: g.id === m.categoryId }, g.code + ' · ' + g.title)));
+  const row = h('div', { class: 'model' + (m.enabled ? '' : ' off') + (m.new ? ' isnew' : '') + (m.status === 'discontinued' ? ' gone' : '') },
+    h('div', { class: 'row' }, pick, m.imageUrl ? h('img', { src: m.imageUrl, loading: 'lazy', width: 48, height: 48, referrerPolicy: 'no-referrer' }) : h('span', {})),
+    h('div', {}, h('b', {}, m.name), ' ', h('span', { class: 'dim' }, m.code || '(no code yet)'),
+      m.categoryTitle ? h('span', { class: 'badge' }, m.categoryTitle + (m.categoryLocked ? ' 🔒' : '')) : h('span', { class: 'badge warn' }, 'no category'),
+      (m.tags || []).map((t) => h('span', { class: 'badge' }, '#' + t)),
+      m.status === 'discontinued' ? h('span', { class: 'badge bad' }, 'Discontinued') : '', m.inCatalog ? h('span', { class: 'badge ok' }, 'in catalog') : '',
+      h('div', { class: 'dim' }, m.licenseEvidence, ' ', m.stlUrl ? h('a', { href: m.stlUrl, target: '_blank', rel: 'noopener noreferrer' }, 'STL link') : 'no STL link')),
+    h('div', { class: 'row' }, en, catSel, typeSelect(m), lic));
+  return row;
+}
+
+// ---------- generic categories ----------
+async function renderCategories(root) {
+  const cats = await api('GET', '/api/admin/categories');
+  const form = h('form', { class: 'row', onsubmit: async (e) => {
+    e.preventDefault();
+    try { await api('POST', '/api/admin/categories', { title: e.target.title.value }); renderCategories(root); } catch (err) { alert(err.message); }
+  } }, h('input', { name: 'title', type: 'text', placeholder: 'New generic category', required: true }), h('button', { class: 'primary' }, 'Create'));
+  root.replaceChildren(h('div', { class: 'card' }, h('h3', {}, 'Generic categories'),
+    h('p', { class: 'dim' }, 'Category = theme (fixed list). Its code is the middle part of the Vortex Code. The product type (Llavero, Lámpara...) and the tags are separate and never part of the code. Several source categories can map to one category.'),
+    h('table', {}, h('tr', {}, h('th', {}, 'Code'), h('th', {}, 'Title'), h('th', {}, 'Models numbered'), h('th', {}, 'Enabled')),
+      cats.map((c) => h('tr', { class: c.enabled ? '' : 'off' }, h('td', {}, c.code), h('td', {}, c.title), h('td', {}, c.models),
+        h('td', {}, h('input', { type: 'checkbox', checked: c.enabled, onchange: async (e) => { try { await api('PATCH', '/api/admin/categories/' + c.id, { enabled: e.target.checked }); e.target.closest('tr').classList.toggle('off', !e.target.checked); } catch (err) { alert(err.message); e.target.checked = !e.target.checked; } } }))))), h('div', { style: 'margin-top:12px' }, form)));
+}
+
+// ---------- catalog ----------
+// The catalog is big: the server filters, searches (ILIKE) and pages it; the UI only holds one page.
+async function renderCatalog(root) {
+  const st = { q: '', category: '', type: '', license: '', status: '', page: 1, pageSize: 50 };
+  const preview = h('img', { class: 'preview', referrerPolicy: 'no-referrer', alt: '' });
+  document.body.querySelectorAll('img.preview').forEach((x) => x.remove());
+  document.body.append(preview);
+  const body = h('tbody', {});
+  body.addEventListener('mouseover', (e) => { const i = e.target.closest('img.thumb'); if (!i) return; preview.src = i.src; preview.style.display = 'block'; });
+  body.addEventListener('mousemove', (e) => { if (preview.style.display !== 'block') return; const x = e.clientX + 24, y = Math.min(e.clientY - 20, window.innerHeight - 340); preview.style.left = (x + 320 > window.innerWidth ? e.clientX - 344 : x) + 'px'; preview.style.top = Math.max(8, y) + 'px'; });
+  body.addEventListener('mouseout', (e) => { if (e.target.closest('img.thumb')) preview.style.display = 'none'; });
+  const count = h('h3', {});
+  const pager = h('div', { class: 'row' });
+  const search = h('input', { type: 'search', placeholder: 'Search name, code, tag...', style: 'min-width:260px' });
+  const catSel = h('select', {});
+  const typeSel = h('select', {});
+  let timer = null;
+  search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { st.q = search.value; st.page = 1; load(); }, 300); });
+  catSel.addEventListener('change', () => { st.category = catSel.value; st.page = 1; load(); });
+  typeSel.addEventListener('change', () => { st.type = typeSel.value; st.page = 1; load(); });
+  const licSel = h('select', {}, h('option', { value: '' }, 'All licenses'), LICENSES.map((l) => h('option', { value: l }, l)));
+  const statusSel = h('select', {}, h('option', { value: '' }, 'Any status'), h('option', { value: 'active' }, 'Active'), h('option', { value: 'discontinued' }, 'Discontinued'));
+  const sizeSel = h('select', {}, [25, 50, 100].map((n) => h('option', { value: n, selected: n === 50 }, n + ' per page')));
+  licSel.addEventListener('change', () => { st.license = licSel.value; st.page = 1; load(); });
+  statusSel.addEventListener('change', () => { st.status = statusSel.value; st.page = 1; load(); });
+  sizeSel.addEventListener('change', () => { st.pageSize = Number(sizeSel.value); st.page = 1; load(); });
+  let filtersFilled = false;
+  async function load() {
+    const qs = new URLSearchParams({ q: st.q, category: st.category, type: st.type, license: st.license, status: st.status, page: st.page, pageSize: st.pageSize });
+    const d = await api('GET', '/api/admin/catalog?' + qs);
+    if (!filtersFilled) {
+      filtersFilled = true;
+      catSel.replaceChildren(h('option', { value: '' }, 'All categories'), ...d.categories.map((c) => h('option', { value: c.code }, c.code + ' · ' + c.title)));
+      typeSel.replaceChildren(h('option', { value: '' }, 'All types'), ...d.types.map((t) => h('option', { value: t }, t)));
+    }
+    const pages = Math.max(1, Math.ceil(d.total / d.pageSize));
+    count.textContent = 'Catalog (' + d.total + ' models' + (d.total ? ', showing ' + ((d.page - 1) * d.pageSize + 1) + '-' + Math.min(d.total, d.page * d.pageSize) : '') + ')';
+    pager.replaceChildren(
+      h('button', { disabled: d.page <= 1, onclick: () => { st.page--; load(); } }, '‹ Prev'),
+      h('span', { class: 'dim' }, ' page ' + d.page + ' of ' + pages + ' '),
+      h('button', { disabled: d.page >= pages, onclick: () => { st.page++; load(); } }, 'Next ›'));
+    body.replaceChildren(...d.rows.map((r) => h('tr', { class: (r.status === 'discontinued' ? 'gone ' : '') + (r.enabled && r.modelEnabled && r.categoryEnabled ? '' : 'off') },
+      h('td', {}, r.imageUrl ? h('img', { class: 'thumb', src: r.imageUrl, loading: 'lazy', width: 56, height: 56, referrerPolicy: 'no-referrer', style: 'border-radius:6px;object-fit:cover' }) : ''),
+      h('td', { class: 'code' }, r.code), h('td', {}, r.name), h('td', {}, r.category),
+      h('td', {}, r.productType || ''), h('td', {}, (r.tags || []).map((t) => h('span', { class: 'badge' }, '#' + t))), h('td', {}, r.source),
+      h('td', {}, licBadge(r.license)),
+      h('td', {}, r.visible ? h('span', { class: 'badge ok' }, 'On site') : h('span', { class: 'badge', title: 'Not shown on the public site' }, r.status === 'discontinued' ? 'Discontinued' : !(r.enabled && r.modelEnabled && r.categoryEnabled) ? 'Disabled' : 'License ' + r.license)),
+      h('td', { class: 'nowrap' }, r.stlUrl ? h('a', { class: 'btn', href: r.stlUrl, target: '_blank', rel: 'noopener noreferrer', download: '', title: 'Download the STL (the source site needs your login in this browser)' }, 'STL')
+        : h('button', { disabled: true, title: 'No STL link' }, 'STL'),
+        ' ', r.pageUrl ? h('a', { href: r.pageUrl, target: '_blank', rel: 'noopener noreferrer', title: 'Source page' }, 'Page') : ''),
+      h('td', {}, h('input', { type: 'checkbox', checked: r.enabled, onchange: (e) => api('PATCH', '/api/admin/catalog/' + encodeURIComponent(r.code), { enabled: e.target.checked }) })))));
+  }
+  root.replaceChildren(h('div', { class: 'card' }, count,
+    h('p', { class: 'dim' }, 'The site shows only models that are enabled (model, category and catalog row) with license Com; the enabled switches win over the license. The Site column says if it is public and why not; dimmed rows are disabled or discontinued.'),
+    h('div', { class: 'row' }, search, catSel, typeSel, licSel, statusSel, sizeSel), pager,
+    h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Code'), h('th', {}, 'Name'), h('th', {}, 'Category'), h('th', {}, 'Type'), h('th', {}, 'Tags'), h('th', {}, 'Source'), h('th', {}, 'License'), h('th', {}, 'Site'), h('th', {}, 'STL / Page'), h('th', {}, 'On'))), body)));
+  await load();
 }
 
 start();

@@ -1,6 +1,6 @@
 {
  "name": "Vortex Syncer",
- "description": "Syncs the local models folder (category/model with info.json, images and STL) with the server catalog, or reads the data from a URL. Needs its own backend: run docker compose up in apps/syncer (http://localhost:8082).",
+ "description": "Reads the model sources (URLs) concurrently, gives every model a Vortex Code (vtx<source>-<category:03d>-<number:03d>) and a license (Com / NotCom / NotSet), flags new and discontinued models, and updates the catalog (adds new, removes discontinued). Needs its own backend: run docker compose up in apps/syncer (http://localhost:8082).",
  "icon": "🔄",
  "entry": null,
  "link": "http://localhost:8082"

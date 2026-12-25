@@ -18,18 +18,7 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     add_header X-Frame-Options "DENY" always;
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'" always;
-
-    # STL and other uploads: streamed to the API, never buffered on disk by nginx.
-    location /api/sync/blobs/ {
-        client_max_body_size ${MAX_UPLOAD};
-        proxy_request_buffering off;
-        proxy_pass ${API_UPSTREAM};
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header Host $host;
-        proxy_read_timeout 600s;
-        proxy_send_timeout 600s;
-    }
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'" always;
 
     location = /api/auth/login {
         limit_req zone=vx_login burst=5 nodelay;
@@ -40,21 +29,12 @@ server {
 
     location /api/ {
         limit_req zone=vx_api burst=40 nodelay;
-        client_max_body_size 64m;       # sync plan/apply carry the whole manifest
+        client_max_body_size 1m;
         proxy_pass ${API_UPSTREAM};
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header Host $host;
-        proxy_read_timeout 600s;        # apply processes images, read-source downloads files
+        proxy_read_timeout 120s;
     }
-
-    # Public images from the shared volume (read-only). Names are content hashes, so caching is immutable.
-    location /images/ {
-        alias /app/storage/public/images/;
-        expires 365d;
-        add_header Cache-Control "public, immutable" always;
-        add_header X-Content-Type-Options "nosniff" always;
-    }
-    location ~ ^/(private|staging)/ { return 404; }   # never reachable (and only public/images is mounted by alias)
 
     location = /index.html { add_header Cache-Control "no-cache" always; }
     location = /app.js     { add_header Cache-Control "no-cache" always; }

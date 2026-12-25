@@ -12,6 +12,7 @@ FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build --chown=65532:65532 /cachedir /cache
 COPY --from=build /out/api /api
 COPY db/seed/catalog.json /seed/catalog.json
-ENV PORT=8080 SEED_FILE=/seed/catalog.json MEDIA_DIR=/cache
+COPY kb/ /kb/
+ENV PORT=8080 SEED_FILE=/seed/catalog.json KB_DIR=/kb MEDIA_DIR=/cache
 EXPOSE 8080
 ENTRYPOINT ["/api"]

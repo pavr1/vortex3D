@@ -113,6 +113,10 @@ func (a *App) logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) username(r *http.Request) (string, bool) {
+	// SOLO DESARROLLO / DEVELOPMENT ONLY: with AUTH_DISABLED=true every request counts as the dev admin.
+	if a.cfg.AuthDisabled {
+		return "dev", true
+	}
 	c, err := r.Cookie(cookieName)
 	if err != nil {
 		return "", false
@@ -163,6 +167,5 @@ func (a *App) seedAdmin(ctx context.Context) error {
 func (a *App) cleanSessions() {
 	for range time.Tick(time.Hour) {
 		a.pool.Exec(context.Background(), `DELETE FROM session WHERE expires_at < now()`)
-		a.store.cleanStaging(24 * time.Hour)
 	}
 }

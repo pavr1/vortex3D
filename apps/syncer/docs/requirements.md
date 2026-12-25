@@ -1,191 +1,71 @@
-# App: Syncer + Catalog (design v0.3)
+# App: Syncer + Catalog (design v0.4)
 
-Date: 2026-12-16. Location: `apps/syncer/` folder (shown in the main app's Apps tab). App docs: `apps/syncer/docs/`. Assumptions: Go backend, Postgres, nginx, Docker Compose.
+Date: 2026-12-24. Location: `apps/syncer/` (shown in the main app's Apps tab). Go backend, Postgres, nginx, Docker Compose.
+v0.4 replaces the v0.3 folder-upload design (local `category/model/` folders, image processing, private STL storage). The Syncer no longer copies files: it **reads sources (URLs)** and keeps metadata and links.
 
-## 1. Decisions made
+## 1. Decisions (Pablo, 2026-12-24)
 
-- Backend runs in a Docker container (Go). Files live in a server volume (bind mount), not in Git and not baked into the Docker image.
-- The DB stores only metadata and relative paths (`storage_key`). The backend builds the URLs.
-- All apps require login (single user: admin), except the **Seller** (public catalog).
-- The Syncer is an app inside `apps`, Chrome only (File System Access API).
-- Local structure: `category/model/` containing `info.json`, images (every image in the folder, as a list) and an STL.
-- Sync is keyed by **folder name** (category + model).
-- The category is defined by the **folder**.
-- Enable/disable on category and model are **independent** states: disabling a category does not change the state of its models.
-- A model can be enabled even if its category is disabled; it just won't be visible while the category is disabled.
-- Global setting: show or hide "non-commercial" models (shown for now).
-- Images are processed in the backend (WebP + thumbnail). Concurrency with goroutines.
-- `commercial` is **derived from the license** through a licenses table.
-- **Implemented (2026-12-18, branch `syncer-read-data`):** `docker-compose.yml`, `db/`, `api/` (Go), `fe/` (nginx + plain HTML/JS). Open `http://localhost:8082` after `docker compose up --build`. See `README.md` in the app folder.
-- Session method: **HttpOnly cookie** (random token, only its SHA-256 is stored in the `session` table, 12 h, `SameSite=Strict`). Every state-changing request must also send `X-Requested-With: vortex` (CSRF guard). 5 failed logins lock an IP for 15 min; nginx also rate-limits login.
-- Source of truth for the Vortex Code: **`info.json` wins.** A new category takes its code from its models' `vortexCode` (all models of a category must share the same CCC); a model without `vortexCode` gets the next free number in its category (the code is not written back to the folder). Needs Pablo's confirmation.
-- The API is a single Go module (`apps/syncer/api`), no `be/` split like Ideas, and no libvips: WebP is encoded in pure Go (`gen2brain/webp`, WASM, built with `-tags nodynamic` so the binary is static).
-- **Ideas** is a separate app (`apps/ideas/`) that shares this backend, Postgres and admin login; its table and API are documented in `apps/ideas/docs/requirements.md`, not here.
+- Step 1 of the Syncer = read the source URLs and generate the model documents/tables (the proof of concept in `sources/fuentes/`).
+- A **source** is a row: incremental code, URL, description (plus an adapter `kind`). The source code goes into every Vortex Code.
+- **Vortex Code**: `vtx<source>-<category:03d>-<number:03d>`: source without padding, category and number zero-padded to 3 digits. Example: `vtx1-001-001` and `vtx2-001-002`, `vtx12-030-105` (two sources, same category, number is consecutive **per category** across sources).
+- Source categories can repeat across sources. Models of the same generic category are mixed in one category; the source code tells where each came from.
+- **Generic categories = the THEME** of a model (what it represents), a **fixed list of 14**, codes 1..14 (seeded by `api/migrate.go`): 1 Animales, 2 Personajes y franquicias, 3 Videojuegos, 4 Películas y series, 5 Vehículos, 6 Hogar y decoración, 7 Utilidad y organización, 8 Iluminación, 9 Navidad, 10 Halloween y terror, 11 Deportes, 12 Fantasía y criaturas, 13 Juegos y juguetes, 14 Fan art y otros. The categories of each source are not copied: the editable mapping table (`category_map`) translates a source category to one of them (several source categories can map to one). Generic buckets such as "otros modelos" are categorised model by model from the name. The button "Suggest categories by keywords" (and every sync, for new models) applies the keyword rules in `api/classify.go`; what no rule recognises stays without category (no code) until mapped by hand.
+- **Product type = the FORMAT** of the piece (Llavero, Imán, Lámpara, Soporte, Articulado, Maceta, Figura, or empty). Separate attribute, detected from the name with keywords, editable by hand (`PATCH /api/admin/models/{id} {productType}`; a hand edit is kept by later syncs). **Tags = free labels** (the source category name and the franchise keyword when recognised). Neither type nor tags are part of the Vortex Code, which only uses the category. Example: a bee keychain = category Animales + type Llavero + tags `abejas`. The public API filters with `GET /api/catalog?category=<code or slug>&type=<type>`.
+- New code format applies to everything except **lithophanes** (customised in the app). Lamps etc. do carry it.
+- **Existence key** = (source, source category, model name). Found → keep its code. Not found → add it with the next number of its category.
+- **License field**: camelCase values: `Com` (the source explicitly allows selling), `NotCom` (the source explicitly forbids it), `NotSet` (nothing said, default); the feed may send them in any case, `_`/`-` ignored. **Brands and characters default to `NotCom`**: hidden from the site but always available on direct request.
+- The model's **STL URL** (as given by the source) is stored, so nothing has to be downloaded by hand. The image URL and the page URL are stored too. Nothing is downloaded or copied.
+- **Sync** reads all enabled sources concurrently (goroutines), compares by the existence key, and shows source > categories > models. **New models are highlighted; models that existed but are gone from the source are shown in red and become `Discontinued`** (never deleted; they come back to `active` if they reappear).
+- **Update catalog** button (one transaction): adds to the `catalog` table the active models that are not there and removes the rows whose model is `Discontinued`; everything else is untouched. Answer `{added, removed}`. The catalog table is the one used to load all categories and models.
+- **Enabled switches (manual)**: every model and every generic category has an `enabled` flag, edited by hand (checkbox in the UI; `PATCH /api/admin/models/{id} {enabled?, license?}`, `PATCH /api/admin/categories/{id} {enabled}`). A sync never changes it. **Enabled wins over the license**: a disabled model or category is never public, even if it is `Com` (e.g. Christmas models disabled from January). The license only matters among enabled items.
+- Public site: only catalog rows that are enabled, whose model is enabled and active, `Com`, in an enabled category. STL URLs are never public.
 
-## 2. Vortex Code
+## 2. Data model
 
-Format: `vtx-CCC-NNN` (example: `vtx-001-007`)
-- `CCC` = category code: sequential value generated by the DB (sequence).
-- `NNN` = model sequence number within the category.
-- Both use 3 digits, left-padded with zeros.
+`source`, `category` (generic; `code`, `last_number`), `category_map` (source + category key → generic category), `model` (one row per source model: source_category, name, category_id, model_number, `code`, license + evidence + `license_locked`, stl_url, image_url, page_url, status `active|discontinued`, `created_run`, `last_run`), `catalog` (code, model_id, enabled, added_at), `sync_run`. Tables are created by `api/migrate.go` on start; the first start on a v0.3 database replaces the old folder-upload tables (they only held test data). Login tables stay in `db/init/001_schema.sql`.
 
-The `model` table stores `category_code` and `model_number` as separate columns; queries concatenate `vtx-CCC-NNN`. 3-digit padding (up to 999 categories and 999 models per category). If that is ever exceeded, the number is not truncated (`vtx-001-1000` would still be valid).
+- A model whose source category is not mapped yet has **no code** (shown as "no category"). Mapping it (one by one, or "create generic categories for every unmapped one") hands out the numbers.
+- Re-mapping a category re-codes its models, and is refused if any of them is already in the catalog.
+- A manual license edit sets `license_locked`; later syncs keep it.
+- An empty answer from a source is treated as an error, so a broken source never discontinues everything.
+- Numbers are handed out after the rows are saved, category by category in ascending order, one short transaction each (no deadlock between sources sharing a category).
 
-```sql
--- expression for queries
-'vtx-' || lpad(category_code::text, 3, '0') || '-' || lpad(model_number::text, 3, '0')
-```
+## 3. Source adapters (`api/adapters.go`)
 
-`info.json` carries the Vortex Code; the backend splits and validates it (see section 7).
+- `feed`: any URL serving `{"models":[{category,name,ref,license,licenseEvidence,stlUrl,imageUrl,pageUrl}]}` (or a bare array). Used for sources that need a prepared feed.
+- `blacknet3d`: public catalog API (titles, categories, cover images; STL link = `/api/library/download/<id>`, needs the member login to open).
+- Pending adapters: Maestro 3D (member area; declares its own license per model), Método 3D (Drive links), Vyral (`https://www.vyralstlapp.site/`). They need an access decision from Pablo (login) before they can be read.
 
-## 3. Storage
+## 4. API
 
-```
-/app/storage/
-  public/images/{modelId}/{sha16}.webp          -> served by nginx at /images/
-  public/images/{modelId}/{sha16}_thumb.webp
-  private/stl/{modelId}/{name}.stl              -> API ONLY (requires login)
-  staging/{sha256}                              -> temporary sync blobs
-```
+Public: `GET /api/catalog`. Auth: `POST /api/auth/login|logout`, `GET /api/auth/me`. Admin (session + `X-Requested-With: vortex`):
+`GET/POST /api/admin/sources`, `PATCH /api/admin/sources/{id}`, `DELETE /api/admin/sources/{id}[?force=1]` (removes models, mappings and catalog rows; 409 if it has catalog rows and no `force`), `GET /api/admin/sources/{id}/categories|models`, `POST /api/admin/sync`, `GET /api/admin/sync/status`, `GET/POST /api/admin/categories`, `PUT /api/admin/category-map`, `POST /api/admin/category-map/auto`, `PATCH /api/admin/models/{id}`, `POST /api/admin/catalog/promote`, `GET /api/admin/catalog`, `PATCH /api/admin/catalog/{code}`.
 
-- Image file name = content hash: image changes are detected for free and `immutable` caching is safe.
-- **STL files do NOT go in a public folder.** The catalog is public; serving STLs through nginx without auth would make them downloadable by anyone, including non-commercial ones. Apps (Merger, etc.) request them from the API with a session.
+## 5. UI
 
-## 4. Data model (Postgres)
+Tabs: **Sources & sync** (sources table, "Sync all", live progress per source, then source > category > model tree with new = green, discontinued = red, license selector per model, generic-category selector per source category, "Update catalog (add new, remove discontinued)"), **Categories** (generic categories), **Catalog**.
 
-```sql
-admin_user(id, username unique, password_hash, created_at)
+## 5b. Big tables: paging, search, indexes
 
-license(
-  code pk,                    -- license code exactly as it appears in the json
-  description,
-  commercial bool not null,
-  created_at)
+- `GET /api/admin/catalog?q=&category=<code>&type=&license=&status=&page=&pageSize=` pages and filters on the **server** (`{rows, total, page, pageSize, categories, types}`; pageSize 25/50/100, max 200). The Catalog tab shows the image of each model (56 px thumbnail, lazy), a search box (debounce 300 ms), filters and prev/next.
+- Search = `LIKE '%text%'` on `model.name_key` (case and accents ignored, the term goes through `normKey`), the Vortex Code and the tags. `%`, `_` and `\` typed by the user are escaped.
+- Indexes (idempotent, in `api/migrate.go`): `pg_trgm` GIN indexes on `model.name_key`, `model.code`, `catalog.code`; btree on `model(status)`, `model(category_id)`, `model(product_type)`, `model(license)`, `catalog(model_id)`.
+- In the Sources tab a source's models are listed 100 per category ("Show more") and a search box filters them in the browser.
 
-category(
-  id, code int unique,        -- CCC of vtx-CCC-NNN (DB sequence)
-  slug unique,                -- folder name
-  title,
-  enabled bool default true,
-  created_at, updated_at)
+## 5c. Source kinds, manual categories, sync selection
 
-model(
-  id, category_id fk,
-  category_code int,          -- CCC (redundant with category.code, for fast queries)
-  model_number int,           -- NNN
-  folder_name,                -- unique(category_id, folder_name)
-  title, description,
-  license_code text,          -- NO foreign key: an unknown code must be storable (see below); joined with license
-  stl_source text,            -- the json "stl" field (informational reference)
-  extra jsonb,                -- new json fields without a table migration
-  info_hash text,
-  enabled bool default true,
-  created_at, updated_at,
-  unique(category_code, model_number))
+- **Kinds** (dropdown labels): `feed` Feed (JSON), `html` Web page (HTML), `blacknet3d` BlackNet3D, `vyral` Vyral. A `feed` URL that answers with a web page is rejected with "the URL returned a web page, not JSON (kind feed)". The kind of an existing source can be corrected with `PATCH /api/admin/sources/{id} {kind}` (the source code, its id, never changes).
+- **`vyral`**: reads the public page https://www.vyralstlapp.site/, finds its JS bundle and extracts the packs it embeds (`{id:"stl-...",title,imageUrl,fileCount,description,externalUrl}`): 181 entries, each one a Google Drive **folder** (stlUrl = the folder, pageUrl = the site; 4 entries have no link). Category of the source = "Vyral packs"; the generic category comes from the keyword rules on the title; brand / character titles are `NotCom`. No login, nothing downloaded. Limit: if the site changes its bundle the adapter reports it instead of returning an empty list.
+- **`html`** (generic web page): takes the links of the HTML the server sends that point to Google Drive folders/files, Mega, Dropbox, MediaFire or `.stl/.zip/.3mf/.rar/.7z/.obj` files. Name = link text (or title/alt/file name); image = the `<img>` inside the link or right before it; source category = nearest heading (h1-h4) above. Limits: no JavaScript is run (a page drawn by JS, like Vyral's, gives "no model links found"), no pagination, no login.
+- **BlackNet3D has no description** (its catalog API only gives id, job code, title, category, image, publication date and `is_free`; no per-model endpoint), so the categories of its "otros modelos" cannot come from a description: they come from the model name (`api/classify.go`).
+- **Manual category per model**: `PATCH /api/admin/models/{id} {categoryId}` and `POST /api/admin/models/categorize {ids, categoryId}` give the model a new number in that category (its code changes) and set `category_locked`: syncs, keyword rules and category maps never change it. Refused (409 / `refused` count) for models already in the catalog. UI (Sources tab, each model row): a category selector, a checkbox, "Select all shown", a category selector + "Assign to selected (n)", and the filter "Only without category".
+- **Sync selection**: checkbox per source + "Sync selected", a "Sync" button per source and "Sync all sources" (`POST /api/admin/sync {sourceIds}`); the progress table only lists the sources being synced.
 
-model_image(id, model_id fk, position int, sha256, storage_key, thumb_key, is_cover)
+## 6. Open items
 
-model_file(id, model_id fk, kind text, filename, sha256, size_bytes, storage_key)  -- kind='stl'
-
-setting(key pk, value jsonb)   -- e.g. show_non_commercial = true
-```
-
-- A model's `commercial` value = `license.commercial` (join; not duplicated).
-- **Unknown license:** if the json has a code that is not in `license`, the sync reports it, the model is treated as **non-commercial** for safety, and the Syncer offers to add the code (description + commercial yes/no). Once added, the model updates on its own.
-- No `model_file` row with kind=stl: the UI flags the model as "no STL", highlighted for review and re-sync.
-- Public visibility: `model.enabled AND category.enabled AND (license.commercial OR setting.show_non_commercial)`.
-
-## 5. info.json (provisional, will change)
-
-```json
-{
-  "vortexCode": "vtx-001-007",
-  "category": "Category title",
-  "title": "...",
-  "description": "...",
-  "license": "CODE",
-  "stl": "local/path/model.stl"
-}
-```
-
-Unknown fields are stored in `model.extra`.
-
-## 6. API
-
-Public (no auth):
-- `GET /api/catalog` visible categories and models, with thumbnail URLs.
-- `GET /api/catalog/models/{id}` detail, with image URLs.
-- `GET /images/...` static, served by nginx.
-
-Auth:
-- `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`. Password hashed with argon2/bcrypt; initial admin from environment variables/seed.
-
-Admin (requires session):
-- `POST /api/sync/plan` manifest -> plan.
-- `PUT /api/sync/blobs/{sha256}` upload a file to staging (idempotent).
-- `POST /api/sync/apply` apply the confirmed plan. Body: the manifest plus `delete: [{category, folder}]` (`folder` empty = whole category). The server recomputes the plan and only deletes what is a delete candidate and was confirmed. Models are applied one transaction each; one failing model does not stop the others.
-- `POST /api/admin/sources/read` `{url?}` Read data from a URL (or the saved source): downloads the files into staging and returns `{manifest, plan}`.
-- `GET /api/admin/tree` categories, models, state, commercial flag, missing items.
-- `PATCH /api/admin/categories/{id}` and `PATCH /api/admin/models/{id}` (enabled).
-- `GET/POST/PUT /api/admin/licenses` licenses table.
-- `GET/PUT /api/admin/settings`.
-- `GET /api/files/stl/{modelId}` STL download (session).
-
-## 7. Sync flow
-
-1. The admin picks the root folder (`showDirectoryPicker`).
-2. The browser walks `category/model/`, reads `info.json`, lists images and STL, computes sha256 (limited concurrency) and builds the **manifest**.
-3. `POST /sync/plan`: the backend compares against the DB. Per model it returns:
-   - `skip` (info_hash, images and STL all unchanged)
-   - `create` / `update` (with the hashes of missing files)
-   - `delete_candidate` (exists in the DB, no longer in the folder)
-   - Warnings: unknown license, invalid or duplicate Vortex Code, no image, no STL.
-4. The Syncer shows the summary. **Deletions require explicit confirmation.**
-5. It uploads only the missing files to `staging` (3-4 in parallel, progress bar, resumable thanks to hashes).
-6. `POST /sync/apply`: DB transaction; processes images (WebP + thumbnail) with a worker pool; moves files to their final location; after the commit, deletes replaced or removed files from the volume (previous image, previous STL, folders of deleted models).
-7. Periodic cleanup of `staging`.
-
-Rules: a changed or removed image deletes the previous one from the volume (write the new file before deleting the old one). A model that is no longer in the folder but still in the DB can be deleted from the DB (with confirmation).
-
-Vortex Code validations in the plan:
-- Format `vtx-CCC-NNN`.
-- `(CCC, NNN)` unique.
-- The models' `CCC` must match their category's code (see the open item about the source of truth for the code).
-
-## 8. Syncer UI
-
-- "Select folder" button, Category > Models tree.
-- Per model: thumbnails, title, code, license, **commercial / non-commercial check**, warnings ("no STL", "no image", "unknown license").
-- Enable/disable toggles per model and per category (independent).
-- Plan preview before applying (new / updated / unchanged / to delete).
-- Licenses table management (code, description, commercial).
-- Settings: show non-commercial models yes/no.
-- **Read data** option (decided 2026-12-18): the user assigns a **data source**, either a **URL** the backend can reach or a **local folder**, and the Syncer reads the data from it. It loads the categories and their models (images + `info.json`) following the same `category/model/` structure, then shows the usual plan preview before applying. The source is saved so it can be re-read later.
-  - **URL source** (defined 2026-12-18): the URL serves an `index.json` with the same shape as the browser manifest but with file URLs: `{"categories":[{"slug","models":[{"folder","info":{...} | "infoUrl":"...","images":[{"name","url"}],"stl":{"name","url"}}]}]}`. Relative URLs resolve against the index URL. The backend downloads every file into staging (4 in parallel, hashing on the way), so the plan shows no files to upload. No auth is sent to the source (public URLs only for now); only http/https is accepted.
-  - **Local folder source:** read by the browser (File System Access API), same scan as "Select folder". The backend cannot see the user's disk. The folder handle is stored in the browser (IndexedDB) and only its name in the `setting` table (`read_source` = `{"type":"url"|"folder","value":...}`); "Read data" asks for read permission again each session.
-
-## 9. Concurrency in Go
-
-- `errgroup.SetLimit(N)` for image processing (N ~ number of CPUs).
-- libvips (govips/bimg) for WebP and thumbnails (the container needs libvips), or a pure Go alternative to avoid CGO.
-- Blob uploads are streamed (never load the whole STL into memory). Tune `client_max_body_size` in nginx.
-
-## 10. Security
-
-- Everything that mutates (sync, enable/disable, settings, licenses) requires an admin session.
-- Validate real file type (magic bytes), maximum size, sanitized names; on-disk names are controlled by the backend.
-- Rate limit and lockout on login. `autoindex off` in nginx.
-- Back up the volume together with the DB.
-
-## 11. Open tasks
-
-- [x] Read data sources defined and implemented (see section 8). Still open: auth for private URL sources, and a directory-listing source if one is ever needed.
-- [ ] **Manual test by Pablo in Chrome** of the UI (folder scan, plan, upload, apply, enable/disable, licenses, settings). The API was tested end to end with scripted calls (login, plan, upload, apply, skip on re-plan, licenses, visibility, delete, URL source, private paths blocked), but the browser-only parts (`showDirectoryPicker`, IndexedDB handle) have not been exercised.
-- [ ] Files are hashed in browser memory (`arrayBuffer`): fine for normal STLs, but a very large STL (hundreds of MB) may fail; switch to a streaming hash when the real sizes are known.
-
-- [ ] **Review disk space / plan B storage for images and STL files.** For now, monitor volume usage; the size of the largest STL is unknown. If there are many models and space runs short, evaluate object storage (MinIO / R2 / S3) behind the same `StorageService` interface.
-- [ ] Define the list of license codes with their description and whether they are commercial (seed for the `license` table). It will be completed as data arrives.
-- [ ] Confirm the source of truth for the Vortex Code (implemented provisionally as "`info.json` wins", see section 1).
-- [x] Session method decided: HttpOnly cookie (section 1).
-- [ ] Define the maximum STL upload size in nginx once the real size is known.
-- [ ] Implement basic volume monitoring (disk usage alert).
+- [ ] **Link to a specific model in Maestro 3D.** `https://www.master3d.online/es/membros` keeps the same URL whatever model is open, so a stored link would not open the model. Needs inspection of the site (query/hash/route parameter, or the model's own page) to find a reference that loads the right model.
+- [ ] Access for login-only sources (Maestro 3D, Método 3D Drive) and their adapters (Vyral is done: public bundle).
+- [ ] Seed list of generic categories and the mapping from the source categories (today created from the source names with the auto button).
+- [ ] Decide whether `NotSet` models should appear on the site (today only `Com` does).
+- [ ] Pagination of the BlackNet3D API must be confirmed against the live API (adapter follows `?page=N`).
+- [ ] Manual test by Pablo in the browser.

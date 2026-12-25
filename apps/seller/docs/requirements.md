@@ -2,7 +2,7 @@
 
 - **Fecha:** 10 de diciembre de 2026
 - **Estado:** borrador desde cero (reemplaza la versión del 7 de diciembre).
-- **Alcance de este documento:** requerimientos técnicos y de catálogo. Pedidos, pagos y finanzas quedan fuera por ahora.
+- **Alcance de este documento:** requerimientos técnicos y de catálogo. El registro de pedidos directo en la app entra desde 2026-12-24 (ver 2.4); pagos en línea y finanzas siguen fuera por ahora (el pago es por SINPE Móvil, ver `sources/politica-de-pago-vortex3d.md`).
 
 ---
 
@@ -43,7 +43,7 @@ Pablo no es experto, así que se proponen opciones:
 Experiencia deseada:
 - Efectos en los controles: botones y tarjetas con hover, transiciones suaves, filtros animados, esqueletos de carga (skeletons).
 - Rejilla de modelos con tarjetas grandes de imagen, vista de detalle con galería y el código `vtx` bien visible y botón de copiar.
-- Botón "Pedir por WhatsApp" que ya lleva el código del modelo en el mensaje.
+- Botón "Pedir este modelo" que abre el formulario de pedido directo con el modelo ya agregado (decisión de Pablo, 2026-12-24: el pedido se registra en la app, ya no se arma por WhatsApp). El contacto público es el 8844-3317 (WhatsApp/teléfono personal de Pablo).
 - Modo claro/oscuro opcional, identidad con el logo y los colores de Vortex 3D.
 
 ### 2.5 Carga de datos por oleadas (WebSocket)
@@ -67,7 +67,7 @@ Experiencia deseada:
 - **Cada tarjeta de modelo** trae: foto del modelo, botón **Detalles** y botón **+** para agregar al carrito.
 - **Detalles** abre una ventana (modal) con la información del modelo, sus fotos, código `vtx`, categoría y tamaños/precios.
 - **Carrito:** acumula los modelos elegidos con tamaño y cantidad.
-- **Pendiente (por ahora no se trabaja) — Pedidos (requests):** al terminar el carrito, el cliente confirma la compra y se genera un **pedido** guardado en una tabla de pedidos de la base de datos, con sus líneas (código `vtx`, tamaño, cantidad), los datos del cliente y su estado. Pablo ve y gestiona los pedidos desde la base de datos. Los detalles (campos, estados, pagos) se definen después.
+- **Pedidos directos (decidido 2026-12-24):** al terminar el carrito, el cliente llena un formulario (nombre, teléfono, dirección o recoger, notas) y la app guarda un **pedido** en las tablas `orders` y `order_items` de la base de datos, con un código corto (VX-AAMMDD-NNN), las líneas (código `vtx`, cantidad, precio calculado por el servidor), los datos del cliente y su estado. Ya no se arma el pedido desde WhatsApp. Pablo ve y gestiona los pedidos desde la base de datos; no hay consulta pública de pedidos. Política de pago (50 % al iniciar, 50 % al enviar fotos y video, llaveros menores a ₡10,000 al 100 %, adelanto no reembolsable, saldo en 3 días): `sources/politica-de-pago-vortex3d.md`. Envío gratis desde ₡10,000.
 
 ## 3. Catálogo de modelos
 
@@ -173,3 +173,6 @@ Pendiente verificar que vortex3d.com esté libre.
 - Lista de categorías y su código `##`.
 - Cómo se determina si un modelo es comercializable (revisar la licencia de cada source).
 - Dominio y lugar donde se publica la página.
+
+## 2.5 AI chat agent (added 2026-12-24)
+Phase 1 (read-only) is specified and documented in `docs/chat-agent.md`: vector database for business documents (pgvector, `kb_chunks`), tools for models, categories, quotes and policies, limits and safety rules. Pablo's phase 2 (create the order after the customer pays by SINPE and uploads the receipt, status `payment_review`, email and WhatsApp on the order) is described there and still needs his go-ahead before it is built. Payment stays SINPE Movil only; the chat never mentions cards or gateways.

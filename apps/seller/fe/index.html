@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vortex Seller</title>
-<meta name="claude:search" content="Tienda de catálogo de llaveros impresos en 3D para clientes de Costa Rica. Se busca y filtra el catálogo, se arma un carrito con precio por cantidad y se envía el pedido por WhatsApp. Estilo morado y turquesa sobre fondo claro u oscuro. También conocida como Vortex Seller o Vortex 3D.">
+<title>Vortex 3D | Llaveros y litofanías hechos en Costa Rica</title>
+<meta name="claude:search" content="Tienda de catálogo de llaveros impresos en 3D para clientes de Costa Rica. Se busca y filtra el catálogo, se arma un carrito con precio por cantidad y se hace el pedido directo en la página. Estilo morado y turquesa sobre fondo claro u oscuro. También conocida como Vortex Seller.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -49,12 +49,7 @@ header.top img.cover{position:absolute;inset:0;width:100%;height:100%;object-fit
 .brand h1{margin:0;font-family:var(--f-display);font-weight:800;font-size:clamp(24px,4vw,34px);line-height:1.05;letter-spacing:-.01em}
 .brand p{margin:3px 0 0;color:#d9d2f5;font-size:.9rem}
 .spacer{flex:1}
-nav.tabs{position:relative;display:flex;gap:6px;padding:0 16px;overflow-x:auto}
-nav.tabs a{color:#cfc4f2;font-weight:700;font-size:.88rem;padding:10px 14px 12px;border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:7px;text-decoration:none}
-nav.tabs a .ic{font-size:1rem;line-height:1}
-nav.tabs a:hover{color:#fff}
-nav.tabs a.active{color:#fff;border-bottom-color:var(--teal)}
-.cart-btn{display:flex;align-items:center;gap:8px;background:var(--brand);color:var(--brand-ink);border:0;border-radius:999px;padding:10px 16px;font-weight:900}
+.cart-btn{min-height:44px;display:flex;align-items:center;gap:8px;background:var(--brand);color:var(--brand-ink);border:0;border-radius:999px;padding:10px 16px;font-weight:900}
 .cart-btn .cnt{background:var(--brand-ink);color:var(--brand);border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;padding:0 6px}
 
 /* Marquesina */
@@ -121,7 +116,7 @@ a.brand{text-decoration:none;color:inherit}
 @media (max-width:820px){.lz{grid-template-columns:1fr}.lz-side{position:static;order:-1}}
 .warn{background:var(--soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 12px;font-size:14px}
 .steps.mini{margin:6px 0 22px}
-.line .lp{font-size:13px;color:var(--muted)}
+.line .lp{font-size:13px;color:var(--muted);margin-top:2px}
 
 /* Franja de precios */
 .strip{padding:18px 0 6px}
@@ -139,9 +134,9 @@ a.brand{text-decoration:none;color:inherit}
 .search{flex:1 1 240px;min-width:0;position:relative}
 .search input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+.chip{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.sort{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:inherit}
+.sort{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:inherit}
 .count{color:var(--muted);font-size:14px;margin:0 0 10px}
 
 /* Tarjetas */
@@ -152,15 +147,20 @@ a.brand{text-decoration:none;color:inherit}
 .card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .card h3{font-size:17px;font-weight:700;line-height:1.2}
 .code{color:var(--muted);font-size:12px;letter-spacing:.04em}
+.vcode{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vcode b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;font-weight:900;color:var(--ink);letter-spacing:.03em}
+.copy{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;font-size:13px;font-weight:700}
+.line .vcode{display:flex}
+.line .lp{display:block}
 .sw{display:flex;gap:4px;align-items:center}
 .sw i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);display:inline-block}
 .sw em{font-style:normal;font-size:12px;color:var(--muted);margin-left:4px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
 .price b{font-family:var(--f-display);font-size:20px;font-weight:800}
 .price small{display:block;color:var(--muted);font-size:12px}
-.add{background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:9px 14px;font-weight:900}
+.add{background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:0 16px;min-height:44px;font-weight:900}
 .step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.step button{background:var(--soft);border:0;width:34px;height:34px;font-size:18px;font-weight:900}
+.step button{background:var(--soft);border:0;width:44px;height:44px;font-size:20px;font-weight:900}
 .step span{min-width:30px;text-align:center;font-weight:900}
 .empty{padding:40px 0;color:var(--muted);text-align:center}
 
@@ -183,34 +183,82 @@ dialog::backdrop{background:rgba(18,13,36,.6)}
 .det .info{padding:22px;display:flex;flex-direction:column;gap:12px}
 .det h2{font-size:26px;line-height:1.1}
 .det p{margin:0;color:var(--muted)}
-.close{position:absolute;right:10px;top:10px;background:var(--card);border:1px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:18px}
+.close{position:absolute;right:10px;top:10px;background:var(--card);border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:18px}
 .facts{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}
 .facts li::before{content:"✓ ";color:var(--ok);font-weight:900}
 
-aside.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--card);box-shadow:var(--shadow);z-index:40;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s ease;border-left:1px solid var(--line)}
+aside.drawer{overflow-y:auto;position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--card);box-shadow:var(--shadow);z-index:40;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s ease;border-left:1px solid var(--line)}
 aside.drawer.open{transform:none}
 .scrim{position:fixed;inset:0;background:rgba(18,13,36,.5);z-index:30;display:none}
 .scrim.open{display:block}
-.dh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
 .dh h2{font-size:22px}
-.lines{flex:1;overflow:auto;padding:8px 18px}
+.lines{flex:none;padding:8px 18px}
 .line{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .line img{width:64px;height:64px;border-radius:10px;object-fit:cover}
 .line h3{font-size:15px;font-weight:700}
 .line .r{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:8px}
-.rm{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px}
-.df{border-top:1px solid var(--line);padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.rm{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;min-height:44px;padding:0 8px}
+.df{flex:none;border-top:1px solid var(--line);padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px}
 .sum{display:flex;justify-content:space-between;gap:8px}
 .sum.t{font-family:var(--f-display);font-size:22px;font-weight:800}
 .bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--brand));width:0;transition:width .25s}
 .hint{font-size:13px;color:var(--muted)}
 .hint.ok{color:var(--ok);font-weight:700}
-.df input{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;width:100%}
-.wa{display:block;text-align:center;background:#1fa855;color:#fff;border-radius:12px;padding:13px;font-weight:900;text-decoration:none}
-.wa[aria-disabled="true"]{opacity:.45;pointer-events:none}
-.ghost{background:var(--soft);border:0;border-radius:10px;padding:10px;font-weight:700}
+.df input[type=text],.df input[type=tel],.df select,.df textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;width:100%}
+.df textarea{padding:10px 12px;min-height:72px;resize:vertical}
+.df label.lb{font-size:14px;font-weight:700;margin-top:2px}
+.df .opt{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.df .opt input{width:22px;height:22px;flex:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.err{background:#fde8e8;color:#7a1212;border-radius:8px;padding:10px 12px;font-size:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{background:#4a1a22;color:#ffd9dc}}
+.policy{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:15px}
+.policy h3{font-size:17px;margin-bottom:6px}
+.policy ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.done h3{font-size:20px}
+.done .big{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;font-weight:900;letter-spacing:.04em}
+.done .box{background:var(--soft);border-radius:12px;padding:12px 14px}
+.wa{display:block;text-align:center;background:#0b6b38;color:#fff;border:0;border-radius:12px;padding:0 13px;min-height:48px;width:100%;font-weight:900;font-size:16px;text-decoration:none}
+.wa:disabled{opacity:.55;cursor:wait}
+.ghost{background:var(--soft);border:0;border-radius:10px;padding:0 14px;min-height:44px;font-weight:700}
+.wlink{color:var(--brand);font-weight:700}
+footer .wlink,.soon .wlink{display:inline-block;padding:10px 0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wa{background:#1b8f50}}
+:root[data-theme="dark"] .wa{background:#1b8f50}
 .msg{font-size:13px;color:var(--muted)}
+
+/* Chat del asistente de IA (botón flotante + ventana). Colores de las variables del tema: sirve en claro y oscuro. */
+.chat-fab{position:fixed;right:16px;bottom:16px;z-index:35;min-height:48px;min-width:48px;display:flex;align-items:center;gap:8px;background:var(--teal);color:#06232a;border:0;border-radius:999px;padding:0 18px;font-weight:900;box-shadow:var(--shadow)}
+.chat-fab svg{width:22px;height:22px;flex:none}
+.chat{position:fixed;right:16px;bottom:16px;z-index:45;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 24px));display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.chat[hidden]{display:none}
+.chat-h{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;background:var(--brand);color:var(--brand-ink)}
+.chat-h h2{font-size:17px;flex:1;min-width:0}
+.chat-h small{display:block;font-family:var(--f-body);font-weight:700;font-size:12px;opacity:.9}
+.chat-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:20px}
+.chat-log{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.cm{max-width:88%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.cm.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
+.cm.me{align-self:flex-end;background:var(--brand);color:var(--brand-ink)}
+.cm.sys{align-self:center;background:var(--soft);color:var(--muted);font-size:13px;text-align:center}
+.cm.typing{align-self:flex-start;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.cm.typing i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:currentColor;animation:cdot 1s infinite ease-in-out}
+.cm.typing i:nth-child(2){animation-delay:.15s}.cm.typing i:nth-child(3){animation-delay:.3s}
+@keyframes cdot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.ccards{align-self:flex-start;display:flex;gap:8px;flex-wrap:wrap;max-width:94%}
+.ccard{width:104px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12px;line-height:1.2}
+.ccard img{width:104px;height:104px;object-fit:cover;background:var(--soft)}
+.ccard span{display:block;padding:6px 8px;overflow-wrap:anywhere}
+.ccard b{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--muted)}
+.chat-f{flex:none;display:flex;gap:8px;padding:10px 12px 6px;border-top:1px solid var(--line);background:var(--card)}
+.chat-f input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit}
+.chat-f button{flex:none;min-height:44px;min-width:64px;border:0;border-radius:12px;background:var(--brand);color:var(--brand-ink);font-weight:900;padding:0 14px}
+.chat-f button:disabled,.chat-f input:disabled{opacity:.6;cursor:wait}
+.chat-n{flex:none;margin:0;padding:0 14px 10px;font-size:12px;color:var(--muted);background:var(--card)}
+@media (max-width:480px){.chat{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}}
+@media (prefers-reduced-motion:reduce){.cm.typing i{animation:none;opacity:.7}}
 
 @media (max-width:720px){
   .strip .grid{grid-template-columns:1fr}
@@ -330,20 +378,7 @@ aside.drawer.open{transform:none}
       <span>Mi pedido</span><span class="cnt num" id="cartCnt">0</span>
     </button>
   </div>
-  <nav class="tabs" id="tabs">
-    <a href="../index.html#directory" data-tab="directory"><span class="ic">🗂️</span>Directorio</a>
-    <a href="../index.html#apps" data-tab="apps" class="active"><span class="ic">🧩</span>Aplicaciones</a>
-    <a href="../index.html#catalogo" data-tab="catalogo"><span class="ic">📒</span>Catálogo</a>
-    <a href="../index.html#precios" data-tab="precios"><span class="ic">💲</span>Precios</a>
-    <a href="../index.html#documentos" data-tab="documentos"><span class="ic">📄</span>Documentos</a>
-    <a href="../index.html#ideas" data-tab="ideas"><span class="ic">💡</span>Ideas</a>
-    <a href="../index.html#respaldos" data-tab="respaldos"><span class="ic">🗄️</span>Respaldos</a>
-  </nav>
 </header>
-<script>
-/* Servida en contenedor (puerto propio), las pestañas apuntan al portal en el puerto 8000 del mismo host. */
-if (location.port === '8080') document.querySelectorAll('#tabs a').forEach(a => { a.href = location.protocol + '//' + location.hostname + ':8000/' + a.getAttribute('href').replace('../index.html', ''); });
-</script>
 
 <section class="marq" aria-label="Algunos de nuestros modelos"><div class="track" id="track"></div></section>
 </div>
@@ -352,7 +387,7 @@ if (location.port === '8080') document.querySelectorAll('#tabs a').forEach(a => 
 <div id="viewHome">
   <section class="wrap home">
     <h1>Elegí una categoría</h1>
-    <p class="lead">Impresiones en 3D hechas a mano en Costa Rica. Envío gratis en compras desde ₡10,000; si no, ₡4,000 de envío.</p>
+    <p class="lead">Impresiones en 3D hechas a mano en Costa Rica. Envío gratis en compras desde <span class="num" data-free>₡10,000</span>; si no, <span class="num" data-fee>₡4,000</span> de envío.</p>
     <div class="models-hero" id="modelsHero" hidden>
       <div class="mh-ic" aria-hidden="true">✦</div>
       <div class="mh-tx"><p class="mh-k">Catálogo Vortex 3D</p>
@@ -363,7 +398,7 @@ if (location.port === '8080') document.querySelectorAll('#tabs a').forEach(a => 
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="hq" type="search" placeholder="Buscá en todo el catálogo: perro, dragón, lámpara…" autocomplete="off"></div>
     <div class="cats" id="cats"></div>
-    <p class="soon">¿Buscás algo en especial? Escribinos al WhatsApp <span class="num">6103-3136</span>.</p>
+    <p class="soon">¿Buscás algo en especial? Escribinos por <a class="wlink" data-wa href="https://wa.me/50688443317" target="_blank" rel="noopener">WhatsApp al <span class="num" data-phone>8844-3317</span></a>.</p>
   </section>
 </div>
 
@@ -405,9 +440,9 @@ if (location.port === '8080') document.querySelectorAll('#tabs a').forEach(a => 
   <div id="litoSteps" hidden>
     <h2 class="gh" style="margin-top:22px">¿Cómo funciona?</h2>
     <ol class="steps mini">
-      <li><b>Armá tu litofanía</b><span>Elegí marco, caras y tamaño, agregala a Mi pedido y envialo por WhatsApp.</span></li>
-      <li><b>Mandanos tu foto</b><span>Por el mismo chat. Entre más nítida, mejor se ve.</span></li>
-      <li><b>Confirmamos y empezamos</b><span>Pagás el 50%, la imprimimos (<span data-lead>mínimo 4 días</span>) y te mandamos fotos y videos.</span></li>
+      <li><b>Armá tu litofanía</b><span>Elegí marco, caras y tamaño, agregala a Mi pedido y hacé tu pedido en la página.</span></li>
+      <li><b>Mandanos tu foto</b><span>Después de pedir, con tu código de pedido. Entre más nítida, mejor se ve.</span></li>
+      <li><b>Pagás el adelanto y empezamos</b><span>La imprimimos (<span data-lead>mínimo 4 días</span>) y te mandamos fotos y video antes del envío.</span></li>
     </ol>
   </div>
   <noscript><p class="empty">Necesitás activar JavaScript para ver el catálogo.</p></noscript>
@@ -418,32 +453,43 @@ if (location.port === '8080') document.querySelectorAll('#tabs a').forEach(a => 
 <section class="how">
   <div class="wrap">
     <h2>¿Cómo pedir?</h2>
-    <ol class="steps">
-      <li><b>Elegí tus llaveros</b><span>Agregalos a Mi pedido y mandanos el pedido por WhatsApp.</span></li>
-      <li><b>Esperá nuestra confirmación</b><span>Te confirmamos disponibilidad y tiempo de entrega.</span></li>
-      <li><b>Pagá el 50% para empezar</b><span>Te damos los datos de pago; mandá el comprobante y empezamos a imprimir.</span></li>
-      <li><b>Mandá tus datos de envío</b><span>Nombre, cédula, teléfono, provincia, cantón, distrito y dirección con señas.</span></li>
-      <li><b>Mirá tu pieza terminada</b><span>Te mandamos fotos y videos antes de enviarla.</span></li>
-      <li><b>Cancelá el otro 50%</b><span>Lo enviamos por Correos de CR.</span></li>
-    </ol>
+    <ol class="steps" id="howSteps"></ol>
+    <div class="policy" id="howPolicy"></div>
   </div>
 </section>
 </main>
 
-<footer><div class="wrap">Vortex 3D · WhatsApp <span class="num">6103-3136</span> · ¿Tenés otra idea? Contamos con miles de modelos, escribinos.</div></footer>
+<footer><div class="wrap">Vortex 3D · Hecho en Costa Rica · ¿Dudas? <a class="wlink" data-wa href="https://wa.me/50688443317" target="_blank" rel="noopener">Escribinos al <span class="num" data-phone>8844-3317</span></a> · ¿Tenés otra idea? Contamos con miles de modelos.</div></footer>
 
 <dialog id="dlg" aria-label="Detalle del llavero"></dialog>
 <dialog id="pick" aria-label="Elegir tamaño" style="max-width:min(460px,calc(100vw - 24px))"></dialog>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Mi pedido" aria-hidden="true">
-  <div class="dh"><h2>Mi pedido</h2><button class="close" style="position:static" id="closeCart" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="dh"><h2 id="drawerTitle">Mi pedido</h2><button class="close" style="position:static" id="closeCart" type="button" aria-label="Cerrar">✕</button></div>
   <div class="lines" id="lines"></div>
   <div class="df" id="df"></div>
 </aside>
 
 <button class="totop" id="totop" type="button" aria-label="Volver arriba">↑</button>
+<button class="chat-fab" id="chatFab" type="button" aria-expanded="false" aria-controls="chatPanel">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+  <span>Chat</span>
+</button>
+<section class="chat" id="chatPanel" role="dialog" aria-modal="false" aria-labelledby="chatTitle" hidden>
+  <div class="chat-h">
+    <h2 id="chatTitle">Asistente de Vortex 3D<small>Asistente de IA</small></h2>
+    <button class="chat-x" id="chatClose" type="button" aria-label="Cerrar el chat">✕</button>
+  </div>
+  <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <form class="chat-f" id="chatForm" autocomplete="off">
+    <label for="chatInput" class="hp">Tu mensaje</label>
+    <input id="chatInput" type="text" maxlength="500" placeholder="Escribí tu pregunta" enterkeyhint="send">
+    <button type="submit" id="chatSend">Enviar</button>
+  </form>
+  <p class="chat-n">Respondo con inteligencia artificial y puedo equivocarme. Para algo especial, escribile a Pablo al <span class="num" data-phone>8844-3317</span>.</p>
+</section>
+
 <script src="app.js" defer></script>
-<script src="chat.js" defer></script>
 </body>
 </html>

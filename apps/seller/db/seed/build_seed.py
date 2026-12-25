@@ -53,7 +53,7 @@ for x in json.loads((here / "catalogo-litofanias.json").read_text(encoding="utf-
         "featured": x["code"] == "vtx-02-001"})
 
 catalog = {
-  "settings": {"brand": "Vortex 3D", "whatsapp": "50661033136", "free_shipping_min": 10000, "shipping_fee": 4000, "currency": "CRC",
+  "settings": {"brand": "Vortex 3D", "whatsapp": "50688443317", "free_shipping_min": 10000, "shipping_fee": 4000, "currency": "CRC",
                "made_to_order_min_days": 4, "page_size": 24},
   "categories": [
     {"code": "01", "slug": "llaveros", "name": "Llaveros", "sort": 1,

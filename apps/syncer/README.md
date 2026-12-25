@@ -1,6 +1,6 @@
 # Vortex Syncer
 
-Syncs a local models folder (`category/model/` with `info.json`, images and an STL) with the server catalog. Design and decisions: `docs/requirements.md`.
+Reads the model sources (URLs), keeps one table of models with Vortex Codes (`vtx<source>-<category:03d>-<number:03d>`, e.g. `vtx1-001-001`) and licenses (`Com`, `NotCom`, `NotSet`), and groups models in 14 generic categories (theme) with a product type (format) and tags, updates the catalog (adds missing, removes Discontinued). Design and decisions: `docs/requirements.md`.
 
 ## Run
 
@@ -9,24 +9,16 @@ cp .env.example .env     # then change the passwords
 docker compose up --build
 ```
 
-Open http://localhost:8082 (Chrome) and log in with `ADMIN_USER` / `ADMIN_PASSWORD` (the admin is created on first start only).
+Open http://localhost:8082 and log in with `ADMIN_USER` / `ADMIN_PASSWORD` (the admin is created on first start only).
 
 | Service | What it is |
 |---|---|
-| `db` | PostgreSQL 17, schema in `db/init/` (applied on an empty volume) |
-| `api` | Go: sync plan/apply, image processing (WebP + thumbnail), auth, catalog, STL download |
-| `fe` | nginx: UI (`fe/index.html`, `fe/app.js`), `/images/` from the shared volume, `/api` proxy |
-
-Volumes: `dbdata` (Postgres) and `storage` (`public/images`, `private/stl`, `staging`). Back both up together.
+| `db` | PostgreSQL 17 (login tables in `db/init/`; catalog tables are created by the API on start) |
+| `api` | Go: sources, concurrent sync, codes, licenses, catalog, auth |
+| `fe` | nginx: UI (`fe/index.html`, `fe/app.js`) and `/api` proxy |
 
 ## Tests
 
 ```
-cd api && go test ./...
-```
-
-## info.json (provisional)
-
-```json
-{ "vortexCode": "vtx-001-007", "category": "Category title", "title": "...", "description": "...", "license": "CODE", "stl": "path/model.stl" }
+cd api && go vet ./... && go test ./...
 ```

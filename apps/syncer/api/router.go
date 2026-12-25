@@ -5,26 +5,23 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Config struct {
-	StorageDir    string
 	AdminUser     string
 	AdminPassword string
-	MaxFileBytes  int64
 	CookieSecure  bool
+	AuthDisabled  bool // DEVELOPMENT ONLY: skips the admin login (AUTH_DISABLED=true)
 }
 
 type App struct {
 	pool    *pgxpool.Pool
-	store   storage
 	cfg     Config
 	limiter loginLimiter
-	applyMu sync.Mutex
+	sync    syncState
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -64,30 +61,34 @@ func (a *App) router() http.Handler {
 	})
 
 	// public
-	mux.HandleFunc("GET /api/catalog", a.catalog)
-	mux.HandleFunc("GET /api/catalog/models/{id}", a.catalogModel)
+	mux.HandleFunc("GET /api/catalog", a.publicCatalog)
 
 	// auth
 	mux.HandleFunc("POST /api/auth/login", a.login)
 	mux.HandleFunc("POST /api/auth/logout", a.logout)
 	mux.HandleFunc("GET /api/auth/me", a.me)
 
-	// admin: sync
-	mux.HandleFunc("POST /api/sync/plan", adm(a.planHandler))
-	mux.HandleFunc("PUT /api/sync/blobs/{sha256}", adm(a.putBlob))
-	mux.HandleFunc("POST /api/sync/apply", adm(a.applyHandler))
-	mux.HandleFunc("POST /api/admin/sources/read", adm(a.readSourceHandler))
-
-	// admin: data
-	mux.HandleFunc("GET /api/admin/tree", adm(a.tree))
-	mux.HandleFunc("PATCH /api/admin/categories/{id}", adm(a.patchEnabled("category")))
-	mux.HandleFunc("PATCH /api/admin/models/{id}", adm(a.patchEnabled("model")))
-	mux.HandleFunc("GET /api/admin/licenses", adm(a.listLicenses))
-	mux.HandleFunc("POST /api/admin/licenses", adm(a.createLicense))
-	mux.HandleFunc("PUT /api/admin/licenses/{code}", adm(a.updateLicense))
+	// admin: sources, sync, categories, models, catalog
+	mux.HandleFunc("GET /api/admin/sources", adm(a.listSources))
+	mux.HandleFunc("POST /api/admin/sources", adm(a.createSource))
+	mux.HandleFunc("PATCH /api/admin/sources/{id}", adm(a.patchSource))
+	mux.HandleFunc("GET /api/admin/sources/{id}/categories", adm(a.sourceCategories))
+	mux.HandleFunc("GET /api/admin/sources/{id}/models", adm(a.sourceModels))
+	mux.HandleFunc("POST /api/admin/sync", adm(a.startSync))
+	mux.HandleFunc("GET /api/admin/sync/status", adm(a.syncStatus))
+	mux.HandleFunc("GET /api/admin/categories", adm(a.listCategories))
+	mux.HandleFunc("POST /api/admin/categories", adm(a.createCategory))
+	mux.HandleFunc("PUT /api/admin/category-map", adm(a.putCategoryMap))
+	mux.HandleFunc("POST /api/admin/category-map/auto", adm(a.autoMap))
+	mux.HandleFunc("PATCH /api/admin/categories/{id}", adm(a.patchCategory))
+	mux.HandleFunc("POST /api/admin/models/categorize", adm(a.categorizeModels))
+	mux.HandleFunc("DELETE /api/admin/sources/{id}", adm(a.deleteSource))
+	mux.HandleFunc("PATCH /api/admin/models/{id}", adm(a.patchModel))
+	mux.HandleFunc("POST /api/admin/catalog/promote", adm(a.promote))
 	mux.HandleFunc("GET /api/admin/settings", adm(a.getSettings))
 	mux.HandleFunc("PUT /api/admin/settings", adm(a.putSettings))
-	mux.HandleFunc("GET /api/files/stl/{modelId}", adm(a.downloadSTL))
+	mux.HandleFunc("GET /api/admin/catalog", adm(a.adminCatalog))
+	mux.HandleFunc("PATCH /api/admin/catalog/{code}", adm(a.patchCatalog))
 
 	return chain(mux, recoverer, logger, security, csrf)
 }

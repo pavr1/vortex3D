@@ -1,8 +1,8 @@
 {
   "nombre": "Catálogo Vortex 3D",
-  "actualizado": "2026-12-13",
+  "actualizado": "2026-12-24",
   "moneda": "CRC",
-  "nota": "Fuente única del catálogo. La pestaña Catálogo y la pestaña Precios de la nube leen este archivo, y será la fuente para cargar el catálogo de la web app. Precios con envío gratis en Costa Rica. Los códigos los genera la web app (formato vtx-##-###).",
+  "nota": "Fuente única del catálogo. La pestaña Catálogo y la pestaña Precios de la nube leen este archivo, y será la fuente para cargar el catálogo de la web app. Precios con envío gratis en Costa Rica desde ₡10,000 de compra (decisión 2026-12-24; antes ₡8,000). Panel con foto (10/15/20/30 cm) con los precios recomendados por Finanzas el 2026-12-24 (margen mínimo 30 % del precio final); ver sources/propuesta-precios-vortex3d.md. Cilíndrica, luna, corazón y esfera siguen con los precios anteriores (sin recalcular). Los códigos los genera la web app (formato vtx-##-###).",
   "categorias": [
     {
       "id": "litofanias",
