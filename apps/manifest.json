@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-25",
- "totalBytes": 261433180,
- "fileCount": 698,
+ "totalBytes": 261534175,
+ "fileCount": 703,
  "apps": [
   {
    "id": "ideas",
@@ -3507,6 +3507,20 @@
          "ext": "go"
         },
         {
+         "name": "designs.go",
+         "type": "file",
+         "path": "apps/seller/api/designs.go",
+         "size": 12029,
+         "ext": "go"
+        },
+        {
+         "name": "designs_test.go",
+         "type": "file",
+         "path": "apps/seller/api/designs_test.go",
+         "size": 1512,
+         "ext": "go"
+        },
+        {
          "name": "go.mod",
          "type": "file",
          "path": "apps/seller/api/go.mod",
@@ -3524,7 +3538,7 @@
          "name": "main.go",
          "type": "file",
          "path": "apps/seller/api/main.go",
-         "size": 6348,
+         "size": 6461,
          "ext": "go"
         },
         {
@@ -3538,7 +3552,7 @@
          "name": "router.go",
          "type": "file",
          "path": "apps/seller/api/router.go",
-         "size": 7638,
+         "size": 8750,
          "ext": "go"
         },
         {
@@ -3590,6 +3604,13 @@
          "ext": "go"
         },
         {
+         "name": "designs.go",
+         "type": "file",
+         "path": "apps/seller/be/designs.go",
+         "size": 4349,
+         "ext": "go"
+        },
+        {
          "name": "embed.go",
          "type": "file",
          "path": "apps/seller/be/embed.go",
@@ -3607,14 +3628,14 @@
          "name": "feed.go",
          "type": "file",
          "path": "apps/seller/be/feed.go",
-         "size": 6272,
+         "size": 6403,
          "ext": "go"
         },
         {
          "name": "feed_test.go",
          "type": "file",
          "path": "apps/seller/be/feed_test.go",
-         "size": 1256,
+         "size": 1264,
          "ext": "go"
         },
         {
@@ -3656,7 +3677,7 @@
          "name": "litho.go",
          "type": "file",
          "path": "apps/seller/be/litho.go",
-         "size": 4156,
+         "size": 7186,
          "ext": "go"
         },
         {
@@ -3684,42 +3705,42 @@
          "name": "migrate.go",
          "type": "file",
          "path": "apps/seller/be/migrate.go",
-         "size": 3093,
+         "size": 3451,
          "ext": "go"
         },
         {
          "name": "normcode_test.go",
          "type": "file",
          "path": "apps/seller/be/normcode_test.go",
-         "size": 885,
+         "size": 1257,
          "ext": "go"
         },
         {
          "name": "order.go",
          "type": "file",
          "path": "apps/seller/be/order.go",
-         "size": 9133,
+         "size": 9603,
          "ext": "go"
         },
         {
          "name": "order_test.go",
          "type": "file",
          "path": "apps/seller/be/order_test.go",
-         "size": 4620,
+         "size": 5447,
          "ext": "go"
         },
         {
          "name": "pricing.go",
          "type": "file",
          "path": "apps/seller/be/pricing.go",
-         "size": 3500,
+         "size": 3729,
          "ext": "go"
         },
         {
          "name": "pricing_test.go",
          "type": "file",
          "path": "apps/seller/be/pricing_test.go",
-         "size": 3716,
+         "size": 3945,
          "ext": "go"
         },
         {
@@ -3747,7 +3768,7 @@
          "name": "store.go",
          "type": "file",
          "path": "apps/seller/be/store.go",
-         "size": 17928,
+         "size": 21921,
          "ext": "go"
         },
         {
@@ -3792,7 +3813,7 @@
            "name": "001_schema.sql",
            "type": "file",
            "path": "apps/seller/db/init/001_schema.sql",
-           "size": 8588,
+           "size": 8863,
            "ext": "sql"
           },
           {
@@ -3832,21 +3853,21 @@
            "name": "build_seed.py",
            "type": "file",
            "path": "apps/seller/db/seed/build_seed.py",
-           "size": 4331,
+           "size": 4301,
            "ext": "py"
           },
           {
            "name": "catalog.json",
            "type": "file",
            "path": "apps/seller/db/seed/catalog.json",
-           "size": 55877,
+           "size": 55858,
            "ext": "json"
           },
           {
            "name": "catalogo-litofanias.json",
            "type": "file",
            "path": "apps/seller/db/seed/catalogo-litofanias.json",
-           "size": 3385,
+           "size": 3391,
            "ext": "json"
           },
           {
@@ -3871,7 +3892,7 @@
        "name": "docker-compose.yml",
        "type": "file",
        "path": "apps/seller/docker-compose.yml",
-       "size": 2509,
+       "size": 2885,
        "ext": "yml"
       },
       {
@@ -3902,7 +3923,7 @@
          "name": "Dockerfile",
          "type": "file",
          "path": "apps/seller/fe/Dockerfile",
-         "size": 329,
+         "size": 349,
          "ext": ""
         },
         {
@@ -3926,10 +3947,24 @@
          ]
         },
         {
+         "name": "admin.html",
+         "type": "file",
+         "path": "apps/seller/fe/admin.html",
+         "size": 2245,
+         "ext": "html"
+        },
+        {
+         "name": "admin.js",
+         "type": "file",
+         "path": "apps/seller/fe/admin.js",
+         "size": 4177,
+         "ext": "js"
+        },
+        {
          "name": "app.js",
          "type": "file",
          "path": "apps/seller/fe/app.js",
-         "size": 60023,
+         "size": 116588,
          "ext": "js"
         },
         {
@@ -4425,7 +4460,7 @@
          "name": "index.html",
          "type": "file",
          "path": "apps/seller/fe/index.html",
-         "size": 37350,
+         "size": 43888,
          "ext": "html"
         },
         {
@@ -4436,7 +4471,7 @@
            "name": "default.conf.template",
            "type": "file",
            "path": "apps/seller/fe/nginx/default.conf.template",
-           "size": 4070,
+           "size": 5816,
            "ext": "template"
           },
           {
@@ -4485,35 +4520,35 @@
          "name": "litofanias.md",
          "type": "file",
          "path": "apps/seller/kb/litofanias.md",
-         "size": 1069,
+         "size": 1196,
          "ext": "md"
         },
         {
          "name": "pagos.md",
          "type": "file",
          "path": "apps/seller/kb/pagos.md",
-         "size": 1374,
+         "size": 1379,
          "ext": "md"
         },
         {
          "name": "pedido-directo.md",
          "type": "file",
          "path": "apps/seller/kb/pedido-directo.md",
-         "size": 987,
+         "size": 998,
          "ext": "md"
         },
         {
          "name": "precios.md",
          "type": "file",
          "path": "apps/seller/kb/precios.md",
-         "size": 902,
+         "size": 1003,
          "ext": "md"
         },
         {
          "name": "preguntas-frecuentes.md",
          "type": "file",
          "path": "apps/seller/kb/preguntas-frecuentes.md",
-         "size": 1290,
+         "size": 1331,
          "ext": "md"
         },
         {
@@ -4527,14 +4562,14 @@
          "name": "tamanos.md",
          "type": "file",
          "path": "apps/seller/kb/tamanos.md",
-         "size": 751,
+         "size": 822,
          "ext": "md"
         },
         {
          "name": "tiempos-de-entrega.md",
          "type": "file",
          "path": "apps/seller/kb/tiempos-de-entrega.md",
-         "size": 888,
+         "size": 866,
          "ext": "md"
         }
        ]
@@ -7745,6 +7780,16 @@
    "ext": "go"
   },
   {
+   "path": "apps/seller/api/designs.go",
+   "size": 12029,
+   "ext": "go"
+  },
+  {
+   "path": "apps/seller/api/designs_test.go",
+   "size": 1512,
+   "ext": "go"
+  },
+  {
    "path": "apps/seller/api/go.mod",
    "size": 498,
    "ext": "mod"
@@ -7756,7 +7801,7 @@
   },
   {
    "path": "apps/seller/api/main.go",
-   "size": 6348,
+   "size": 6461,
    "ext": "go"
   },
   {
@@ -7766,7 +7811,7 @@
   },
   {
    "path": "apps/seller/api/router.go",
-   "size": 7638,
+   "size": 8750,
    "ext": "go"
   },
   {
@@ -7800,6 +7845,11 @@
    "ext": "go"
   },
   {
+   "path": "apps/seller/be/designs.go",
+   "size": 4349,
+   "ext": "go"
+  },
+  {
    "path": "apps/seller/be/embed.go",
    "size": 2917,
    "ext": "go"
@@ -7811,12 +7861,12 @@
   },
   {
    "path": "apps/seller/be/feed.go",
-   "size": 6272,
+   "size": 6403,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/feed_test.go",
-   "size": 1256,
+   "size": 1264,
    "ext": "go"
   },
   {
@@ -7846,7 +7896,7 @@
   },
   {
    "path": "apps/seller/be/litho.go",
-   "size": 4156,
+   "size": 7186,
    "ext": "go"
   },
   {
@@ -7866,32 +7916,32 @@
   },
   {
    "path": "apps/seller/be/migrate.go",
-   "size": 3093,
+   "size": 3451,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/normcode_test.go",
-   "size": 885,
+   "size": 1257,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/order.go",
-   "size": 9133,
+   "size": 9603,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/order_test.go",
-   "size": 4620,
+   "size": 5447,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/pricing.go",
-   "size": 3500,
+   "size": 3729,
    "ext": "go"
   },
   {
    "path": "apps/seller/be/pricing_test.go",
-   "size": 3716,
+   "size": 3945,
    "ext": "go"
   },
   {
@@ -7911,7 +7961,7 @@
   },
   {
    "path": "apps/seller/be/store.go",
-   "size": 17928,
+   "size": 21921,
    "ext": "go"
   },
   {
@@ -7936,7 +7986,7 @@
   },
   {
    "path": "apps/seller/db/init/001_schema.sql",
-   "size": 8588,
+   "size": 8863,
    "ext": "sql"
   },
   {
@@ -7956,17 +8006,17 @@
   },
   {
    "path": "apps/seller/db/seed/build_seed.py",
-   "size": 4331,
+   "size": 4301,
    "ext": "py"
   },
   {
    "path": "apps/seller/db/seed/catalog.json",
-   "size": 55877,
+   "size": 55858,
    "ext": "json"
   },
   {
    "path": "apps/seller/db/seed/catalogo-litofanias.json",
-   "size": 3385,
+   "size": 3391,
    "ext": "json"
   },
   {
@@ -7981,7 +8031,7 @@
   },
   {
    "path": "apps/seller/docker-compose.yml",
-   "size": 2509,
+   "size": 2885,
    "ext": "yml"
   },
   {
@@ -7996,7 +8046,7 @@
   },
   {
    "path": "apps/seller/fe/Dockerfile",
-   "size": 329,
+   "size": 349,
    "ext": ""
   },
   {
@@ -8010,8 +8060,18 @@
    "ext": "jpeg"
   },
   {
+   "path": "apps/seller/fe/admin.html",
+   "size": 2245,
+   "ext": "html"
+  },
+  {
+   "path": "apps/seller/fe/admin.js",
+   "size": 4177,
+   "ext": "js"
+  },
+  {
    "path": "apps/seller/fe/app.js",
-   "size": 60023,
+   "size": 116588,
    "ext": "js"
   },
   {
@@ -8361,12 +8421,12 @@
   },
   {
    "path": "apps/seller/fe/index.html",
-   "size": 37350,
+   "size": 43888,
    "ext": "html"
   },
   {
    "path": "apps/seller/fe/nginx/default.conf.template",
-   "size": 4070,
+   "size": 5816,
    "ext": "template"
   },
   {
@@ -8391,27 +8451,27 @@
   },
   {
    "path": "apps/seller/kb/litofanias.md",
-   "size": 1069,
+   "size": 1196,
    "ext": "md"
   },
   {
    "path": "apps/seller/kb/pagos.md",
-   "size": 1374,
+   "size": 1379,
    "ext": "md"
   },
   {
    "path": "apps/seller/kb/pedido-directo.md",
-   "size": 987,
+   "size": 998,
    "ext": "md"
   },
   {
    "path": "apps/seller/kb/precios.md",
-   "size": 902,
+   "size": 1003,
    "ext": "md"
   },
   {
    "path": "apps/seller/kb/preguntas-frecuentes.md",
-   "size": 1290,
+   "size": 1331,
    "ext": "md"
   },
   {
@@ -8421,12 +8481,12 @@
   },
   {
    "path": "apps/seller/kb/tamanos.md",
-   "size": 751,
+   "size": 822,
    "ext": "md"
   },
   {
    "path": "apps/seller/kb/tiempos-de-entrega.md",
-   "size": 888,
+   "size": 866,
    "ext": "md"
   },
   {
