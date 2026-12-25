@@ -55,6 +55,9 @@ Respaldo en `sources/perfiles/` (JSON por perfil) y `respaldos/perfiles-costuras
 - Imagen: quitar fondo (queda blanco), blanco y negro, contraste y luz ajustados. Brillo de la piel (estándar aprobado 2026-12-10): gamma 0,85, luces altas comprimidas (rodilla 185, tope 235/255) y suavizadas; ningún brillo en blanco puro (se imprimiría como fondo de 0,4 mm y deja manchas de luz). Está en el skill preparar-litofania (paso 4b). Ejemplo: "Litofania Familia 15x10 cm espejo suave brillo.stl". Luz difusa y cálida detrás; probar primero con una prueba de 5x5 cm.
 - Guardado y entrega: ver regla 6 de `rules.md`.
 
+## STL modifications
+Recipes Claude applies directly to any STL Pablo provides are in `sources/stl-config.md` (recipe 1: planet lamp cut, no extra material at the seam, script `tools/sphere_cut.py`). Read it before touching an STL; no result files are saved by default.
+
 ## Abrir un STL en Creality Print (método probado 2026-12-10)
 - Nunca usar Archivo > Importar ni el panel Abrir de macOS (se trabó más de 4 min). Usar `open -a "Creality Print" "<ruta del .stl>"` (carga en < 10 s; si la app está abierta, agrega la pieza a la placa). Para litofanías Claude no lo abre: lo abre Pablo (regla 6).
 - Abrir siempre el STL del tamaño elegido (prueba 5x5 = 50 x 50 mm, nunca la de 15x10 en su lugar) y confirmar el tamaño en la captura.
