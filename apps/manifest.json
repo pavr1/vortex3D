@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-24",
- "totalBytes": 21835158,
- "fileCount": 244,
+ "totalBytes": 21955793,
+ "fileCount": 255,
  "apps": [
   {
    "id": "ideas",
@@ -1569,10 +1569,52 @@
          "ext": ""
         },
         {
+         "name": "adapters.go",
+         "type": "file",
+         "path": "apps/syncer/api/adapters.go",
+         "size": 5447,
+         "ext": "go"
+        },
+        {
+         "name": "adapters_metodo3d.go",
+         "type": "file",
+         "path": "apps/syncer/api/adapters_metodo3d.go",
+         "size": 8305,
+         "ext": "go"
+        },
+        {
+         "name": "adapters_metodo3d_test.go",
+         "type": "file",
+         "path": "apps/syncer/api/adapters_metodo3d_test.go",
+         "size": 1818,
+         "ext": "go"
+        },
+        {
+         "name": "adapters_web.go",
+         "type": "file",
+         "path": "apps/syncer/api/adapters_web.go",
+         "size": 8343,
+         "ext": "go"
+        },
+        {
+         "name": "admin.go",
+         "type": "file",
+         "path": "apps/syncer/api/admin.go",
+         "size": 28297,
+         "ext": "go"
+        },
+        {
          "name": "auth.go",
          "type": "file",
          "path": "apps/syncer/api/auth.go",
          "size": 4895,
+         "ext": "go"
+        },
+        {
+         "name": "classify.go",
+         "type": "file",
+         "path": "apps/syncer/api/classify.go",
+         "size": 29848,
          "ext": "go"
         },
         {
@@ -1597,10 +1639,45 @@
          "ext": "go"
         },
         {
+         "name": "migrate.go",
+         "type": "file",
+         "path": "apps/syncer/api/migrate.go",
+         "size": 10813,
+         "ext": "go"
+        },
+        {
+         "name": "model.go",
+         "type": "file",
+         "path": "apps/syncer/api/model.go",
+         "size": 4360,
+         "ext": "go"
+        },
+        {
          "name": "router.go",
          "type": "file",
          "path": "apps/syncer/api/router.go",
          "size": 4556,
+         "ext": "go"
+        },
+        {
+         "name": "settings.go",
+         "type": "file",
+         "path": "apps/syncer/api/settings.go",
+         "size": 2711,
+         "ext": "go"
+        },
+        {
+         "name": "sync.go",
+         "type": "file",
+         "path": "apps/syncer/api/sync.go",
+         "size": 11785,
+         "ext": "go"
+        },
+        {
+         "name": "syncer_test.go",
+         "type": "file",
+         "path": "apps/syncer/api/syncer_test.go",
+         "size": 8908,
          "ext": "go"
         }
        ]
@@ -3001,8 +3078,38 @@
    "ext": ""
   },
   {
+   "path": "apps/syncer/api/adapters.go",
+   "size": 5447,
+   "ext": "go"
+  },
+  {
+   "path": "apps/syncer/api/adapters_metodo3d.go",
+   "size": 8305,
+   "ext": "go"
+  },
+  {
+   "path": "apps/syncer/api/adapters_metodo3d_test.go",
+   "size": 1818,
+   "ext": "go"
+  },
+  {
+   "path": "apps/syncer/api/adapters_web.go",
+   "size": 8343,
+   "ext": "go"
+  },
+  {
+   "path": "apps/syncer/api/admin.go",
+   "size": 28297,
+   "ext": "go"
+  },
+  {
    "path": "apps/syncer/api/auth.go",
    "size": 4895,
+   "ext": "go"
+  },
+  {
+   "path": "apps/syncer/api/classify.go",
+   "size": 29848,
    "ext": "go"
   },
   {
@@ -3021,8 +3128,33 @@
    "ext": "go"
   },
   {
+   "path": "apps/syncer/api/migrate.go",
+   "size": 10813,
+   "ext": "go"
+  },
+  {
+   "path": "apps/syncer/api/model.go",
+   "size": 4360,
+   "ext": "go"
+  },
+  {
    "path": "apps/syncer/api/router.go",
    "size": 4556,
+   "ext": "go"
+  },
+  {
+   "path": "apps/syncer/api/settings.go",
+   "size": 2711,
+   "ext": "go"
+  },
+  {
+   "path": "apps/syncer/api/sync.go",
+   "size": 11785,
+   "ext": "go"
+  },
+  {
+   "path": "apps/syncer/api/syncer_test.go",
+   "size": 8908,
    "ext": "go"
   },
   {
