@@ -1,0 +1,141 @@
+[
+ {
+  "file": "1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-G-15x20cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 16
+ },
+ {
+  "file": "1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-M-13x18cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 15
+ },
+ {
+  "file": "1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-G-20x15cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 15
+ },
+ {
+  "file": "1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-M-18x13cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 15
+ },
+ {
+  "file": "1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-P-15x10cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 12
+ },
+ {
+  "file": "1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-G-15x15cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 14
+ },
+ {
+  "file": "1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-M-13x13cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 13
+ },
+ {
+  "file": "1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-P-10x10cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 9
+ },
+ {
+  "file": "1 - FORMATOS (72)/04 Corazon/04-corazon-G-16cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 15
+ },
+ {
+  "file": "1 - FORMATOS (72)/04 Corazon/04-corazon-M-13cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 15
+ },
+ {
+  "file": "1 - FORMATOS (72)/04 Corazon/04-corazon-P-10cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 10
+ },
+ {
+  "file": "1 - FORMATOS (72)/05 Ovalo/05-ovalo-G-15x20cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 14
+ },
+ {
+  "file": "1 - FORMATOS (72)/05 Ovalo/05-ovalo-M-13x18cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 13
+ },
+ {
+  "file": "1 - FORMATOS (72)/05 Ovalo/05-ovalo-P-10x13cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 9
+ },
+ {
+  "file": "1 - FORMATOS (72)/06 Circulo/06-circulo-G-d16cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 13
+ },
+ {
+  "file": "1 - FORMATOS (72)/06 Circulo/06-circulo-M-d13cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 12
+ },
+ {
+  "file": "1 - FORMATOS (72)/06 Circulo/06-circulo-P-d10cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 8
+ },
+ {
+  "file": "1 - FORMATOS (72)/07 Arco/07-arco-G-15x20cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 14
+ },
+ {
+  "file": "1 - FORMATOS (72)/07 Arco/07-arco-M-13x18cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 13
+ },
+ {
+  "file": "1 - FORMATOS (72)/07 Arco/07-arco-P-10x13cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 11
+ },
+ {
+  "file": "1 - FORMATOS (72)/09 Hexagono/09-hexagono-G-16cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 14
+ },
+ {
+  "file": "1 - FORMATOS (72)/09 Hexagono/09-hexagono-M-13cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 14
+ },
+ {
+  "file": "1 - FORMATOS (72)/09 Hexagono/09-hexagono-P-10cm-con-caja-9cmDepth_tapa.stl",
+  "ribs": 12
+ },
+ {
+  "file": "2 - MARCOS TEMATICOS (23)/Bebe/T14-bebe-caja-de-luz-bebe-9cmDepth_tapa.stl",
+  "ribs": 15
+ },
+ {
+  "file": "2 - MARCOS TEMATICOS (23)/Familia/T10-familia-caja-de-luz-familiar-9cmDepth_tapa.stl",
+  "ribs": 15
+ },
+ {
+  "file": "2 - MARCOS TEMATICOS (23)/Navidad/T02-navidad-caja-de-luz-navidena-9cmDepth_tapa.stl",
+  "ribs": 15
+ },
+ {
+  "file": "4 - BONO MASCOTAS (10)/MA02-mascotas-caja-de-luz-con-huellas-9cmDepth_tapa.stl",
+  "ribs": 15
+ },
+ {
+  "file": "5 - BONO FE (10)/FE02-fe-caja-de-luz-guadalupe-9cmDepth_tapa.stl",
+  "ribs": 13
+ },
+ {
+  "file": "5 - BONO FE (10)/FE06-fe-caja-de-luz-pesebre-9cmDepth_tapa.stl",
+  "ribs": 15
+ },
+ {
+  "file": "TEST - lid retention/test-lid-mini-rib0.3mm-1dot.stl",
+  "ribs": 6,
+  "rib_h": 0.3
+ },
+ {
+  "file": "TEST - lid retention/test-lid-mini-rib0.4mm-2dots.stl",
+  "ribs": 6,
+  "rib_h": 0.4
+ },
+ {
+  "file": "TEST - lid retention/test-lid-mini-rib0.5mm-3dots.stl",
+  "ribs": 6,
+  "rib_h": 0.5
+ },
+ {
+  "file": "1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-P-10x15cm-con-caja-9cmDepth_cuerpo-4-caras.stl",
+  "ribs": 0
+ },
+ {
+  "file": "1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-P-10x15cm-con-caja-9cmDepth_base-porcelana.stl",
+  "ribs": 8
+ }
+]

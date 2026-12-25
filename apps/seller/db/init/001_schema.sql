@@ -99,6 +99,7 @@ CREATE TABLE IF NOT EXISTS orders (
   pay_later     int NOT NULL CHECK (pay_later >= 0),
   made_to_order boolean NOT NULL DEFAULT false,
   lead_days     int NOT NULL DEFAULT 0,
+  files_ok      boolean NOT NULL DEFAULT true,     -- false while lithophane photos/framing are still to be uploaded
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS orders_created_idx ON orders (created_at DESC);
@@ -111,6 +112,8 @@ CREATE TABLE IF NOT EXISTS order_items (
   qty          int  NOT NULL CHECK (qty BETWEEN 1 AND 99),
   unit_price   int  NOT NULL CHECK (unit_price >= 0),
   line_total   int  NOT NULL CHECK (line_total >= 0),
+  design_id    text NOT NULL DEFAULT '',            -- lithophane design (photos + framing) uploaded after the order
+  size_key     text NOT NULL DEFAULT '',
   PRIMARY KEY (order_id, position)
 );
 

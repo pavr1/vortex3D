@@ -21,7 +21,7 @@ services:
     # uncomment the next line (reachable from your own machine only).
     # ports: ["127.0.0.1:5433:5432"]
 
-  api:                                # Go: sync, image processing, auth, catalog
+  api:                                # Go: sources, sync, codes, licenses, catalog, auth
     build:
       context: .
       dockerfile: api/Dockerfile
@@ -33,25 +33,19 @@ services:
       DATABASE_URL: postgres://vortex:${DB_PASSWORD:-vortex-dev-password}@db:5432/syncer
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me-now}   # only used to create the first admin
-      MAX_FILE_MB: ${MAX_FILE_MB:-512}
+      AUTH_DISABLED: ${AUTH_DISABLED:-false}             # DEVELOPMENT ONLY: true skips the admin login
       COOKIE_SECURE: ${COOKIE_SECURE:-false}             # set to true behind HTTPS
-    volumes:
-      - storage:/app/storage          # images (public), STL (private), staging
     expose: ["8080"]                  # internal network only: the browser enters through fe
 
-  fe:                                 # nginx: UI, /images/ from the volume, /api proxy
+  fe:                                 # nginx: UI and /api proxy
     build: ./fe
     restart: unless-stopped
     depends_on:
       - api
     environment:
       API_UPSTREAM: http://api:8080
-      MAX_UPLOAD: ${MAX_UPLOAD:-512m}
-    volumes:
-      - storage:/app/storage:ro
     ports:
       - "127.0.0.1:8082:80"           # your machine only; add HTTPS before opening it to the network
 
 volumes:
   dbdata:
-  storage:

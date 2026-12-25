@@ -20,10 +20,15 @@ const clientHeader = "X-Vortex-Client"
 
 type api struct {
 	store       *be.Store
+	media       *be.MediaCache
 	orderLimit  *limiter // per client IP
 	orderGlobal *limiter // whole shop, caps a distributed flood
 	chat        chatBot  // nil when ANTHROPIC_API_KEY is not set: /chat answers 503
 	chatLimits  chatLimits
+	ordersDir   string   // donde se guardan los diseños de litofanía de cada pedido ("" = desactivado)
+	adminToken  string   // clave de la página de administración ("" = desactivada)
+	uploadLimit *limiter // subidas de diseños, por IP
+	adminLimit  *limiter // intentos de administración, por IP
 }
 
 // routerOption customizes newRouter (the chat agent is optional).
@@ -31,8 +36,13 @@ type routerOption func(*api)
 
 func withChat(c chatBot) routerOption { return func(a *api) { a.chat = c } }
 
-func newRouter(store *be.Store, key string, origins []string, opts ...routerOption) http.Handler {
-	a := &api{store: store, orderLimit: newLimiter(5, time.Hour), orderGlobal: newLimiter(200, time.Hour), chatLimits: newChatLimits()}
+// withDesigns activa la subida de diseños de litofanía (dir) y la administración (token).
+func withDesigns(dir, token string) routerOption {
+	return func(a *api) { a.ordersDir, a.adminToken = dir, token }
+}
+
+func newRouter(store *be.Store, key string, origins []string, media *be.MediaCache, opts ...routerOption) http.Handler {
+	a := &api{store: store, media: media, orderLimit: newLimiter(5, time.Hour), orderGlobal: newLimiter(200, time.Hour), chatLimits: newChatLimits(), uploadLimit: newLimiter(40, time.Hour), adminLimit: newLimiter(120, time.Minute)}
 	for _, o := range opts {
 		o(a)
 	}
@@ -42,16 +52,23 @@ func newRouter(store *be.Store, key string, origins []string, opts ...routerOpti
 			http.Error(w, "db", http.StatusServiceUnavailable)
 			return
 		}
-		w.Write([]byte("ok"))
+		w.Write([]byte("ok\nsyncer: " + feedStatus() + "\n"))
 	})
 	mux.HandleFunc("GET /api/v1/settings", a.settings)
 	mux.HandleFunc("GET /api/v1/categories", a.categories)
 	mux.HandleFunc("GET /api/v1/products", a.products)
 	mux.HandleFunc("GET /api/v1/products/{code}", a.product)
 	mux.HandleFunc("GET /api/v1/products/{code}/similar", a.similar)
+	mux.HandleFunc("GET /api/v1/facets", a.facets)
+	mux.HandleFunc("GET /api/v1/img/{code}", a.img)
 	mux.HandleFunc("POST /api/v1/quote", a.quote)
+	mux.HandleFunc("GET /api/v1/litho", a.litho)
 	mux.HandleFunc("POST /api/v1/orders", a.orders)
 	mux.HandleFunc("POST /api/v1/chat", a.chatHandler)
+	mux.HandleFunc("POST /api/v1/orders/{code}/designs/{design}", a.designUpload)
+	mux.HandleFunc("GET /api/v1/admin/orders", a.adminOnly(a.adminOrders))
+	mux.HandleFunc("GET /api/v1/admin/orders/{code}/files/{line}/{name}", a.adminOnly(a.adminFile))
+	mux.HandleFunc("GET /api/v1/admin/orders/{code}/zip", a.adminOnly(a.adminZip))
 	return chain(mux, recoverer, logger, security, guard(key, origins))
 }
 
@@ -101,7 +118,9 @@ func security(next http.Handler) http.Handler {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Cache-Control", "no-store")
 		h.Set("Content-Security-Policy", "default-src 'none'")
-		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+		if !strings.Contains(r.URL.Path, "/designs/") { // la subida de diseños pone su propio límite (fotos)
+			r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+		}
 		next.ServeHTTP(w, r)
 	})
 }
@@ -181,8 +200,8 @@ func atoi(s string, def int) int {
 func (a *api) products(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	f := be.Filter{
-		Category: q.Get("category"), Q: q.Get("q"), Featured: q.Get("featured") == "1",
-		Sort: q.Get("sort"), Limit: atoi(q.Get("limit"), 20), Offset: atoi(q.Get("offset"), 0),
+		Category: q.Get("category"), Q: q.Get("q"), Featured: q.Get("featured") == "1", HasImage: q.Get("image") == "1",
+		Type: q.Get("type"), Tag: q.Get("tag"), Sort: q.Get("sort"), Limit: atoi(q.Get("limit"), 20), Offset: atoi(q.Get("offset"), 0),
 	}
 	items, total, err := a.store.Products(r.Context(), f)
 	if err != nil {
@@ -224,4 +243,30 @@ func (a *api) quote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, q)
+}
+
+// litho entrega el menú del formulario de litofanías (marcos, tamaños y precios por caras).
+func (a *api) litho(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, 200, map[string]any{"code": be.LithoCode, "shapes": be.LithoShapes})
+}
+
+func (a *api) facets(w http.ResponseWriter, r *http.Request) {
+	qs := r.URL.Query()
+	types, tags, err := a.store.Facets(r.Context(), be.Filter{Q: qs.Get("q"), Category: qs.Get("category"), Type: qs.Get("type"), Tag: qs.Get("tag")})
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, 200, map[string]any{"types": types, "tags": tags})
+}
+
+// img sirve la foto reducida de un modelo del Syncer (w=240|480|800), con caché en disco.
+func (a *api) img(w http.ResponseWriter, r *http.Request) {
+	if a.media == nil {
+		http.NotFound(w, r)
+		return
+	}
+	a.media.Serve(w, r, a.store, r.PathValue("code"), atoi(r.URL.Query().Get("w"), 480))
 }

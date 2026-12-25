@@ -1,5 +1,5 @@
-// Vortex Syncer API: syncs the local models folder (category/model with info.json, images and STL)
-// with the server catalog. See apps/syncer/docs/requirements.md.
+// Vortex Syncer API: reads the model sources (URLs) concurrently, keeps one table of models with Vortex Codes and
+// licenses, and moves new models to the catalog. See apps/syncer/docs/requirements.md.
 package main
 
 import (
@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"strconv"
 	"syscall"
 	"time"
 
@@ -31,13 +30,11 @@ func main() {
 	if dbURL == "" {
 		log.Fatal("DATABASE_URL is required")
 	}
-	maxMB, _ := strconv.Atoi(env("MAX_FILE_MB", "512"))
 	cfg := Config{
-		StorageDir:    env("STORAGE_DIR", "/app/storage"),
 		AdminUser:     env("ADMIN_USER", "admin"),
 		AdminPassword: env("ADMIN_PASSWORD", ""),
-		MaxFileBytes:  int64(maxMB) << 20,
 		CookieSecure:  env("COOKIE_SECURE", "false") == "true",
+		AuthDisabled:  env("AUTH_DISABLED", "false") == "true",
 	}
 
 	var pool *pgxpool.Pool
@@ -61,16 +58,19 @@ func main() {
 	}
 	defer pool.Close()
 
-	app := &App{pool: pool, store: storage{root: cfg.StorageDir}, cfg: cfg}
-	if err := app.store.init(); err != nil {
-		log.Fatalf("storage: %v", err)
+	app := &App{pool: pool, cfg: cfg}
+	if err := app.migrate(ctx); err != nil {
+		log.Fatalf("migrate: %v", err)
+	}
+	if app.cfg.AuthDisabled {
+		log.Printf("WARNING: AUTH_DISABLED=true - admin login is OFF (development only, never in production)")
 	}
 	if err := app.seedAdmin(ctx); err != nil {
 		log.Fatalf("admin seed: %v", err)
 	}
 	go app.cleanSessions()
 
-	// No read/write timeouts: STL uploads and downloads can be large. Header timeout still applies.
+	// No read/write timeouts: a sync request returns at once, but admin lists can be large.
 	srv := &http.Server{
 		Addr:              ":" + env("PORT", "8080"),
 		Handler:           app.router(),

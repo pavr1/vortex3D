@@ -37,7 +37,7 @@ func postChat(h http.Handler, ip, body string) *httptest.ResponseRecorder {
 }
 
 func TestChatWithoutKeyIs503(t *testing.T) {
-	h := newRouter(nil, testKey, nil) // no withChat: ANTHROPIC_API_KEY missing
+	h := newRouter(nil, testKey, nil, nil) // no withChat: ANTHROPIC_API_KEY missing
 	w := postChat(h, "203.0.113.1", `{"session_id":"sess-abcdef12","message":"hola"}`)
 	if w.Code != http.StatusServiceUnavailable || !strings.Contains(w.Body.String(), "8844-3317") {
 		t.Fatalf("%d %s", w.Code, w.Body)
@@ -45,7 +45,7 @@ func TestChatWithoutKeyIs503(t *testing.T) {
 }
 
 func TestChatNeedsClientKey(t *testing.T) {
-	h := newRouter(nil, testKey, nil, withChat(&fakeBot{}))
+	h := newRouter(nil, testKey, nil, nil, withChat(&fakeBot{}))
 	r := httptest.NewRequest("POST", "/api/v1/chat", strings.NewReader(`{}`))
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
@@ -56,7 +56,7 @@ func TestChatNeedsClientKey(t *testing.T) {
 
 func TestChatOK(t *testing.T) {
 	bot := &fakeBot{}
-	h := newRouter(nil, testKey, nil, withChat(bot))
+	h := newRouter(nil, testKey, nil, nil, withChat(bot))
 	w := postChat(h, "203.0.113.2", `{"session_id":"sess-abcdef12","message":"mundo"}`)
 	if w.Code != 200 || !strings.Contains(w.Body.String(), `"reply":"hola mundo"`) || !strings.Contains(w.Body.String(), `"turns_left":19`) {
 		t.Fatalf("%d %s", w.Code, w.Body)
@@ -76,7 +76,7 @@ func TestChatErrorMapping(t *testing.T) {
 		be.ErrBudget: 503, be.ErrNoAPIKey: 503, errors.New("boom"): 502, &be.APIError{Status: 500}: 502,
 	}
 	for err, want := range cases {
-		h := newRouter(nil, testKey, nil, withChat(&fakeBot{err: err}))
+		h := newRouter(nil, testKey, nil, nil, withChat(&fakeBot{err: err}))
 		w := postChat(h, "203.0.113.3", `{"session_id":"sess-abcdef12","message":"x"}`)
 		if w.Code != want {
 			t.Errorf("%v: %d, want %d", err, w.Code, want)
@@ -89,7 +89,7 @@ func TestChatErrorMapping(t *testing.T) {
 
 func TestChatRateLimits(t *testing.T) {
 	bot := &fakeBot{}
-	h := newRouter(nil, testKey, nil, withChat(bot))
+	h := newRouter(nil, testKey, nil, nil, withChat(bot))
 	// per session: 12 in 10 minutes
 	for i := 0; i < 12; i++ {
 		if w := postChat(h, "198.51.100."+string(rune('1'+i%9)), `{"session_id":"sess-burst-001","message":"x"}`); w.Code != 200 {
@@ -100,7 +100,7 @@ func TestChatRateLimits(t *testing.T) {
 		t.Fatalf("session limit: %d", w.Code)
 	}
 	// per IP: 40 per hour, whatever the session
-	h2 := newRouter(nil, testKey, nil, withChat(bot))
+	h2 := newRouter(nil, testKey, nil, nil, withChat(bot))
 	for i := 0; i < 40; i++ {
 		body := `{"session_id":"sess-` + strings.Repeat(string(rune('a'+i%26)), 4) + string(rune('0'+i/26)) + `-xyz","message":"x"}`
 		if w := postChat(h2, "192.0.2.50", body); w.Code != 200 {

@@ -1,7 +1,7 @@
 # Tiempos de entrega
 
 ## Litofanías y lámparas
-Las litofanías son personalizadas: se imprimen después de que pedís y tardan mínimo {{lead_days:litofanias}} días. El plazo cuenta desde que tenemos tu pedido, el pago del adelanto y tu foto en buena calidad.
+Las litofanías son personalizadas y se hacen contra pedido: se imprimen después de que pedís y pagás el adelanto. No hay un plazo fijo; Pablo te confirma la fecha cuando recibe tu pedido.
 
 ## Llaveros
 Los llaveros no tienen un plazo mínimo fijo en la tienda. Pablo te confirma la fecha cuando recibe tu pedido, según lo que tenga en la cola de impresión.

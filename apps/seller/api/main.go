@@ -8,12 +8,14 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -25,6 +27,43 @@ func env(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// lastFeed guarda el resultado de la última sincronización para mostrarlo en /healthz.
+var lastFeed atomic.Value // string
+
+func feedStatus() string {
+	if v, ok := lastFeed.Load().(string); ok {
+		return v
+	}
+	return "sin sincronizar aún"
+}
+
+// feedLoop copia el catálogo del Syncer a la base al arrancar y cada FEED_INTERVAL (por defecto 30 s).
+// Si el Syncer no está disponible, reintenta pronto y deja el catálogo actual tal como está.
+func feedLoop(ctx context.Context, store *be.Store, url string) {
+	every, err := time.ParseDuration(env("FEED_INTERVAL", "30s"))
+	if err != nil || every < 30*time.Second {
+		every = 5 * time.Minute
+	}
+	wait := time.Duration(0)
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(wait):
+		}
+		res, err := store.SyncFeed(ctx, url)
+		if err != nil {
+			log.Printf("sincronizando con el Syncer (%s): %v", url, err)
+			lastFeed.Store(fmt.Sprintf("error: %v", err))
+			wait = 30 * time.Second
+			continue
+		}
+		log.Printf("catálogo del Syncer: %d categorías, %d modelos, %d desactivados", res.Categories, res.Models, res.Deactivated)
+		lastFeed.Store(fmt.Sprintf("%d categorías, %d modelos, %d desactivados (%s)", res.Categories, res.Models, res.Deactivated, time.Now().Format(time.RFC3339)))
+		wait = every
+	}
 }
 
 func main() {
@@ -58,6 +97,10 @@ func main() {
 	}
 	defer store.Close()
 
+	if err := store.Migrate(ctx); err != nil {
+		log.Fatalf("migración: %v", err)
+	}
+
 	if file := env("SEED_FILE", ""); file != "" && env("SEED_MODE", "if-empty") != "off" {
 		n, _ := store.ProductCount(ctx)
 		if env("SEED_MODE", "if-empty") == "always" || n == 0 {
@@ -69,6 +112,10 @@ func main() {
 		}
 	}
 
+	if u := env("SYNCER_URL", ""); u != "" {
+		go feedLoop(ctx, store, u)
+	}
+	media := be.NewMediaCache(env("MEDIA_DIR", "/cache"))
 	kbDir := env("KB_DIR", "/kb")
 	if *kbSync {
 		rep, err := store.SyncKB(ctx, kbDir)
@@ -86,6 +133,9 @@ func main() {
 		}
 	}
 	var opts []routerOption
+	if dir := env("ORDERS_DIR", ""); dir != "" {
+		opts = append(opts, withDesigns(dir, env("ADMIN_TOKEN", "")))
+	}
 	if bot := buildChat(ctx, store, kbDir); bot != nil {
 		opts = append(opts, withChat(bot))
 	}
@@ -98,7 +148,7 @@ func main() {
 	}
 	srv := &http.Server{
 		Addr:              ":" + env("PORT", "8080"),
-		Handler:           newRouter(store, key, origins, opts...),
+		Handler:           newRouter(store, key, origins, media, opts...),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

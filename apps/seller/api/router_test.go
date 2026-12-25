@@ -10,7 +10,7 @@ import (
 
 // La protección debe responder 403 antes de tocar la base de datos.
 func TestGuard(t *testing.T) {
-	h := newRouter(nil, "clave-de-prueba-123456", []string{"vortex.local"})
+	h := newRouter(nil, "clave-de-prueba-123456", []string{"vortex.local"}, nil)
 	call := func(path, key, origin string) int {
 		r := httptest.NewRequest("GET", path, nil)
 		if key != "" {
@@ -52,7 +52,7 @@ func TestLimiter(t *testing.T) {
 
 // The honeypot and the rate limit answer before touching the database (store is nil here).
 func TestOrdersHoneypotAndRateLimit(t *testing.T) {
-	h := newRouter(nil, "clave-de-prueba-123456", nil)
+	h := newRouter(nil, "clave-de-prueba-123456", nil, nil)
 	post := func(body string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("POST", "/api/v1/orders", strings.NewReader(body))
 		r.Header.Set(clientHeader, "clave-de-prueba-123456")

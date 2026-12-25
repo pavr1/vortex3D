@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Vortex 3D | Pedidos (administración)</title>
+<style>
+:root{--brand:#5b3fcc;--ink:#1d1633;--line:#ddd6ee;--bg:#f6f4fb;--ok:#1b7f4b;--warn:#b25b00}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--brand);color:#fff;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1}
+main{max-width:1000px;margin:0 auto;padding:18px}
+input,button{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line)}
+button{background:#fff;cursor:pointer;font-weight:700}button.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.card h2{font-size:18px;margin:0 0 4px}.meta{color:#5b5470;font-size:14px}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-left:6px}
+.tag.ok{background:#dff5e9;color:var(--ok)}.tag.warn{background:#ffe9cc;color:var(--warn)}
+.line{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.faces{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.face{width:150px;font-size:13px}.face img{width:150px;height:150px;object-fit:contain;background:#222;border-radius:8px;display:block}
+.face button{padding:4px 8px;font-size:12px;margin:3px 3px 0 0}
+#err{color:#b00020;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>Pedidos de Vortex 3D</h1>
+  <form id="login" style="display:flex;gap:8px;flex-wrap:wrap"><label for="tok" style="position:absolute;left:-9999px">Clave de administración</label>
+  <input id="tok" type="password" autocomplete="current-password" placeholder="Clave de administración"><button class="pri" type="submit">Entrar</button></form>
+</header>
+<main><p id="err" role="alert"></p><div id="list"><p class="meta">Escribí la clave de administración (está en <b>ADMIN_TOKEN</b> del archivo <b>apps/seller/.env</b>).</p></div></main>
+<script src="admin.js"></script>
+</body>
+</html>

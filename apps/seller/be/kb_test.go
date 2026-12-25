@@ -37,7 +37,7 @@ func TestRenderMarkers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"₡10,000", "8844-3317", "4 días", "mínimo 4", "₡15,900", "1 unidad: ₡3,000; desde 2 unidades: ₡2,500 c/u; desde 4 unidades: ₡2,000 c/u"} {
+	for _, want := range []string{"₡10,000", "8844-3317", "4 días", "mínimo 4", "₡23,500", "1 unidad: ₡3,000; desde 2 unidades: ₡2,500 c/u; desde 4 unidades: ₡2,000 c/u"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in %q", want, got)
 		}

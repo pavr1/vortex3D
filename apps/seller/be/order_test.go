@@ -9,7 +9,7 @@ import (
 
 func goodOrder() OrderInput {
 	return OrderInput{Name: "Ana Mora", Phone: "8844-3317", Delivery: "shipping", Province: "San José", Canton: "Escazú",
-		Address: "100 m norte de la iglesia", Items: []QuoteItem{{"vtx-01-001", 2}}}
+		Address: "100 m norte de la iglesia", Items: []QuoteItem{{"vtx-01-001", 2, "", ""}}}
 }
 
 func TestNormalizePhone(t *testing.T) {
@@ -40,16 +40,16 @@ func TestValidateOrder(t *testing.T) {
 		"long address": func(i *OrderInput) { i.Address = strings.Repeat("x", 201) },
 		"long notes":   func(i *OrderInput) { i.Notes = strings.Repeat("x", 501) },
 		"no items":     func(i *OrderInput) { i.Items = nil },
-		"qty zero":     func(i *OrderInput) { i.Items = []QuoteItem{{"vtx-01-001", 0}} },
-		"qty too big":  func(i *OrderInput) { i.Items = []QuoteItem{{"vtx-01-001", 100}} },
-		"empty code":   func(i *OrderInput) { i.Items = []QuoteItem{{"", 1}} },
+		"qty zero":     func(i *OrderInput) { i.Items = []QuoteItem{{"vtx-01-001", 0, "", ""}} },
+		"qty too big":  func(i *OrderInput) { i.Items = []QuoteItem{{"vtx-01-001", 100, "", ""}} },
+		"empty code":   func(i *OrderInput) { i.Items = []QuoteItem{{"", 1, "", ""}} },
 		"too many lines": func(i *OrderInput) {
 			i.Items = nil
 			for n := 0; n < 31; n++ {
-				i.Items = append(i.Items, QuoteItem{"vtx-01-001", 1})
+				i.Items = append(i.Items, QuoteItem{"vtx-01-001", 1, "", ""})
 			}
 		},
-		"too many units": func(i *OrderInput) { i.Items = []QuoteItem{{"a", 99}, {"b", 99}, {"c", 5}} },
+		"too many units": func(i *OrderInput) { i.Items = []QuoteItem{{"a", 99, "", ""}, {"b", 99, "", ""}, {"c", 5, "", ""}} },
 	}
 	for name, mut := range cases {
 		in := goodOrder()
@@ -64,7 +64,7 @@ func TestValidateOrder(t *testing.T) {
 func TestValidatePickupDropsAddressAndMergesDuplicates(t *testing.T) {
 	in := goodOrder()
 	in.Delivery = "pickup"
-	in.Items = []QuoteItem{{"VTX-01-001", 1}, {"vtx-01-001", 2}, {"vtx-01-002", 1}}
+	in.Items = []QuoteItem{{"VTX-01-001", 1, "", ""}, {"vtx-01-001", 2, "", ""}, {"vtx-01-002", 1, "", ""}}
 	o, err := ValidateOrder(in)
 	if err != nil {
 		t.Fatal(err)
@@ -85,25 +85,25 @@ func TestSummarizeTotalsAndPayment(t *testing.T) {
 	}
 	in := goodOrder()
 	// 2 keychains = 5000, below 10000: 100% upfront, shipping coordinated
-	s := summarize(buildQuote([]QuoteItem{{"vtx-01-001", 2}}, info, 10000), in)
+	s := summarize(buildQuote([]QuoteItem{{"vtx-01-001", 2, "", ""}}, info, 10000, 4000, defaultSizes), in)
 	if s.Total != 5000 || s.PaymentMode != "full" || s.PayNow != 5000 || s.PayLater != 0 || s.FreeShipping ||
-		s.ShippingNote != "Se coordina el envío por Correos de CR." {
+		s.ShippingNote != "Envío por Correos de CR: ₡4000, se coordina y se suma al total." {
 		t.Fatalf("small order: %+v", s)
 	}
 	// 5 keychains = 10000 hits the threshold: split payment, free shipping
-	s = summarize(buildQuote([]QuoteItem{{"vtx-01-001", 5}}, info, 10000), in)
+	s = summarize(buildQuote([]QuoteItem{{"vtx-01-001", 5, "", ""}}, info, 10000, 4000, defaultSizes), in)
 	if s.Total != 10000 || s.PaymentMode != "split" || s.PayNow != 5000 || s.PayLater != 5000 || !s.FreeShipping || s.ShippingNote != "Envío gratis." {
 		t.Fatalf("threshold order: %+v", s)
 	}
 	// lithophane: always split, odd totals round the deposit up and sum exactly
 	in.PhotoLate = true
-	s = summarize(buildQuote([]QuoteItem{{"vtx-02-002", 1}, {"vtx-01-001", 1}}, info, 10000), in)
+	s = summarize(buildQuote([]QuoteItem{{"vtx-02-002", 1, "", ""}, {"vtx-01-001", 1, "", ""}}, info, 10000, 4000, defaultSizes), in)
 	if s.Total != 21500 || s.PayNow != 10750 || s.PayNow+s.PayLater != s.Total || !s.PhotoLater || s.LeadDays != 4 {
 		t.Fatalf("lithophane order: %+v", s)
 	}
 	// pickup note
 	in.Delivery = "pickup"
-	if s = summarize(buildQuote([]QuoteItem{{"vtx-01-001", 1}}, info, 10000), in); !strings.Contains(s.ShippingNote, "Recogés") {
+	if s = summarize(buildQuote([]QuoteItem{{"vtx-01-001", 1, "", ""}}, info, 10000, 4000, defaultSizes), in); !strings.Contains(s.ShippingNote, "Recogés") {
 		t.Fatalf("pickup note: %q", s.ShippingNote)
 	}
 }
@@ -112,5 +112,24 @@ func TestOrderCode(t *testing.T) {
 	d := time.Date(2026, 12, 24, 10, 0, 0, 0, crTime)
 	if got := OrderCode(d, 7); got != "VX-261224-007" {
 		t.Fatalf("got %s", got)
+	}
+}
+
+func TestValidateOrderDesign(t *testing.T) {
+	in := goodOrder()
+	in.Items = []QuoteItem{{LithoCode, 1, "rect.P.2.v", "abcdef123456"}, {LithoCode, 1, "rect.P.2.v", "fedcba654321"}, {"vtx-01-001", 1, "", ""}}
+	out, err := ValidateOrder(in)
+	if err != nil || len(out.Items) != 3 {
+		t.Fatalf("dos diseños distintos son líneas distintas: %v %+v", err, out.Items)
+	}
+	for name, items := range map[string][]QuoteItem{
+		"litofanía sin diseño":       {{LithoCode, 1, "rect.P.2.v", ""}},
+		"diseño en un llavero":       {{"vtx-01-001", 1, "", "abcdef123456"}},
+		"id con mayúsculas o signos": {{LithoCode, 1, "rect.P.2.v", "../etc/passwd!!"}},
+	} {
+		in.Items = items
+		if _, err := ValidateOrder(in); err == nil {
+			t.Errorf("%s debería fallar", name)
+		}
 	}
 }

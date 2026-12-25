@@ -34,11 +34,22 @@ services:
       API_KEY: ${API_KEY:?Set API_KEY in .env (copy .env.example, min 16 chars)}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-localhost:8080,127.0.0.1:8080}
       SEED_MODE: ${SEED_MODE:-if-empty}   # if-empty | always | off
+      SYNCER_URL: ${SYNCER_URL:-http://host.docker.internal:8082}   # catálogo que llena el Syncer; vacío = no sincronizar
+      FEED_INTERVAL: ${FEED_INTERVAL:-30s}
       # Chat agent. Without ANTHROPIC_API_KEY the chat answers 503 "chat no disponible"; the rest of the shop works.
       # The key comes only from the environment (shell or .env); never write it in a tracked file.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CHAT_MODEL: ${CHAT_MODEL:-claude-haiku-5-5}
       CHAT_DAILY_TOKENS: ${CHAT_DAILY_TOKENS:-400000}
+      # Lithophane designs (photos, crops, config.json) per order; visible from the Mac in apps/seller/orders/<order code>/
+      ORDERS_DIR: /orders
+      # Password of /admin.html (orders and downloads). Empty = admin disabled. Never commit it.
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - mediacache:/cache               # fotos reducidas de los modelos del Syncer
+      - ./orders:/orders                # diseños de litofanía de cada pedido (gitignored)
     expose: ["8080"]                  # solo red interna: el público entra por fe
 
   fe:                                 # nginx: sirve la tienda y reenvía /api con la clave
@@ -54,3 +65,4 @@ services:
 
 volumes:
   dbdata:
+  mediacache:
