@@ -83,6 +83,7 @@ func (s *Store) SyncFeed(ctx context.Context, baseURL string) (FeedResult, error
 	var feed struct {
 		Categories []feedCategory `json:"categories"`
 		Sides      *struct {
+			Dwell    int    `json:"dwell"`
 			Mode     string `json:"mode"`
 			Category *struct {
 				Title string `json:"title"`
@@ -172,7 +173,11 @@ WHERE products.origin='syncer'`, m.Code, cid, strings.TrimSpace(m.Name), desc, m
 		if feed.Sides.Mode == "category" && feed.Sides.Category != nil && slugify(feed.Sides.Category.Title) != "" {
 			mode, catSlug = "category", "c-"+slugify(feed.Sides.Category.Title)
 		}
-		for k, v := range map[string]string{"sides_mode": mode, "sides_category": catSlug} {
+		dwell := feed.Sides.Dwell
+		if dwell < 5 || dwell > 300 {
+			dwell = 30
+		}
+		for k, v := range map[string]any{"sides_mode": mode, "sides_category": catSlug, "sides_dwell": dwell} {
 			b, _ := json.Marshal(v)
 			if _, err := tx.Exec(ctx, `INSERT INTO settings(key,value) VALUES($1,$2::jsonb) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value`, k, string(b)); err != nil {
 				return res, err

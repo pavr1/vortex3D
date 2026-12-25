@@ -25,6 +25,10 @@ type api struct {
 	orderGlobal *limiter // whole shop, caps a distributed flood
 	chat        chatBot  // nil when ANTHROPIC_API_KEY is not set: /chat answers 503
 	chatLimits  chatLimits
+	ordersDir   string   // donde se guardan los diseños de litofanía de cada pedido ("" = desactivado)
+	adminToken  string   // clave de la página de administración ("" = desactivada)
+	uploadLimit *limiter // subidas de diseños, por IP
+	adminLimit  *limiter // intentos de administración, por IP
 }
 
 // routerOption customizes newRouter (the chat agent is optional).
@@ -32,8 +36,13 @@ type routerOption func(*api)
 
 func withChat(c chatBot) routerOption { return func(a *api) { a.chat = c } }
 
+// withDesigns activa la subida de diseños de litofanía (dir) y la administración (token).
+func withDesigns(dir, token string) routerOption {
+	return func(a *api) { a.ordersDir, a.adminToken = dir, token }
+}
+
 func newRouter(store *be.Store, key string, origins []string, media *be.MediaCache, opts ...routerOption) http.Handler {
-	a := &api{store: store, media: media, orderLimit: newLimiter(5, time.Hour), orderGlobal: newLimiter(200, time.Hour), chatLimits: newChatLimits()}
+	a := &api{store: store, media: media, orderLimit: newLimiter(5, time.Hour), orderGlobal: newLimiter(200, time.Hour), chatLimits: newChatLimits(), uploadLimit: newLimiter(40, time.Hour), adminLimit: newLimiter(120, time.Minute)}
 	for _, o := range opts {
 		o(a)
 	}
@@ -56,6 +65,10 @@ func newRouter(store *be.Store, key string, origins []string, media *be.MediaCac
 	mux.HandleFunc("GET /api/v1/litho", a.litho)
 	mux.HandleFunc("POST /api/v1/orders", a.orders)
 	mux.HandleFunc("POST /api/v1/chat", a.chatHandler)
+	mux.HandleFunc("POST /api/v1/orders/{code}/designs/{design}", a.designUpload)
+	mux.HandleFunc("GET /api/v1/admin/orders", a.adminOnly(a.adminOrders))
+	mux.HandleFunc("GET /api/v1/admin/orders/{code}/files/{line}/{name}", a.adminOnly(a.adminFile))
+	mux.HandleFunc("GET /api/v1/admin/orders/{code}/zip", a.adminOnly(a.adminZip))
 	return chain(mux, recoverer, logger, security, guard(key, origins))
 }
 
@@ -105,7 +118,9 @@ func security(next http.Handler) http.Handler {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Cache-Control", "no-store")
 		h.Set("Content-Security-Policy", "default-src 'none'")
-		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+		if !strings.Contains(r.URL.Path, "/designs/") { // la subida de diseños pone su propio límite (fotos)
+			r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+		}
 		next.ServeHTTP(w, r)
 	})
 }
@@ -237,12 +252,13 @@ func (a *api) litho(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *api) facets(w http.ResponseWriter, r *http.Request) {
-	types, tags, err := a.store.Facets(r.Context(), r.URL.Query().Get("category"))
+	qs := r.URL.Query()
+	types, tags, err := a.store.Facets(r.Context(), be.Filter{Q: qs.Get("q"), Category: qs.Get("category"), Type: qs.Get("type"), Tag: qs.Get("tag")})
 	if err != nil {
 		fail(w, err)
 		return
 	}
-	w.Header().Set("Cache-Control", "public, max-age=60")
+	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, 200, map[string]any{"types": types, "tags": tags})
 }
 

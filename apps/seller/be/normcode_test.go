@@ -1,6 +1,9 @@
 package be
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestNormCode(t *testing.T) {
 	for in, want := range map[string]string{
@@ -24,5 +27,15 @@ func TestFullCode(t *testing.T) {
 	}
 	if fullCode("vtx1-003-001") == fullCode("vtx1-003-0010") {
 		t.Error("código completo no debe confundirse con uno más largo")
+	}
+}
+
+func TestSearchTokens(t *testing.T) {
+	for in, want := range map[string]string{
+		"Groot": "groot", "  Dragón  Ball ": "dragon ball", "Pokémon-#163": "pokemon 163", "Árbol ñandú": "arbol nandu", "": "", "!!": "",
+	} {
+		if got := strings.Join(searchTokens(in), " "); got != want {
+			t.Errorf("searchTokens(%q)=%q quiero %q", in, got, want)
+		}
 	}
 }

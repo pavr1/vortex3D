@@ -35,6 +35,10 @@ func (s *Store) Migrate(ctx context.Context) error {
 		`UPDATE size_prices SET price = CASE label WHEN 'S' THEN 15900 WHEN 'M' THEN 17000 WHEN 'L' THEN 19500 WHEN 'XL' THEN 23500 END
 		 WHERE (label,price) IN (('S',8500),('M',13500),('L',23500),('XL',45000))`,
 		// envío (2026-12-25): gratis desde ₡10,000; debajo se cobran ₡4,000. Solo cambia el valor viejo (8000) si sigue intacto
+		// diseño de litofanía ligado a cada línea del pedido (fotos y encuadre subidos aparte)
+		`ALTER TABLE order_items ADD COLUMN IF NOT EXISTS design_id text NOT NULL DEFAULT ''`,
+		`ALTER TABLE order_items ADD COLUMN IF NOT EXISTS size_key text NOT NULL DEFAULT ''`,
+		`ALTER TABLE orders ADD COLUMN IF NOT EXISTS files_ok boolean NOT NULL DEFAULT true`,
 		`INSERT INTO settings(key,value) VALUES ('shipping_fee','4000'::jsonb) ON CONFLICT DO NOTHING`,
 		`UPDATE settings SET value='10000'::jsonb WHERE key='free_shipping_min' AND value='8000'::jsonb`,
 	}

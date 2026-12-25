@@ -30,15 +30,18 @@ type QuoteItem struct {
 	Code string `json:"code"`
 	Qty  int    `json:"qty"`
 	Size string `json:"size,omitempty"` // S, M, L, XL: solo para modelos por tamaño
+	// Design liga la línea al diseño de litofanía del cliente (fotos, encuadre) que se sube después de crear el pedido.
+	Design string `json:"design,omitempty"`
 }
 
 type QuoteLine struct {
-	Code  string `json:"code"`
-	Name  string `json:"name"`
-	Size  string `json:"size,omitempty"`
-	Qty   int    `json:"qty"`
-	Unit  int    `json:"unit"`
-	Total int    `json:"total"`
+	Code   string `json:"code"`
+	Name   string `json:"name"`
+	Size   string `json:"size,omitempty"`
+	Qty    int    `json:"qty"`
+	Unit   int    `json:"unit"`
+	Total  int    `json:"total"`
+	Design string `json:"design,omitempty"`
 }
 
 type Quote struct {
@@ -106,7 +109,7 @@ func buildQuote(items []QuoteItem, info map[string]priceItem, freeMin, shipFee i
 		} else {
 			unit = unitPrice(p.TypeTiers, perType[p.Type])
 		}
-		q.Lines = append(q.Lines, QuoteLine{Code: it.Code, Name: name, Size: size, Qty: it.Qty, Unit: unit, Total: unit * it.Qty})
+		q.Lines = append(q.Lines, QuoteLine{Code: it.Code, Name: name, Size: size, Qty: it.Qty, Unit: unit, Total: unit * it.Qty, Design: it.Design})
 		q.Subtotal += unit * it.Qty
 		if p.MadeToOrder {
 			q.MadeToOrder = true

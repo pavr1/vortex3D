@@ -133,6 +133,9 @@ func main() {
 		}
 	}
 	var opts []routerOption
+	if dir := env("ORDERS_DIR", ""); dir != "" {
+		opts = append(opts, withDesigns(dir, env("ADMIN_TOKEN", "")))
+	}
 	if bot := buildChat(ctx, store, kbDir); bot != nil {
 		opts = append(opts, withChat(bot))
 	}

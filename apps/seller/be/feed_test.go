@@ -30,7 +30,7 @@ func TestQuoteByType(t *testing.T) {
 		"a": {Code: "a", Category: "c-animales", Type: "Llavero", TypeTiers: tiers},
 		"b": {Code: "b", Category: "c-hogar", Type: "Llavero", TypeTiers: tiers},
 	}
-	q := buildQuote([]QuoteItem{{"a", 2, ""}, {"b", 2, ""}}, info, 10000, 4000, defaultSizes)
+	q := buildQuote([]QuoteItem{{"a", 2, "", ""}, {"b", 2, "", ""}}, info, 10000, 4000, defaultSizes)
 	if q.Subtotal != 8000 || q.FreeShipping || q.ShippingFee != 4000 || q.Total != 12000 { // 4 llaveros de categorías distintas cuentan juntos: 4 x 2000
 		t.Fatalf("subtotal %d", q.Subtotal)
 	}

@@ -140,18 +140,10 @@ func scanProduct(row pgx.Row, extra ...any) (Product, error) {
 	return p, nil
 }
 
-// Products lista modelos públicos (vendibles y activos) con filtros, búsqueda y paginación.
-// Devuelve también el total sin paginar.
-func (s *Store) Products(ctx context.Context, f Filter) ([]Product, int, error) {
-	if f.Limit <= 0 || f.Limit > 100 {
-		f.Limit = 20
-	}
-	if f.Offset < 0 {
-		f.Offset = 0
-	}
-	args := []any{}
+// buildFilter arma los argumentos, el WHERE, la expresión de score y el ORDER BY de un listado; Products y Facets lo comparten.
+func buildFilter(f Filter, fuzzy, needScore bool) (args []any, where []string, scoreExpr, order, q string) {
 	arg := func(v any) string { args = append(args, v); return fmt.Sprintf("$%d", len(args)) }
-	where := []string{"p.sellable", "p.active", "c.active"}
+	where = []string{"p.sellable", "p.active", "c.active"}
 	if f.Category != "" {
 		where = append(where, "c.slug = "+arg(f.Category))
 	}
@@ -167,9 +159,9 @@ func (s *Store) Products(ctx context.Context, f Filter) ([]Product, int, error) 
 	if f.Tag != "" {
 		where = append(where, arg(f.Tag)+" = ANY(p.tags)")
 	}
-	scoreExpr := "0::float8"
-	order := "p.code"
-	q := strings.TrimSpace(f.Q)
+	scoreExpr = "0::float8"
+	order = "p.code"
+	q = strings.TrimSpace(f.Q)
 	if len(q) > 80 {
 		q = q[:80]
 	}
@@ -177,13 +169,41 @@ func (s *Store) Products(ctx context.Context, f Filter) ([]Product, int, error) 
 		// código vtx completo: coincidencia exacta y única, sin búsqueda por contenido.
 		where = append(where, codeNormSQL+" = "+arg(fc))
 	} else if q != "" {
-		like := arg("%" + escapeLike(q) + "%")
-		codeLike := arg("%" + escapeLike(normCode(q)) + "%")
-		codePre := arg(escapeLike(normCode(q)) + "%")
-		vec := arg(VectorLiteral(Embed(q)))
-		scoreExpr = fmt.Sprintf("COALESCE(1 - (p.embedding <=> %s::vector), 0)::float8", vec)
-		where = append(where, fmt.Sprintf("(p.code ILIKE %[1]s OR "+codeNormSQL+" LIKE %[4]s OR p.name ILIKE %[1]s OR p.description ILIKE %[1]s OR p.product_type ILIKE %[1]s OR array_to_string(p.tags, ' ') ILIKE %[1]s OR %[2]s >= %[3]f)", like, scoreExpr, MinScore, codeLike))
-		order = fmt.Sprintf("("+codeNormSQL+" = %[3]s) DESC, ("+codeNormSQL+" LIKE %[4]s) DESC, (p.code ILIKE %[1]s OR "+codeNormSQL+" LIKE %[2]s OR p.name ILIKE %[1]s) DESC, score DESC, p.code", like, codeLike, arg(normCode(q)), codePre)
+		toks := searchTokens(q)
+		codeLike, codeMatch := "", ""
+		if len(toks) == 0 || !fuzzy {
+			codeLike = arg("%" + escapeLike(normCode(q)) + "%")
+			codeMatch = "(" + codeNormSQL + " LIKE " + codeLike + ")"
+		}
+		if needScore {
+			vec := arg(VectorLiteral(Embed(q)))
+			scoreExpr = fmt.Sprintf("COALESCE(1 - (p.embedding <=> %s::vector), 0)::float8", vec)
+		}
+		if len(toks) == 0 {
+			where = append(where, codeMatch)
+			order = "p.code"
+		} else if !fuzzy {
+			// Todas las palabras deben aparecer como palabra (o prefijo de palabra) en nombre, tags, tipo o descripción.
+			var conds []string
+			var nameConds []string
+			for _, t := range toks {
+				re := arg(`\m` + t)
+				conds = append(conds, searchHaystack+" ~ "+re)
+				nameConds = append(nameConds, searchNameHay+" ~ "+re)
+			}
+			where = append(where, "("+codeMatch+" OR ("+strings.Join(conds, " AND ")+"))")
+			order = "(" + codeNormSQL + " LIKE " + codeLike + ") DESC, (" + strings.Join(nameConds, " AND ") + ") DESC, score DESC, p.code"
+		} else {
+			var conds []string
+			var sims []string
+			for _, t := range toks {
+				ta := arg(t)
+				conds = append(conds, "word_similarity("+ta+", "+searchNameHay+") >= "+fmt.Sprintf("%.2f", FuzzyMin))
+				sims = append(sims, "word_similarity("+ta+", "+searchNameHay+")")
+			}
+			where = append(where, "("+strings.Join(conds, " AND ")+")")
+			order = strings.Join(sims, " + ") + " DESC, score DESC, p.code"
+		}
 	} else {
 		switch f.Sort {
 		case "random":
@@ -196,6 +216,42 @@ func (s *Store) Products(ctx context.Context, f Filter) ([]Product, int, error) 
 			order = "p.name DESC, p.code"
 		}
 	}
+	return
+}
+
+// Products lista modelos públicos (vendibles y activos) con filtros, búsqueda y paginación.
+// Devuelve también el total sin paginar.
+func (s *Store) Products(ctx context.Context, f Filter) ([]Product, int, error) {
+	fuzzy, err := s.useFuzzy(ctx, f)
+	if err != nil {
+		return nil, 0, err
+	}
+	return s.products(ctx, f, fuzzy)
+}
+
+// useFuzzy decide si la búsqueda cae al modo tolerante a typos: solo cuando ninguna palabra coincide
+// (dentro de la categoría). Productos y Facets lo usan igual, para que lista y conteos no discrepen.
+func (s *Store) useFuzzy(ctx context.Context, f Filter) (bool, error) {
+	q := strings.TrimSpace(f.Q)
+	if q == "" || fullCode(q) != "" || len(searchTokens(q)) == 0 {
+		return false, nil
+	}
+	g := Filter{Q: f.Q, Category: f.Category}
+	args, where, _, _, _ := buildFilter(g, false, false)
+	var n int
+	err := s.pool.QueryRow(ctx, "SELECT count(*) FROM products p JOIN categories c ON c.id=p.category_id WHERE "+strings.Join(where, " AND "), args...).Scan(&n)
+	return n == 0, err
+}
+
+func (s *Store) products(ctx context.Context, f Filter, fuzzy bool) ([]Product, int, error) {
+	if f.Limit <= 0 || f.Limit > 100 {
+		f.Limit = 20
+	}
+	if f.Offset < 0 {
+		f.Offset = 0
+	}
+	args, where, scoreExpr, order, q := buildFilter(f, fuzzy, true)
+	arg := func(v any) string { args = append(args, v); return fmt.Sprintf("$%d", len(args)) }
 	lim, off := arg(f.Limit), arg(f.Offset)
 	sql := productSelect + ", " + scoreExpr + " AS score, count(*) OVER() AS total FROM products p JOIN categories c ON c.id=p.category_id WHERE " +
 		strings.Join(where, " AND ") + " ORDER BY " + order + " LIMIT " + lim + " OFFSET " + off
@@ -389,7 +445,7 @@ type dbq interface {
 const DefaultFreeShippingMin = 10000
 
 // publicSettings is the allow-list of settings keys the public API may expose.
-var publicSettings = []string{"brand", "whatsapp", "free_shipping_min", "currency", "made_to_order_min_days", "page_size"}
+var publicSettings = []string{"brand", "whatsapp", "free_shipping_min", "shipping_fee", "currency", "made_to_order_min_days", "page_size", "sides_mode", "sides_category", "sides_dwell"}
 
 // Quote calcula el precio de un pedido con los precios de la base (la fuente de verdad).
 func (s *Store) Quote(ctx context.Context, items []QuoteItem) (Quote, error) {
@@ -510,37 +566,77 @@ type Facet struct {
 	Count int    `json:"count"`
 }
 
-// Facets devuelve los tipos y las etiquetas más usadas de una categoría (o de todo el catálogo).
-func (s *Store) Facets(ctx context.Context, category string) (types, tags []Facet, err error) {
+// Facets devuelve los tipos y las etiquetas de la búsqueda y filtros activos (f.Q, f.Category, f.Type, f.Tag),
+// con cuántos resultados REALES da cada uno, con la misma lógica de /products. Los tipos se cuentan sin el
+// filtro de tipo y las etiquetas sin el de etiqueta, para poder cambiar de chip. Los de conteo 0 no salen.
+func (s *Store) Facets(ctx context.Context, f Filter) (types, tags []Facet, err error) {
 	types, tags = []Facet{}, []Facet{}
-	rows, err := s.pool.Query(ctx, `SELECT p.product_type, count(*) FROM products p JOIN categories c ON c.id=p.category_id
- WHERE p.sellable AND p.active AND c.active AND p.product_type<>'' AND ($1='' OR c.slug=$1)
- GROUP BY 1 ORDER BY 2 DESC, 1`, category)
+	fuzzy, err := s.useFuzzy(ctx, f)
 	if err != nil {
 		return
 	}
-	for rows.Next() {
-		var f Facet
-		if err = rows.Scan(&f.Name, &f.Count); err != nil {
-			rows.Close()
-			return
+	run := func(g Filter, sel, group, extra string, limit int) ([]Facet, error) {
+		args, where, _, _, _ := buildFilter(g, fuzzy, false)
+		sql := "SELECT " + sel + " AS name, count(*) FROM products p JOIN categories c ON c.id=p.category_id WHERE " + strings.Join(where, " AND ") + extra + group
+		if limit > 0 {
+			sql += fmt.Sprintf(" LIMIT %d", limit)
 		}
-		types = append(types, f)
+		rows, err := s.pool.Query(ctx, sql, args...)
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
+		out := []Facet{}
+		for rows.Next() {
+			var x Facet
+			if err := rows.Scan(&x.Name, &x.Count); err != nil {
+				return nil, err
+			}
+			out = append(out, x)
+		}
+		return out, rows.Err()
 	}
-	rows.Close()
-	rows, err = s.pool.Query(ctx, `SELECT tag, count(*) FROM (SELECT unnest(p.tags) AS tag FROM products p JOIN categories c ON c.id=p.category_id
- WHERE p.sellable AND p.active AND c.active AND ($1='' OR c.slug=$1)) t WHERE tag<>'' GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 24`, category)
+	gt := Filter{Q: f.Q, Category: f.Category, Tag: f.Tag}
+	if types, err = run(gt, "p.product_type", " GROUP BY 1 ORDER BY 2 DESC, 1", " AND p.product_type<>''", 0); err != nil {
+		return
+	}
+	gg := Filter{Q: f.Q, Category: f.Category, Type: f.Type}
+	// Etiquetas: se despliegan los tags de los modelos que coinciden.
+	args, where, _, _, _ := buildFilter(gg, fuzzy, false)
+	rows, err := s.pool.Query(ctx, `SELECT tag, count(*) FROM (SELECT unnest(p.tags) AS tag FROM products p JOIN categories c ON c.id=p.category_id WHERE `+
+		strings.Join(where, " AND ")+`) t WHERE tag<>'' GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 24`, args...)
 	if err != nil {
 		return
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var f Facet
-		if err = rows.Scan(&f.Name, &f.Count); err != nil {
+		var x Facet
+		if err = rows.Scan(&x.Name, &x.Count); err != nil {
 			return
 		}
-		tags = append(tags, f)
+		tags = append(tags, x)
 	}
 	err = rows.Err()
 	return
+}
+
+// Búsqueda por palabras: texto sin acentos y en minúsculas de nombre, tags, tipo y descripción.
+func foldSQL(expr string) string {
+	return "lower(translate(" + expr + ", 'áéíóúüñàèìòùâêîôûÁÉÍÓÚÜÑ', 'aeiouunaeiouaeiouAEIOUUN'))"
+}
+
+var (
+	searchNameHay  = foldSQL("p.name || ' ' || COALESCE(p.title,'') || ' ' || array_to_string(p.tags, ' ')")
+	searchHaystack = foldSQL("p.name || ' ' || COALESCE(p.title,'') || ' ' || array_to_string(p.tags, ' ') || ' ' || p.product_type || ' ' || p.description")
+)
+
+// FuzzyMin: similitud mínima (word_similarity de pg_trgm) para aceptar un typo cuando no hay coincidencia de palabra.
+const FuzzyMin = 0.6
+
+var foldAccents = strings.NewReplacer("á", "a", "é", "e", "í", "i", "ó", "o", "ú", "u", "ü", "u", "ñ", "n", "à", "a", "è", "e", "ì", "i", "ò", "o", "ù", "u", "â", "a", "ê", "e", "î", "i", "ô", "o", "û", "u")
+
+// searchTokens parte el texto en palabras alfanuméricas sin acentos ni mayúsculas.
+func searchTokens(q string) []string {
+	q = foldAccents.Replace(strings.ToLower(q))
+	return strings.FieldsFunc(q, func(r rune) bool { return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9') })
 }

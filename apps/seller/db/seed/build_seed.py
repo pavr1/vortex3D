@@ -46,7 +46,7 @@ for x in json.loads((here / "catalogo-litofanias.json").read_text(encoding="utf-
     lamp = x["slug"].startswith("lamp")
     products.append({
         "code": x["code"], "category": "litofanias", "name": x["name"], "title": x.get("title"),
-        "description": x.get("description") or (("Lámpara" if lamp else "Panel") + f" de {x['size']} con tu foto y luz LED, hecha a pedido."),
+        "description": x.get("description") or (("Lámpara" if lamp else "Panel") + f" de {x['size']} con tu foto y luz LED, hecha contra pedido."),
         "size_label": x["size"], "price": x["price"], "colors": [], "facts": x.get("facts"),
         "image": f"img/{x.get('img', x['slug'])}.webp", "images": [f"img/{x.get('img', x['slug'])}.webp"], "illustrative": bool(x.get("ilus")),
         "sellable": True, "licence": "si", "source": "Vortex 3D", "source_ref": None, "source_path": None,
@@ -64,7 +64,7 @@ catalog = {
     {"code": "02", "slug": "litofanias", "name": "Litofanías", "sort": 2,
      "description": "Tu foto hecha luz. Personalizadas, a pedido.",
      "made_to_order": True, "lead_days": 4,
-     "notice": "Cada litofanía es personalizada: se imprime después de que pedís y tarda mínimo 4 días.",
+     "notice": "Cada litofanía es personalizada y se hace contra pedido.",
      "tiers": [],
      "media": [{"path": f"img/lito-{i}.webp", "caption": "Ejemplo real de litofanía encendida", "illustrative": False} for i in (1, 4, 3, 2, 5)]},
   ],

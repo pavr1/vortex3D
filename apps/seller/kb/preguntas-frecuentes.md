@@ -13,7 +13,7 @@ Los precios son los de la cotización oficial de la tienda. Este asistente no pu
 Es gratis desde {{free_shipping_min}}. Debajo de ese monto se coordina con Pablo según el destino.
 
 ## ¿Cuánto tarda una litofanía?
-Mínimo {{lead_days:litofanias}} días, porque se hace a pedido con tu foto.
+Se hace contra pedido con tu foto, así que no hay un plazo fijo: Pablo te confirma la fecha cuando recibe tu pedido.
 
 ## ¿Puedo pedir un modelo que no está en la tienda?
 Solo vendemos los modelos del catálogo. Si buscás algo distinto, escribile a Pablo al {{contact_phone}} para ver si es posible.

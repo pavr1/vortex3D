@@ -148,8 +148,15 @@ func ValidateOrder(in OrderInput) (OrderInput, error) {
 		if len(size) > 40 {
 			return out, bad("Hay un tamaño inválido en el pedido.")
 		}
+		design := strings.ToLower(strings.TrimSpace(it.Design))
+		if design != "" && (code != LithoCode || !designIDRe.MatchString(design)) {
+			return out, bad("El diseño de la litofanía no es válido.")
+		}
+		if code == LithoCode && design == "" {
+			return out, bad("Falta el diseño de tu litofanía (fotos y encuadre). Armala de nuevo en la página.")
+		}
 		units += it.Qty
-		ik := code + "|" + strings.ToLower(size)
+		ik := code + "|" + strings.ToLower(size) + "|" + design
 		if i, dup := idx[ik]; dup {
 			out.Items[i].Qty += it.Qty
 			if out.Items[i].Qty > maxLineQty {
@@ -158,7 +165,7 @@ func ValidateOrder(in OrderInput) (OrderInput, error) {
 			continue
 		}
 		idx[ik] = len(out.Items)
-		out.Items = append(out.Items, QuoteItem{Code: code, Qty: it.Qty, Size: size})
+		out.Items = append(out.Items, QuoteItem{Code: code, Qty: it.Qty, Size: size, Design: design})
 	}
 	if units > maxOrderUnits {
 		return out, bad("Demasiadas unidades en un solo pedido (máximo %d). Escribinos para pedidos grandes.", maxOrderUnits)
@@ -239,15 +246,15 @@ func (s *Store) CreateOrder(ctx context.Context, raw OrderInput) (OrderSummary, 
 	sum.Code = OrderCode(day, n)
 	var id int
 	if err := tx.QueryRow(ctx, `INSERT INTO orders(code, customer_name, phone, delivery, province, canton, address, notes,
-		photo_later, subtotal, free_shipping, payment_mode, pay_now, pay_later, made_to_order, lead_days)
-		VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id`,
+		photo_later, subtotal, free_shipping, payment_mode, pay_now, pay_later, made_to_order, lead_days, files_ok)
+		VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING id`,
 		sum.Code, in.Name, in.Phone, in.Delivery, in.Province, in.Canton, in.Address, in.Notes,
-		sum.PhotoLater, sum.Subtotal, sum.FreeShipping, sum.PaymentMode, sum.PayNow, sum.PayLater, sum.MadeToOrder, sum.LeadDays).Scan(&id); err != nil {
+		sum.PhotoLater, sum.Subtotal, sum.FreeShipping, sum.PaymentMode, sum.PayNow, sum.PayLater, sum.MadeToOrder, sum.LeadDays, !hasDesign(sum.Lines)).Scan(&id); err != nil {
 		return OrderSummary{}, err
 	}
 	for i, l := range sum.Lines {
-		if _, err := tx.Exec(ctx, `INSERT INTO order_items(order_id, position, product_code, product_name, qty, unit_price, line_total)
-			VALUES($1,$2,$3,$4,$5,$6,$7)`, id, i, l.Code, l.Name, l.Qty, l.Unit, l.Total); err != nil {
+		if _, err := tx.Exec(ctx, `INSERT INTO order_items(order_id, position, product_code, product_name, qty, unit_price, line_total, design_id, size_key)
+			VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, id, i, l.Code, l.Name, l.Qty, l.Unit, l.Total, l.Design, l.Size); err != nil {
 			return OrderSummary{}, err
 		}
 	}
