@@ -1,0 +1,118 @@
+LITOFANÍAS QUE SÍ SE VEN — CÓMO USAR LOS ARCHIVOS
+====================================================
+
+Este kit contiene los MARCOS, CAJAS DE LUZ y BASES donde se monta tu litofanía.
+El panel con tu foto lo generas tú en un generador de litofanías (ver página M63 de la guía),
+usando la forma y las medidas del formato elegido.
+
+1 - FORMATOS (72): 12 formatos × 3 tamaños (P, M, G) × 2 versiones.
+2 - MARCOS TEMÁTICOS (23): Navidad, Amor, Familia, Bebé, Cumpleaños, Mamá, Papá y Graduación.
+    Todos los marcos temáticos usan el panel de la PLACA VERTICAL MEDIANA (13 × 18 cm),
+    salvo: Arco familiar (arco 13 × 18 cm), Corazón para mamá (corazón 13 cm),
+    Esfera navideña (esfera de 10 cm) y Cilindro de cumpleaños (cilindro de 15 cm de alto, 9 cm de diámetro).
+3 - PERFILES (5): perfiles de referencia para tu laminador.
+4 - BONO MASCOTAS (10): marcos con huellas, huesitos, orejas de gato y de perro, casita, y 3 de memorial
+    (arcoíris, alas y luna con base de huella). Medida del panel de cada uno:
+    MA01, MA02, MA07, MA09: placa vertical 13 × 18 cm · MA03: corazón 13 cm · MA04: placa horizontal 18 × 13 cm
+    MA05, MA06: círculo 13 cm · MA08: arco 13 × 18 cm · MA10: luna de 13 cm de diámetro.
+5 - BONO FE (10): Guadalupe, cruz, capilla, pesebre, bautizo, primera comunión, corazón con cruz y rosario.
+    El marco es solo el adorno: la imagen (la Virgen, el pesebre, la foto del bautizo) va en el panel que generas tú.
+    Medida del panel de cada uno:
+    FE01, FE02: óvalo 13 × 18 cm · FE03, FE07, FE10: placa vertical 13 × 18 cm · FE04: arco 13 × 18 cm
+    FE05, FE06, FE08: placa horizontal 18 × 13 cm · FE09: corazón 13 cm.
+
+CÓMO LEER EL NOMBRE DEL ARCHIVO
+-------------------------------
+01-placa-vertical-M-13x18cm-con-caja_caja.stl
+ │        │       │    │       │      └─ pieza (caja, tapa, marco, pies, base). Sin sufijo = una sola pieza.
+ │        │       │    │       └─ versión (sin caja / con caja / sin base / con base LED)
+ │        │       │    └─ medida del PANEL que debes generar
+ │        │       └─ tamaño: P = pequeño, M = mediano, G = grande
+ │        └─ formato
+ └─ número del formato
+
+Las piezas de un mismo modelo están en archivos separados para que cada una quepa en la mesa.
+Todas las piezas caben en una mesa de 220 × 220 mm.
+
+MEDIDAS DEL PANEL (lo que generas con tu foto)
+----------------------------------------------
+- Grosor máximo del panel: 3,2 mm (la ranura mide 4,0 mm).
+- Placas, corazón, óvalo, círculo, arco y hexágono: genera el panel con la forma y la medida EXACTAS
+  del nombre del archivo (ej.: 13 × 18 cm). El marco cubre 4 mm del borde del panel.
+- Corazón, círculo y hexágono: la medida es el ancho total de la pieza.
+- Placa curva: panel curvo con radio igual al ancho (10 cm → radio 100 mm; 13 cm → 130 mm; 15 cm → 150 mm).
+- Cilindro: diámetro exterior y alto indicados en el nombre (ej.: alto 15 cm, diámetro 9 cm).
+- Luna y esfera: diámetro indicado; la esfera debe tener una abertura inferior de unos 32 mm para la luz.
+
+CÓMO SE MONTA
+-------------
+SIN CAJA (marco): el panel entra deslizando por la ranura abierta en la parte de arriba del marco.
+  Los dos "pies" se encajan en la base del marco para dejarlo de pie. Los pies vienen dentro del
+  mismo archivo, en el hueco del marco; si no caben, vienen en el archivo "_pies".
+CON CAJA (caja de luz): igual que el marco, con una caja detrás para el LED. La "_tapa" cierra la caja por
+  detrás a presión: su tapón lleva nervios verticales de 0,4 mm que aprietan 0,15 mm contra la pared de la caja
+  (si la tapa entra muy dura o muy floja, ver CAJAS 9cmDepth). La tapa tiene:
+   · un recorte para un interruptor basculante mini (recorte de 10 × 15 mm, tipo KCD11 de 2 pines) — opcional;
+   · una ranura en U en el borde inferior para pasar el cable sin tener que pasar el enchufe.
+  Pega la tira LED en el interior de la tapa, mirando hacia el panel.
+CON BASE LED (placa curva, cilindro, luna, esfera): base hueca con espacio para el LED, recorte para el
+  interruptor en la pared y tapa inferior con ranura para el cable (la placa curva no lleva tapa:
+  el canal del LED queda abierto hacia arriba, detrás del panel).
+SIN BASE: soporte simple, sin espacio para LED.
+
+CAJAS 9cmDepth (todas las cajas con caja de luz)
+------------------------------------------------
+- PROFUNDIDAD: todas las cajas tienen 9 cm de profundidad interior (90 mm entre la litofanía y la tapa),
+  sea cual sea el plafón. Las cajas de 1 o 2 caras son las de los formatos horizontales, cuadrados, corazón, óvalo,
+  círculo, arco, hexágono y los marcos temáticos con caja de luz.
+- BASE DEL PLAFÓN (carpeta "0 - BASE PORCELANA (nuevo)", archivo base-porcelana-55x55.stl):
+  base cuadrada de 55 × 55 mm con paredes de 2 mm. Entra el plafón de porcelana de 50 × 50 mm (cavidad de 51 × 51 mm);
+  el de 39 mm también cabe, queda holgado y se pega igual. NO lleva tornillos ni tuercas.
+  · Se pega con SILICÓN NEUTRO (no acético, el que huele a vinagre), un cordón fino. El piso y la cara de abajo
+    tienen ranuras para que el silicón agarre mejor. Deja curar 24 horas antes de mover la pieza o conectarla.
+  · Tiene dos muescas de 8 mm en paredes opuestas para el cable del plafón. Colócala en la caja con una muesca
+    alineada con la muesca del cable de la caja (al centro del borde, donde sale el cable).
+- TAPAS: llevan nervios verticales de 0,4 mm en el tapón. Entra a mano con firmeza y se mantiene puesta. No lijes los
+  nervios; si en tu impresora queda demasiado dura, lija solo la punta de los nervios con una lija fina.
+- LÁMPARA 10 × 15 VERTICAL (4 caras, archivos "..._cuerpo-4-caras" y "..._base-porcelana"): cuerpo de una sola pieza de
+  116 × 116 × 166 mm con el techo ya incluido (ranuras de ventilación en el techo) y una FALDA inferior de 10 mm
+  que une los 4 postes de las esquinas por abajo. Los 4 paneles de 10 × 15 cm (grosor máximo 3,2 mm) entran por ABAJO,
+  atraviesan la falda por las ranuras de 4 mm y se apoyan en 4 salientes de la base, con lo que la imagen queda en la ventana.
+  La base lleva el plafón de 55 × 55 mm, el paso del cable y la entrada de aire, y entra en la falda con 8 nervios de ajuste.
+  Imprime el cuerpo con el TECHO SOBRE LA MESA (el archivo ya viene así). No lleva soportes, pero el borde de la falda
+  que queda sobre cada ventana (alféizar) es un PUENTE de 92-94 mm: usa velocidad de puente lenta (20-30 mm/s),
+  ventilador al 100 % y, antes de la lámpara completa, imprime el tramo de prueba (45 mm de la parte baja).
+- IMPRESIÓN (todo en PLA): los paneles con el perfil de litofanía de la carpeta 3; cajas, tapas, bases y cuerpo con un
+  perfil normal (capa 0,16-0,20 mm, 3 paredes, 15 % de relleno, sin soportes).
+- BOMBILLAS: usa solo LED frías o cálidas para litofanías (E14 en las cajas) y LED de 4 W (E27) en lámparas grandes;
+  nunca bombillas incandescentes ni halógenas. Una bombilla y su portalámparas funcionan con la red eléctrica: usa
+  un plafón y un cable certificados y haz instalar la parte eléctrica a un técnico (ver SEGURIDAD).
+
+CÓMO IMPRIMIR LAS PIEZAS (no son la litofanía; usa el color y el material que quieras)
+--------------------------------------------------------------------------------------
+- Abre el archivo tal como viene: ya está en la posición de impresión. No necesita soportes.
+- Marcos y cajas se imprimen con la cara frontal sobre la mesa (los dibujos grabados quedan al frente).
+- La base del cilindro se imprime boca abajo (la ranura queda sobre la mesa).
+- Sugerencia: capa 0,2 mm, 3 paredes, 15–20 % de relleno.
+- Si la ranura queda muy justa o muy floja en tu impresora, escala SOLO el panel, nunca el marco.
+
+PERFILES (carpeta 3)
+--------------------
+Son perfiles de IMPRESIÓN de la litofanía: solo cambian calidad, relleno, velocidades, borde y soportes.
+No cambian tu impresora ni la temperatura: sigue usando el perfil de tu impresora y de tu filamento.
+Valores: capa 0,12 mm (primera capa 0,2 mm), relleno 100 %, paredes 30 mm/s, interior 60 mm/s,
+borde (brim) de 5 mm, soportes apagados (si tu formato es curvo, actívalos con ángulo de 45°; guía M46–M47).
+- Bambu Studio:   Archivo > Importar > Importar configuración… > "Bambu Studio - Litofania 0.12mm.json"
+- OrcaSlicer:     Archivo > Importar > Importar configuración… > "OrcaSlicer - Litofania 0.12mm.json"
+- Creality Print: Archivo > Importar > Importar configuración… > "Creality Print - Litofania 0.12mm.json"
+- PrusaSlicer:    Archivo > Importar > Importar paquete de configuración… > "PrusaSlicer - Litofania 0.12mm.ini"
+- Cura:           Preferencias > Configurar Cura > Perfiles > Importar > "Cura - Litofania 0.12mm.curaprofile"
+Después elige el perfil "Litofania 0.12mm - Kit Litofanias que si se ven" en la lista de calidad/proceso
+y compara los valores con las páginas M10–M14 de la guía. Coloca la litofanía en posición vertical.
+
+SEGURIDAD
+---------
+Para las cajas con tira LED usa solo LED de bajo voltaje (5 V USB o pilas); nunca conectes una tira a la red eléctrica.
+Las versiones con bombilla (plafón de porcelana) trabajan con la red eléctrica: usa piezas certificadas y que un técnico haga la conexión.
+Antes de vender la pieza, pregunta a un técnico si el LED, la conexión y la caja son seguros y compatibles
+(guía, página M65).

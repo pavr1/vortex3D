@@ -1,0 +1,28 @@
+LITOFANÍAS QUE SÍ SE VEN — EMPIEZA AQUÍ
+=======================================
+
+Gracias por tu compra. Sigue este orden:
+
+1. Abre la guía "01 - GUIA - LITOFANIAS QUE SI SE VEN.pdf" y lee el bloque EMPIEZA AQUÍ
+   (páginas 01 a 04). La página QUÉ INCLUYE EL KIT te muestra todo lo que recibiste.
+
+2. Entra en la carpeta "02 - ARCHIVOS DEL KIT" y lee el archivo LEEME:
+   explica cómo leer el nombre de cada archivo y qué medida debe tener el panel con tu foto.
+
+3. Importa el perfil de tu laminador (carpeta "3 - PERFILES").
+
+4. Elige un formato (carpeta 1) o un marco temático (carpeta 2) y genera el panel con tu foto
+   en el GENERADOR DE PANELES (Bono 1): https://generador-litofanias.netlify.app
+   Luego sigue la guía paso a paso.
+
+Si algo sale mal, busca el síntoma en los MAPAS DE FALLAS de la guía (páginas 24 a 53).
+
+5. En la carpeta "03 - BONOS" están tus 6 bonos: el link del Generador de Paneles (Bono 1)
+   y los bonos 2 a 6 en PDF.
+   Los marcos de los bonos de Mascotas y de Fe (archivos STL) están en "02 - ARCHIVOS DEL KIT",
+   carpetas "4 - BONO MASCOTAS (10)" y "5 - BONO FE (10)".
+
+6. NOVEDAD EN ESTA VERSIÓN (cajas "9cmDepth"): todas las cajas de luz tienen 9 cm de profundidad interior y
+   las tapas llevan nervios de ajuste de 0,4 mm para que se mantengan puestas. La base del plafón ya no lleva
+   tornillos: es una base de 55 × 55 mm que se pega con silicón neutro (24 horas de curado, no uses silicón acético).
+   Lee la sección "CAJAS 9cmDepth" del LEEME de la carpeta "02 - ARCHIVOS DEL KIT". Todo se imprime en PLA.
