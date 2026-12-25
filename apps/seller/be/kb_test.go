@@ -19,7 +19,7 @@ func testData() KBData {
 		},
 		Tiers:    map[string][]Tier{"llaveros": {{1, 3000}, {2, 2500}, {4, 2000}}},
 		LeadDays: map[string]int{"litofanias": 4, "llaveros": 0},
-		Prices:   map[string]int{"vtx-02-001": 15900, "vtx-02-002": 17000, "vtx-02-003": 19500, "vtx-02-004": 23500, "vtx-02-005": 22500, "vtx-02-006": 19500},
+		Prices:   map[string]int{"vtx-02-001": 23500, "vtx-02-002": 26000, "vtx-02-005": 22500, "vtx-02-006": 19500},
 	}
 }
 

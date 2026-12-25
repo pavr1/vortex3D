@@ -16,7 +16,7 @@ Items marked **[Pablo]** are facts Pablo gave in chat; they are not in any file 
   - `CLAUDE.md`, `rules.md` — project rules (read first)
   - `sources/` — `catalogo.json` (single source of the catalog and prices), `perfiles/` (Creality Print profiles), `litofanias-lid-fit-analysis.md`, `repo-tree.json`, and this file
   - `docs/` — 5 expert PDFs: Kit del vendedor 3D, Acabado Premium, Perfiles de Impresion listos, Kit de Marketing y fotografia, De la Impresora a la Primera venta
-  - `apps/` — `merger` (Vortex Merger: lithophane panel + split by color), `seller` (customer store, shown to customers as "Vertex 3D"), `syncer`, `ideas`, `index.html` (panel "Vortex 3D nube"), flyers `Vortex3D-precios.jpg`, `Vortex3D-precios-simple.jpg`, `Vortex3D-como-pedir.jpg`
+  - `apps/` — `merger` (Vortex Merger: lithophane panel + split by color), `seller` (customer store, shown to customers as "Vortex 3D"), `syncer`, `ideas`, `index.html` (panel "Vortex 3D nube"), flyers `Vortex3D-precios.jpg`, `Vortex3D-precios-simple.jpg`, `Vortex3D-como-pedir.jpg`
   - `Litofanías/` — `Kit Litofanias` (original kit) and `Kit Litofanias 9cmDepth v2` (current standard: 9 cm deep boxes, 55x55 porcelain base glued with silicone, lid ribs, 10x15 lamp with integrated roof and skirt), generators
   - `portal/`, `shared/`, `tools/`, `Logo/`, `STLs/`, `respaldos/`
 - `/Users/macbookpro/Documents/3D Printer/STLS LISTOS` — ready-to-print models: Portalatas, Lamparas (Planetas, mascotas, owl and lion wall lamps), vasos, Michael Jackson.

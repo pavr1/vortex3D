@@ -1,39 +1,23 @@
 [
  {
   "slug": "lito-5",
-  "name": "Litofanía con tu foto 10x10 cm",
-  "size": "10 x 10 cm",
-  "price": 15900,
+  "name": "Litofanía con tu foto: 2 caras (caja 9 cm)",
+  "size": "2 litofanías 15 x 10 cm",
+  "price": 23500,
   "code": "vtx-02-001",
   "colors": [],
-  "cat": "litofanias"
+  "cat": "litofanias",
+  "description": "Caja de 9 cm de profundidad con 2 litofanías con tu foto (15 x 10 horizontal o 10 x 15 vertical) y luz LED adentro, hecha a pedido."
  },
  {
   "slug": "lito-1",
-  "name": "Litofanía con tu foto 15x10 cm",
-  "size": "15 x 10 cm",
-  "price": 17000,
+  "name": "Litofanía con tu foto: 4 caras (lámpara 9 cm)",
+  "size": "4 litofanías 10 x 15 cm",
+  "price": 26000,
   "code": "vtx-02-002",
   "colors": [],
-  "cat": "litofanias"
- },
- {
-  "slug": "lito-3",
-  "name": "Litofanía con tu foto 20x15 cm",
-  "size": "20 x 15 cm",
-  "price": 19500,
-  "code": "vtx-02-003",
-  "colors": [],
-  "cat": "litofanias"
- },
- {
-  "slug": "lito-2",
-  "name": "Litofanía con tu foto 30x20 cm",
-  "size": "30 x 20 cm",
-  "price": 23500,
-  "code": "vtx-02-004",
-  "colors": [],
-  "cat": "litofanias"
+  "cat": "litofanias",
+  "description": "Lámpara de 9 cm de profundidad con 4 litofanías con tu foto (10 x 15 vertical) y luz LED adentro, hecha a pedido."
  },
  {
   "slug": "lamp-cil",

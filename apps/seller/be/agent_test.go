@@ -22,7 +22,7 @@ type fakeBackend struct {
 func newFakeBackend() *fakeBackend {
 	return &fakeBackend{models: map[string]ChatModel{
 		"vtx-01-005": {Code: "vtx-01-005", Category: "llaveros", CategoryName: "Llaveros", Name: "Llavero Perro Pastor Alemán", PriceFor1: 3000, Image: "img/perro.webp"},
-		"vtx-02-001": {Code: "vtx-02-001", Category: "litofanias", CategoryName: "Litofanías", Name: "Litofanía 10x10 cm", PriceFor1: 15900, MadeToOrder: true, LeadDays: 4, Image: "img/lito-1.webp"},
+		"vtx-02-001": {Code: "vtx-02-001", Category: "litofanias", CategoryName: "Litofanías", Name: "Litofanía 2 caras", PriceFor1: 23500, MadeToOrder: true, LeadDays: 4, Image: "img/lito-1.webp"},
 	}}
 }
 func (f *fakeBackend) SearchModels(_ context.Context, text, cat string, limit int) ([]ChatModel, error) {

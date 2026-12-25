@@ -12,17 +12,15 @@
         {
           "id": "lampara-litofania-foto",
           "nombre": "Lámpara litofanía con foto",
-          "descripcion": "Panel con la foto del cliente sobre base con luz LED.",
+          "descripcion": "Caja con 2 o 4 litofanías con la foto del cliente (15x10 cm horizontal o 10x15 cm vertical) y luz LED adentro.",
           "source": "Vortex 3D",
           "referencia": null,
           "comercializable": "Sí",
           "destacado": true,
           "imagenes": [],
           "tamanos": [
-            { "tamano": "10x10 cm", "precio": 15900, "horas": "~4 h" },
-            { "tamano": "15x10 cm", "precio": 17000, "horas": "~6 h" },
-            { "tamano": "20x15 cm", "precio": 19500, "horas": "~10 h" },
-            { "tamano": "30x20 cm", "precio": 23500, "horas": "~17 h" }
+            { "tamano": "2 litofanías 15x10 / 10x15 cm (caja 9 cm de profundidad)", "precio": 23500, "horas": "~25 h" },
+            { "tamano": "4 litofanías 10x15 cm (lámpara 9 cm de profundidad)", "precio": 26000, "horas": "~31 h" }
           ]
         },
         {
