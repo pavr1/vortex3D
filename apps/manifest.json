@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-25",
- "totalBytes": 261534175,
+ "totalBytes": 261542843,
  "fileCount": 703,
  "apps": [
   {
@@ -3586,7 +3586,7 @@
          "name": "agent_test.go",
          "type": "file",
          "path": "apps/seller/be/agent_test.go",
-         "size": 13478,
+         "size": 13477,
          "ext": "go"
         },
         {
@@ -3670,7 +3670,7 @@
          "name": "kb_test.go",
          "type": "file",
          "path": "apps/seller/be/kb_test.go",
-         "size": 9209,
+         "size": 9167,
          "ext": "go"
         },
         {
@@ -5610,7 +5610,7 @@
      "name": "propuesta-precios-vortex3d.md",
      "type": "file",
      "path": "sources/propuesta-precios-vortex3d.md",
-     "size": 4729,
+     "size": 13440,
      "ext": "md"
     },
     {
@@ -7831,7 +7831,7 @@
   },
   {
    "path": "apps/seller/be/agent_test.go",
-   "size": 13478,
+   "size": 13477,
    "ext": "go"
   },
   {
@@ -7891,7 +7891,7 @@
   },
   {
    "path": "apps/seller/be/kb_test.go",
-   "size": 9209,
+   "size": 9167,
    "ext": "go"
   },
   {
@@ -9141,7 +9141,7 @@
   },
   {
    "path": "sources/propuesta-precios-vortex3d.md",
-   "size": 4729,
+   "size": 13440,
    "ext": "md"
   },
   {
