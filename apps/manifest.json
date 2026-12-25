@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-25",
- "totalBytes": 261542843,
- "fileCount": 703,
+ "totalBytes": 261555822,
+ "fileCount": 705,
  "apps": [
   {
    "id": "ideas",
@@ -41,7 +41,7 @@
    "name": "CLAUDE.md",
    "type": "file",
    "path": "CLAUDE.md",
-   "size": 8473,
+   "size": 8744,
    "ext": "md"
   },
   {
@@ -5619,6 +5619,13 @@
      "path": "sources/repo-tree.json",
      "size": 61230,
      "ext": "json"
+    },
+    {
+     "name": "stl-config.md",
+     "type": "file",
+     "path": "sources/stl-config.md",
+     "size": 3537,
+     "ext": "md"
     }
    ]
   },
@@ -5639,6 +5646,13 @@
      "path": "tools/generar_manifest.py",
      "size": 3828,
      "ext": "py"
+    },
+    {
+     "name": "sphere_cut.py",
+     "type": "file",
+     "path": "tools/sphere_cut.py",
+     "size": 9171,
+     "ext": "py"
     }
    ]
   }
@@ -5646,7 +5660,7 @@
  "files": [
   {
    "path": "CLAUDE.md",
-   "size": 8473,
+   "size": 8744,
    "ext": "md"
   },
   {
@@ -9150,6 +9164,11 @@
    "ext": "json"
   },
   {
+   "path": "sources/stl-config.md",
+   "size": 3537,
+   "ext": "md"
+  },
+  {
    "path": "tools/gen_repo_tree.py",
    "size": 1690,
    "ext": "py"
@@ -9157,6 +9176,11 @@
   {
    "path": "tools/generar_manifest.py",
    "size": 3828,
+   "ext": "py"
+  },
+  {
+   "path": "tools/sphere_cut.py",
+   "size": 9171,
    "ext": "py"
   }
  ]
