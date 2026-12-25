@@ -146,6 +146,15 @@ func (a *App) putSettings(w http.ResponseWriter, r *http.Request) {
 				writeErr(w, 400, "show_non_commercial must be true or false")
 				return
 			}
+		case "sides":
+			var s struct {
+				Mode     string `json:"mode"`
+				Category int    `json:"category"`
+			}
+			if json.Unmarshal(v, &s) != nil || (s.Mode != "any" && s.Mode != "category") || (s.Mode == "category" && s.Category <= 0) {
+				writeErr(w, 400, `sides must be {"mode":"any"} or {"mode":"category","category":<category code>}`)
+				return
+			}
 		case "read_source":
 			if string(v) == "null" {
 				continue

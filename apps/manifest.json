@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-22",
- "totalBytes": 21746022,
- "fileCount": 224,
+ "totalBytes": 130850934,
+ "fileCount": 395,
  "apps": [
   {
    "id": "ideas",
@@ -22,7 +22,7 @@
   {
    "id": "seller",
    "name": "Vortex Seller",
-   "description": "Customer store (customers see it as Vertex 3D): catalog of keychains and lithophanes with ordering through WhatsApp. Local only for now, no public link.",
+   "description": "Customer store (customers see it as Vortex 3D): catalog of keychains and lithophanes with ordering through WhatsApp. Local only for now, no public link.",
    "icon": "🛒",
    "entry": "apps/seller/index.html",
    "link": "http://localhost:8080"
@@ -53,9 +53,1114 @@
      "type": "folder",
      "children": [
       {
+       "name": "01 - GUIA - LITOFANIAS QUE SI SE VEN.pdf",
+       "type": "file",
+       "path": "Litofanías/Kit Litofanias/01 - GUIA - LITOFANIAS QUE SI SE VEN.pdf",
+       "size": 43094242,
+       "ext": "pdf"
+      },
+      {
        "name": "02 - ARCHIVOS DEL KIT",
        "type": "folder",
        "children": [
+        {
+         "name": "1 - FORMATOS (72)",
+         "type": "folder",
+         "children": [
+          {
+           "name": "01 Placa vertical",
+           "type": "folder",
+           "children": [
+            {
+             "name": "01-placa-vertical-G-15x20cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-G-15x20cm-con-caja_caja.stl",
+             "size": 19884,
+             "ext": "stl"
+            },
+            {
+             "name": "01-placa-vertical-G-15x20cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-G-15x20cm-con-caja_tapa.stl",
+             "size": 38084,
+             "ext": "stl"
+            },
+            {
+             "name": "01-placa-vertical-G-15x20cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-G-15x20cm-sin-caja.stl",
+             "size": 21484,
+             "ext": "stl"
+            },
+            {
+             "name": "01-placa-vertical-M-13x18cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-M-13x18cm-con-caja_caja.stl",
+             "size": 20284,
+             "ext": "stl"
+            },
+            {
+             "name": "01-placa-vertical-M-13x18cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-M-13x18cm-con-caja_tapa.stl",
+             "size": 35284,
+             "ext": "stl"
+            },
+            {
+             "name": "01-placa-vertical-M-13x18cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-M-13x18cm-sin-caja.stl",
+             "size": 21884,
+             "ext": "stl"
+            },
+            {
+             "name": "01-placa-vertical-P-10x15cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-P-10x15cm-con-caja_caja.stl",
+             "size": 20784,
+             "ext": "stl"
+            },
+            {
+             "name": "01-placa-vertical-P-10x15cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-P-10x15cm-con-caja_tapa.stl",
+             "size": 31084,
+             "ext": "stl"
+            },
+            {
+             "name": "01-placa-vertical-P-10x15cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-P-10x15cm-sin-caja.stl",
+             "size": 22384,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "02 Placa horizontal",
+           "type": "folder",
+           "children": [
+            {
+             "name": "02-placa-horizontal-G-20x15cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-G-20x15cm-con-caja_caja.stl",
+             "size": 20284,
+             "ext": "stl"
+            },
+            {
+             "name": "02-placa-horizontal-G-20x15cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-G-20x15cm-con-caja_tapa.stl",
+             "size": 38084,
+             "ext": "stl"
+            },
+            {
+             "name": "02-placa-horizontal-G-20x15cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-G-20x15cm-sin-caja.stl",
+             "size": 21884,
+             "ext": "stl"
+            },
+            {
+             "name": "02-placa-horizontal-M-18x13cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-M-18x13cm-con-caja_caja.stl",
+             "size": 19884,
+             "ext": "stl"
+            },
+            {
+             "name": "02-placa-horizontal-M-18x13cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-M-18x13cm-con-caja_tapa.stl",
+             "size": 35284,
+             "ext": "stl"
+            },
+            {
+             "name": "02-placa-horizontal-M-18x13cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-M-18x13cm-sin-caja.stl",
+             "size": 21484,
+             "ext": "stl"
+            },
+            {
+             "name": "02-placa-horizontal-P-15x10cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-P-15x10cm-con-caja_caja.stl",
+             "size": 20784,
+             "ext": "stl"
+            },
+            {
+             "name": "02-placa-horizontal-P-15x10cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-P-15x10cm-con-caja_tapa.stl",
+             "size": 31084,
+             "ext": "stl"
+            },
+            {
+             "name": "02-placa-horizontal-P-15x10cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-P-15x10cm-sin-caja.stl",
+             "size": 22384,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "03 Placa cuadrada",
+           "type": "folder",
+           "children": [
+            {
+             "name": "03-placa-cuadrada-G-15x15cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-G-15x15cm-con-caja_caja.stl",
+             "size": 20784,
+             "ext": "stl"
+            },
+            {
+             "name": "03-placa-cuadrada-G-15x15cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-G-15x15cm-con-caja_tapa.stl",
+             "size": 33884,
+             "ext": "stl"
+            },
+            {
+             "name": "03-placa-cuadrada-G-15x15cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-G-15x15cm-sin-caja.stl",
+             "size": 22384,
+             "ext": "stl"
+            },
+            {
+             "name": "03-placa-cuadrada-M-13x13cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-M-13x13cm-con-caja_caja.stl",
+             "size": 20484,
+             "ext": "stl"
+            },
+            {
+             "name": "03-placa-cuadrada-M-13x13cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-M-13x13cm-con-caja_tapa.stl",
+             "size": 32484,
+             "ext": "stl"
+            },
+            {
+             "name": "03-placa-cuadrada-M-13x13cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-M-13x13cm-sin-caja.stl",
+             "size": 22084,
+             "ext": "stl"
+            },
+            {
+             "name": "03-placa-cuadrada-P-10x10cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-P-10x10cm-con-caja_caja.stl",
+             "size": 20784,
+             "ext": "stl"
+            },
+            {
+             "name": "03-placa-cuadrada-P-10x10cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-P-10x10cm-con-caja_tapa.stl",
+             "size": 28284,
+             "ext": "stl"
+            },
+            {
+             "name": "03-placa-cuadrada-P-10x10cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-P-10x10cm-sin-caja.stl",
+             "size": 22384,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "04 Corazon",
+           "type": "folder",
+           "children": [
+            {
+             "name": "04-corazon-G-16cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-G-16cm-con-caja_caja.stl",
+             "size": 815384,
+             "ext": "stl"
+            },
+            {
+             "name": "04-corazon-G-16cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-G-16cm-con-caja_tapa.stl",
+             "size": 240284,
+             "ext": "stl"
+            },
+            {
+             "name": "04-corazon-G-16cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-G-16cm-sin-caja.stl",
+             "size": 712684,
+             "ext": "stl"
+            },
+            {
+             "name": "04-corazon-M-13cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-M-13cm-con-caja_caja.stl",
+             "size": 803684,
+             "ext": "stl"
+            },
+            {
+             "name": "04-corazon-M-13cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-M-13cm-con-caja_tapa.stl",
+             "size": 233084,
+             "ext": "stl"
+            },
+            {
+             "name": "04-corazon-M-13cm-sin-caja_marco.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-M-13cm-sin-caja_marco.stl",
+             "size": 700584,
+             "ext": "stl"
+            },
+            {
+             "name": "04-corazon-M-13cm-sin-caja_pies.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-M-13cm-sin-caja_pies.stl",
+             "size": 2884,
+             "ext": "stl"
+            },
+            {
+             "name": "04-corazon-P-10cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-P-10cm-con-caja_caja.stl",
+             "size": 783184,
+             "ext": "stl"
+            },
+            {
+             "name": "04-corazon-P-10cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-P-10cm-con-caja_tapa.stl",
+             "size": 212284,
+             "ext": "stl"
+            },
+            {
+             "name": "04-corazon-P-10cm-sin-caja_marco.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-P-10cm-sin-caja_marco.stl",
+             "size": 687484,
+             "ext": "stl"
+            },
+            {
+             "name": "04-corazon-P-10cm-sin-caja_pies.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-P-10cm-sin-caja_pies.stl",
+             "size": 2884,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "05 Ovalo",
+           "type": "folder",
+           "children": [
+            {
+             "name": "05-ovalo-G-15x20cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-G-15x20cm-con-caja_caja.stl",
+             "size": 566184,
+             "ext": "stl"
+            },
+            {
+             "name": "05-ovalo-G-15x20cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-G-15x20cm-con-caja_tapa.stl",
+             "size": 220884,
+             "ext": "stl"
+            },
+            {
+             "name": "05-ovalo-G-15x20cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-G-15x20cm-sin-caja.stl",
+             "size": 474384,
+             "ext": "stl"
+            },
+            {
+             "name": "05-ovalo-M-13x18cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-M-13x18cm-con-caja_caja.stl",
+             "size": 565384,
+             "ext": "stl"
+            },
+            {
+             "name": "05-ovalo-M-13x18cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-M-13x18cm-con-caja_tapa.stl",
+             "size": 220684,
+             "ext": "stl"
+            },
+            {
+             "name": "05-ovalo-M-13x18cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-M-13x18cm-sin-caja.stl",
+             "size": 472384,
+             "ext": "stl"
+            },
+            {
+             "name": "05-ovalo-P-10x13cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-P-10x13cm-con-caja_caja.stl",
+             "size": 563484,
+             "ext": "stl"
+            },
+            {
+             "name": "05-ovalo-P-10x13cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-P-10x13cm-con-caja_tapa.stl",
+             "size": 210484,
+             "ext": "stl"
+            },
+            {
+             "name": "05-ovalo-P-10x13cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-P-10x13cm-sin-caja.stl",
+             "size": 470084,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "06 Circulo",
+           "type": "folder",
+           "children": [
+            {
+             "name": "06-circulo-G-d16cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-G-d16cm-con-caja_caja.stl",
+             "size": 798284,
+             "ext": "stl"
+            },
+            {
+             "name": "06-circulo-G-d16cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-G-d16cm-con-caja_tapa.stl",
+             "size": 294084,
+             "ext": "stl"
+            },
+            {
+             "name": "06-circulo-G-d16cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-G-d16cm-sin-caja.stl",
+             "size": 668484,
+             "ext": "stl"
+            },
+            {
+             "name": "06-circulo-M-d13cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-M-d13cm-con-caja_caja.stl",
+             "size": 799584,
+             "ext": "stl"
+            },
+            {
+             "name": "06-circulo-M-d13cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-M-d13cm-con-caja_tapa.stl",
+             "size": 291284,
+             "ext": "stl"
+            },
+            {
+             "name": "06-circulo-M-d13cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-M-d13cm-sin-caja.stl",
+             "size": 669184,
+             "ext": "stl"
+            },
+            {
+             "name": "06-circulo-P-d10cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-P-d10cm-con-caja_caja.stl",
+             "size": 796784,
+             "ext": "stl"
+            },
+            {
+             "name": "06-circulo-P-d10cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-P-d10cm-con-caja_tapa.stl",
+             "size": 285484,
+             "ext": "stl"
+            },
+            {
+             "name": "06-circulo-P-d10cm-sin-caja_marco.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-P-d10cm-sin-caja_marco.stl",
+             "size": 662584,
+             "ext": "stl"
+            },
+            {
+             "name": "06-circulo-P-d10cm-sin-caja_pies.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-P-d10cm-sin-caja_pies.stl",
+             "size": 2884,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "07 Arco",
+           "type": "folder",
+           "children": [
+            {
+             "name": "07-arco-G-15x20cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-G-15x20cm-con-caja_caja.stl",
+             "size": 456084,
+             "ext": "stl"
+            },
+            {
+             "name": "07-arco-G-15x20cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-G-15x20cm-con-caja_tapa.stl",
+             "size": 217684,
+             "ext": "stl"
+            },
+            {
+             "name": "07-arco-G-15x20cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-G-15x20cm-sin-caja.stl",
+             "size": 366484,
+             "ext": "stl"
+            },
+            {
+             "name": "07-arco-M-13x18cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-M-13x18cm-con-caja_caja.stl",
+             "size": 456384,
+             "ext": "stl"
+            },
+            {
+             "name": "07-arco-M-13x18cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-M-13x18cm-con-caja_tapa.stl",
+             "size": 215284,
+             "ext": "stl"
+            },
+            {
+             "name": "07-arco-M-13x18cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-M-13x18cm-sin-caja.stl",
+             "size": 366784,
+             "ext": "stl"
+            },
+            {
+             "name": "07-arco-P-10x13cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-P-10x13cm-con-caja_caja.stl",
+             "size": 449884,
+             "ext": "stl"
+            },
+            {
+             "name": "07-arco-P-10x13cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-P-10x13cm-con-caja_tapa.stl",
+             "size": 210684,
+             "ext": "stl"
+            },
+            {
+             "name": "07-arco-P-10x13cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-P-10x13cm-sin-caja.stl",
+             "size": 360284,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "08 Placa curva",
+           "type": "folder",
+           "children": [
+            {
+             "name": "08-placa-curva-G-15x20cm-con-base-led.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-G-15x20cm-con-base-led.stl",
+             "size": 194284,
+             "ext": "stl"
+            },
+            {
+             "name": "08-placa-curva-G-15x20cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-G-15x20cm-sin-base.stl",
+             "size": 127884,
+             "ext": "stl"
+            },
+            {
+             "name": "08-placa-curva-M-13x18cm-con-base-led.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-M-13x18cm-con-base-led.stl",
+             "size": 194284,
+             "ext": "stl"
+            },
+            {
+             "name": "08-placa-curva-M-13x18cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-M-13x18cm-sin-base.stl",
+             "size": 127884,
+             "ext": "stl"
+            },
+            {
+             "name": "08-placa-curva-P-10x15cm-con-base-led.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-P-10x15cm-con-base-led.stl",
+             "size": 194284,
+             "ext": "stl"
+            },
+            {
+             "name": "08-placa-curva-P-10x15cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-P-10x15cm-sin-base.stl",
+             "size": 127884,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "09 Hexagono",
+           "type": "folder",
+           "children": [
+            {
+             "name": "09-hexagono-G-16cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-G-16cm-con-caja_caja.stl",
+             "size": 68484,
+             "ext": "stl"
+            },
+            {
+             "name": "09-hexagono-G-16cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-G-16cm-con-caja_tapa.stl",
+             "size": 78484,
+             "ext": "stl"
+            },
+            {
+             "name": "09-hexagono-G-16cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-G-16cm-sin-caja.stl",
+             "size": 46484,
+             "ext": "stl"
+            },
+            {
+             "name": "09-hexagono-M-13cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-M-13cm-con-caja_caja.stl",
+             "size": 71284,
+             "ext": "stl"
+            },
+            {
+             "name": "09-hexagono-M-13cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-M-13cm-con-caja_tapa.stl",
+             "size": 76884,
+             "ext": "stl"
+            },
+            {
+             "name": "09-hexagono-M-13cm-sin-caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-M-13cm-sin-caja.stl",
+             "size": 47684,
+             "ext": "stl"
+            },
+            {
+             "name": "09-hexagono-P-10cm-con-caja_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-P-10cm-con-caja_caja.stl",
+             "size": 75284,
+             "ext": "stl"
+            },
+            {
+             "name": "09-hexagono-P-10cm-con-caja_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-P-10cm-con-caja_tapa.stl",
+             "size": 73484,
+             "ext": "stl"
+            },
+            {
+             "name": "09-hexagono-P-10cm-sin-caja_marco.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-P-10cm-sin-caja_marco.stl",
+             "size": 46484,
+             "ext": "stl"
+            },
+            {
+             "name": "09-hexagono-P-10cm-sin-caja_pies.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-P-10cm-sin-caja_pies.stl",
+             "size": 2884,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "10 Cilindro",
+           "type": "folder",
+           "children": [
+            {
+             "name": "10-cilindro-G-alto20cm-d11cm-con-base-led_base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-G-alto20cm-d11cm-con-base-led_base.stl",
+             "size": 131084,
+             "ext": "stl"
+            },
+            {
+             "name": "10-cilindro-G-alto20cm-d11cm-con-base-led_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-G-alto20cm-d11cm-con-base-led_tapa.stl",
+             "size": 97084,
+             "ext": "stl"
+            },
+            {
+             "name": "10-cilindro-G-alto20cm-d11cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-G-alto20cm-d11cm-sin-base.stl",
+             "size": 102484,
+             "ext": "stl"
+            },
+            {
+             "name": "10-cilindro-M-alto15cm-d9cm-con-base-led_base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-M-alto15cm-d9cm-con-base-led_base.stl",
+             "size": 131484,
+             "ext": "stl"
+            },
+            {
+             "name": "10-cilindro-M-alto15cm-d9cm-con-base-led_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-M-alto15cm-d9cm-con-base-led_tapa.stl",
+             "size": 97084,
+             "ext": "stl"
+            },
+            {
+             "name": "10-cilindro-M-alto15cm-d9cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-M-alto15cm-d9cm-sin-base.stl",
+             "size": 102484,
+             "ext": "stl"
+            },
+            {
+             "name": "10-cilindro-P-alto10cm-d7cm-con-base-led_base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-P-alto10cm-d7cm-con-base-led_base.stl",
+             "size": 131884,
+             "ext": "stl"
+            },
+            {
+             "name": "10-cilindro-P-alto10cm-d7cm-con-base-led_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-P-alto10cm-d7cm-con-base-led_tapa.stl",
+             "size": 97684,
+             "ext": "stl"
+            },
+            {
+             "name": "10-cilindro-P-alto10cm-d7cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-P-alto10cm-d7cm-sin-base.stl",
+             "size": 102484,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "11 Luna",
+           "type": "folder",
+           "children": [
+            {
+             "name": "11-luna-G-d15cm-con-base-led_base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-G-d15cm-con-base-led_base.stl",
+             "size": 119584,
+             "ext": "stl"
+            },
+            {
+             "name": "11-luna-G-d15cm-con-base-led_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-G-d15cm-con-base-led_tapa.stl",
+             "size": 97184,
+             "ext": "stl"
+            },
+            {
+             "name": "11-luna-G-d15cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-G-d15cm-sin-base.stl",
+             "size": 52784,
+             "ext": "stl"
+            },
+            {
+             "name": "11-luna-M-d13cm-con-base-led_base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-M-d13cm-con-base-led_base.stl",
+             "size": 122384,
+             "ext": "stl"
+            },
+            {
+             "name": "11-luna-M-d13cm-con-base-led_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-M-d13cm-con-base-led_tapa.stl",
+             "size": 97084,
+             "ext": "stl"
+            },
+            {
+             "name": "11-luna-M-d13cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-M-d13cm-sin-base.stl",
+             "size": 56784,
+             "ext": "stl"
+            },
+            {
+             "name": "11-luna-P-d10cm-con-base-led_base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-P-d10cm-con-base-led_base.stl",
+             "size": 125184,
+             "ext": "stl"
+            },
+            {
+             "name": "11-luna-P-d10cm-con-base-led_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-P-d10cm-con-base-led_tapa.stl",
+             "size": 96084,
+             "ext": "stl"
+            },
+            {
+             "name": "11-luna-P-d10cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-P-d10cm-sin-base.stl",
+             "size": 62784,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "12 Esfera",
+           "type": "folder",
+           "children": [
+            {
+             "name": "12-esfera-G-d12cm-con-base-led_base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-G-d12cm-con-base-led_base.stl",
+             "size": 123184,
+             "ext": "stl"
+            },
+            {
+             "name": "12-esfera-G-d12cm-con-base-led_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-G-d12cm-con-base-led_tapa.stl",
+             "size": 96684,
+             "ext": "stl"
+            },
+            {
+             "name": "12-esfera-G-d12cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-G-d12cm-sin-base.stl",
+             "size": 57984,
+             "ext": "stl"
+            },
+            {
+             "name": "12-esfera-M-d10cm-con-base-led_base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-M-d10cm-con-base-led_base.stl",
+             "size": 125584,
+             "ext": "stl"
+            },
+            {
+             "name": "12-esfera-M-d10cm-con-base-led_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-M-d10cm-con-base-led_tapa.stl",
+             "size": 96384,
+             "ext": "stl"
+            },
+            {
+             "name": "12-esfera-M-d10cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-M-d10cm-sin-base.stl",
+             "size": 62784,
+             "ext": "stl"
+            },
+            {
+             "name": "12-esfera-P-d8cm-con-base-led_base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-P-d8cm-con-base-led_base.stl",
+             "size": 129184,
+             "ext": "stl"
+            },
+            {
+             "name": "12-esfera-P-d8cm-con-base-led_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-P-d8cm-con-base-led_tapa.stl",
+             "size": 96584,
+             "ext": "stl"
+            },
+            {
+             "name": "12-esfera-P-d8cm-sin-base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-P-d8cm-sin-base.stl",
+             "size": 70784,
+             "ext": "stl"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "2 - MARCOS TEMATICOS (23)",
+         "type": "folder",
+         "children": [
+          {
+           "name": "Amor",
+           "type": "folder",
+           "children": [
+            {
+             "name": "T05-amor-marco-de-corazones.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Amor/T05-amor-marco-de-corazones.stl",
+             "size": 917284,
+             "ext": "stl"
+            },
+            {
+             "name": "T06-amor-marco-de-boda.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Amor/T06-amor-marco-de-boda.stl",
+             "size": 1063384,
+             "ext": "stl"
+            },
+            {
+             "name": "T07-amor-marco-de-aniversario.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Amor/T07-amor-marco-de-aniversario.stl",
+             "size": 222584,
+             "ext": "stl"
+            },
+            {
+             "name": "T08-amor-marco-san-valentin.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Amor/T08-amor-marco-san-valentin.stl",
+             "size": 674284,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "Bebe",
+           "type": "folder",
+           "children": [
+            {
+             "name": "T12-bebe-marco-para-bebe.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Bebe/T12-bebe-marco-para-bebe.stl",
+             "size": 91584,
+             "ext": "stl"
+            },
+            {
+             "name": "T13-bebe-marco-de-nacimiento.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Bebe/T13-bebe-marco-de-nacimiento.stl",
+             "size": 612084,
+             "ext": "stl"
+            },
+            {
+             "name": "T14-bebe-caja-de-luz-bebe_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Bebe/T14-bebe-caja-de-luz-bebe_caja.stl",
+             "size": 90384,
+             "ext": "stl"
+            },
+            {
+             "name": "T14-bebe-caja-de-luz-bebe_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Bebe/T14-bebe-caja-de-luz-bebe_tapa.stl",
+             "size": 35284,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "Cumpleanos",
+           "type": "folder",
+           "children": [
+            {
+             "name": "T15-cumpleanos-marco-de-cumpleanos.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Cumpleanos/T15-cumpleanos-marco-de-cumpleanos.stl",
+             "size": 136984,
+             "ext": "stl"
+            },
+            {
+             "name": "T16-cumpleanos-marco-de-globos.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Cumpleanos/T16-cumpleanos-marco-de-globos.stl",
+             "size": 336984,
+             "ext": "stl"
+            },
+            {
+             "name": "T17-cumpleanos-cilindro-de-cumpleanos_base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Cumpleanos/T17-cumpleanos-cilindro-de-cumpleanos_base.stl",
+             "size": 338284,
+             "ext": "stl"
+            },
+            {
+             "name": "T17-cumpleanos-cilindro-de-cumpleanos_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Cumpleanos/T17-cumpleanos-cilindro-de-cumpleanos_tapa.stl",
+             "size": 97184,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "Familia",
+           "type": "folder",
+           "children": [
+            {
+             "name": "T09-familia-marco-familiar.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Familia/T09-familia-marco-familiar.stl",
+             "size": 325484,
+             "ext": "stl"
+            },
+            {
+             "name": "T10-familia-caja-de-luz-familiar_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Familia/T10-familia-caja-de-luz-familiar_caja.stl",
+             "size": 235584,
+             "ext": "stl"
+            },
+            {
+             "name": "T10-familia-caja-de-luz-familiar_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Familia/T10-familia-caja-de-luz-familiar_tapa.stl",
+             "size": 35284,
+             "ext": "stl"
+            },
+            {
+             "name": "T11-familia-arco-familiar.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Familia/T11-familia-arco-familiar.stl",
+             "size": 725684,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "Graduacion",
+           "type": "folder",
+           "children": [
+            {
+             "name": "T22-graduacion-marco-de-graduacion.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Graduacion/T22-graduacion-marco-de-graduacion.stl",
+             "size": 845384,
+             "ext": "stl"
+            },
+            {
+             "name": "T23-graduacion-marco-con-birrete.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Graduacion/T23-graduacion-marco-con-birrete.stl",
+             "size": 84984,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "Mama",
+           "type": "folder",
+           "children": [
+            {
+             "name": "T18-mama-marco-de-flores.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Mama/T18-mama-marco-de-flores.stl",
+             "size": 1638684,
+             "ext": "stl"
+            },
+            {
+             "name": "T19-mama-corazon-para-mama_marco.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Mama/T19-mama-corazon-para-mama_marco.stl",
+             "size": 1918184,
+             "ext": "stl"
+            },
+            {
+             "name": "T19-mama-corazon-para-mama_pies.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Mama/T19-mama-corazon-para-mama_pies.stl",
+             "size": 2884,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "Navidad",
+           "type": "folder",
+           "children": [
+            {
+             "name": "T01-navidad-esfera-navidena_base.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T01-navidad-esfera-navidena_base.stl",
+             "size": 122584,
+             "ext": "stl"
+            },
+            {
+             "name": "T01-navidad-esfera-navidena_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T01-navidad-esfera-navidena_tapa.stl",
+             "size": 96084,
+             "ext": "stl"
+            },
+            {
+             "name": "T02-navidad-caja-de-luz-navidena_caja.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T02-navidad-caja-de-luz-navidena_caja.stl",
+             "size": 3049884,
+             "ext": "stl"
+            },
+            {
+             "name": "T02-navidad-caja-de-luz-navidena_tapa.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T02-navidad-caja-de-luz-navidena_tapa.stl",
+             "size": 35284,
+             "ext": "stl"
+            },
+            {
+             "name": "T03-navidad-marco-navideno-con-soporte.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T03-navidad-marco-navideno-con-soporte.stl",
+             "size": 3121284,
+             "ext": "stl"
+            },
+            {
+             "name": "T04-navidad-marco-de-copos-de-nieve.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T04-navidad-marco-de-copos-de-nieve.stl",
+             "size": 3297384,
+             "ext": "stl"
+            }
+           ]
+          },
+          {
+           "name": "Papa",
+           "type": "folder",
+           "children": [
+            {
+             "name": "T20-papa-marco-clasico.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Papa/T20-papa-marco-clasico.stl",
+             "size": 35084,
+             "ext": "stl"
+            },
+            {
+             "name": "T21-papa-marco-de-herramientas.stl",
+             "type": "file",
+             "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Papa/T21-papa-marco-de-herramientas.stl",
+             "size": 228784,
+             "ext": "stl"
+            }
+           ]
+          }
+         ]
+        },
         {
          "name": "3 - PERFILES (5)",
          "type": "folder",
@@ -75,6 +1180,13 @@
            "ext": "json"
           },
           {
+           "name": "Cura - Litofania 0.12mm.curaprofile",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/Cura - Litofania 0.12mm.curaprofile",
+           "size": 690,
+           "ext": "curaprofile"
+          },
+          {
            "name": "OrcaSlicer - Litofania 0.12mm.json",
            "type": "file",
            "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/OrcaSlicer - Litofania 0.12mm.json",
@@ -87,6 +1199,200 @@
            "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/PrusaSlicer - Litofania 0.12mm.ini",
            "size": 633,
            "ext": "ini"
+          }
+         ]
+        },
+        {
+         "name": "4 - BONO MASCOTAS (10)",
+         "type": "folder",
+         "children": [
+          {
+           "name": "MA01-mascotas-marco-con-huellas.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA01-mascotas-marco-con-huellas.stl",
+           "size": 780684,
+           "ext": "stl"
+          },
+          {
+           "name": "MA02-mascotas-caja-de-luz-con-huellas_caja.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA02-mascotas-caja-de-luz-con-huellas_caja.stl",
+           "size": 628484,
+           "ext": "stl"
+          },
+          {
+           "name": "MA02-mascotas-caja-de-luz-con-huellas_tapa.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA02-mascotas-caja-de-luz-con-huellas_tapa.stl",
+           "size": 35284,
+           "ext": "stl"
+          },
+          {
+           "name": "MA03-mascotas-corazon-con-huella_marco.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA03-mascotas-corazon-con-huella_marco.stl",
+           "size": 1293284,
+           "ext": "stl"
+          },
+          {
+           "name": "MA03-mascotas-corazon-con-huella_pies.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA03-mascotas-corazon-con-huella_pies.stl",
+           "size": 2884,
+           "ext": "stl"
+          },
+          {
+           "name": "MA04-mascotas-marco-con-huesitos.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA04-mascotas-marco-con-huesitos.stl",
+           "size": 730784,
+           "ext": "stl"
+          },
+          {
+           "name": "MA05-mascotas-circulo-con-orejas-de-gato.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA05-mascotas-circulo-con-orejas-de-gato.stl",
+           "size": 876584,
+           "ext": "stl"
+          },
+          {
+           "name": "MA06-mascotas-circulo-con-orejas-de-perro.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA06-mascotas-circulo-con-orejas-de-perro.stl",
+           "size": 1089684,
+           "ext": "stl"
+          },
+          {
+           "name": "MA07-mascotas-casita-de-mascota.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA07-mascotas-casita-de-mascota.stl",
+           "size": 748184,
+           "ext": "stl"
+          },
+          {
+           "name": "MA08-mascotas-arco-memorial-arcoiris.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA08-mascotas-arco-memorial-arcoiris.stl",
+           "size": 810884,
+           "ext": "stl"
+          },
+          {
+           "name": "MA09-mascotas-marco-memorial-con-alas.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA09-mascotas-marco-memorial-con-alas.stl",
+           "size": 738884,
+           "ext": "stl"
+          },
+          {
+           "name": "MA10-mascotas-luna-memorial-con-huella_base.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA10-mascotas-luna-memorial-con-huella_base.stl",
+           "size": 241584,
+           "ext": "stl"
+          },
+          {
+           "name": "MA10-mascotas-luna-memorial-con-huella_tapa.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA10-mascotas-luna-memorial-con-huella_tapa.stl",
+           "size": 97084,
+           "ext": "stl"
+          }
+         ]
+        },
+        {
+         "name": "5 - BONO FE (10)",
+         "type": "folder",
+         "children": [
+          {
+           "name": "FE01-fe-marco-guadalupe-con-rayos.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE01-fe-marco-guadalupe-con-rayos.stl",
+           "size": 1168784,
+           "ext": "stl"
+          },
+          {
+           "name": "FE02-fe-caja-de-luz-guadalupe_caja.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE02-fe-caja-de-luz-guadalupe_caja.stl",
+           "size": 1299784,
+           "ext": "stl"
+          },
+          {
+           "name": "FE02-fe-caja-de-luz-guadalupe_tapa.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE02-fe-caja-de-luz-guadalupe_tapa.stl",
+           "size": 224484,
+           "ext": "stl"
+          },
+          {
+           "name": "FE03-fe-marco-con-cruz.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE03-fe-marco-con-cruz.stl",
+           "size": 105384,
+           "ext": "stl"
+          },
+          {
+           "name": "FE04-fe-arco-de-capilla.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE04-fe-arco-de-capilla.stl",
+           "size": 371584,
+           "ext": "stl"
+          },
+          {
+           "name": "FE05-fe-marco-de-pesebre.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE05-fe-marco-de-pesebre.stl",
+           "size": 44884,
+           "ext": "stl"
+          },
+          {
+           "name": "FE06-fe-caja-de-luz-pesebre_caja.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE06-fe-caja-de-luz-pesebre_caja.stl",
+           "size": 43784,
+           "ext": "stl"
+          },
+          {
+           "name": "FE06-fe-caja-de-luz-pesebre_tapa.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE06-fe-caja-de-luz-pesebre_tapa.stl",
+           "size": 35284,
+           "ext": "stl"
+          },
+          {
+           "name": "FE07-fe-marco-de-bautizo.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE07-fe-marco-de-bautizo.stl",
+           "size": 224984,
+           "ext": "stl"
+          },
+          {
+           "name": "FE08-fe-marco-de-primera-comunion.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE08-fe-marco-de-primera-comunion.stl",
+           "size": 213184,
+           "ext": "stl"
+          },
+          {
+           "name": "FE09-fe-corazon-con-cruz_marco.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE09-fe-corazon-con-cruz_marco.stl",
+           "size": 720584,
+           "ext": "stl"
+          },
+          {
+           "name": "FE09-fe-corazon-con-cruz_pies.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE09-fe-corazon-con-cruz_pies.stl",
+           "size": 2884,
+           "ext": "stl"
+          },
+          {
+           "name": "FE10-fe-marco-con-rosario.stl",
+           "type": "file",
+           "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE10-fe-marco-con-rosario.stl",
+           "size": 675584,
+           "ext": "stl"
           }
          ]
         },
@@ -109,6 +1415,41 @@
          "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 1 - GENERADOR DE PANELES (abre el link).html",
          "size": 1030,
          "ext": "html"
+        },
+        {
+         "name": "BONO 2 - +30 Mensajes y Precios Listos para Vender por WhatsApp.pdf",
+         "type": "file",
+         "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 2 - +30 Mensajes y Precios Listos para Vender por WhatsApp.pdf",
+         "size": 3608050,
+         "ext": "pdf"
+        },
+        {
+         "name": "BONO 3 - +20 Pasos para tu Primera Litofania en 1 Tarde.pdf",
+         "type": "file",
+         "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 3 - +20 Pasos para tu Primera Litofania en 1 Tarde.pdf",
+         "size": 2033741,
+         "ext": "pdf"
+        },
+        {
+         "name": "BONO 4 - +10 Formatos Listos de Mascotas.pdf",
+         "type": "file",
+         "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 4 - +10 Formatos Listos de Mascotas.pdf",
+         "size": 1490899,
+         "ext": "pdf"
+        },
+        {
+         "name": "BONO 5 - +10 Formatos Listos de Fe.pdf",
+         "type": "file",
+         "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 5 - +10 Formatos Listos de Fe.pdf",
+         "size": 1540470,
+         "ext": "pdf"
+        },
+        {
+         "name": "BONO 6 - +10 Guiones Listos para Grabar Videos Apaga y Enciende.pdf",
+         "type": "file",
+         "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 6 - +10 Guiones Listos para Grabar Videos Apaga y Enciende.pdf",
+         "size": 1466465,
+         "ext": "pdf"
         }
        ]
       },
@@ -450,7 +1791,7 @@
          "name": "vx-header.js",
          "type": "file",
          "path": "apps/ideas/fe/vx-header.js",
-         "size": 4094,
+         "size": 4536,
          "ext": "js"
         }
        ]
@@ -512,7 +1853,7 @@
        "name": "vx-header.js",
        "type": "file",
        "path": "apps/merger/vx-header.js",
-       "size": 4079,
+       "size": 4516,
        "ext": "js"
       }
      ]
@@ -1925,6 +3266,701 @@
    "ext": "md"
   },
   {
+   "path": "Litofanías/Kit Litofanias/01 - GUIA - LITOFANIAS QUE SI SE VEN.pdf",
+   "size": 43094242,
+   "ext": "pdf"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-G-15x20cm-con-caja_caja.stl",
+   "size": 19884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-G-15x20cm-con-caja_tapa.stl",
+   "size": 38084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-G-15x20cm-sin-caja.stl",
+   "size": 21484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-M-13x18cm-con-caja_caja.stl",
+   "size": 20284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-M-13x18cm-con-caja_tapa.stl",
+   "size": 35284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-M-13x18cm-sin-caja.stl",
+   "size": 21884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-P-10x15cm-con-caja_caja.stl",
+   "size": 20784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-P-10x15cm-con-caja_tapa.stl",
+   "size": 31084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/01 Placa vertical/01-placa-vertical-P-10x15cm-sin-caja.stl",
+   "size": 22384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-G-20x15cm-con-caja_caja.stl",
+   "size": 20284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-G-20x15cm-con-caja_tapa.stl",
+   "size": 38084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-G-20x15cm-sin-caja.stl",
+   "size": 21884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-M-18x13cm-con-caja_caja.stl",
+   "size": 19884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-M-18x13cm-con-caja_tapa.stl",
+   "size": 35284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-M-18x13cm-sin-caja.stl",
+   "size": 21484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-P-15x10cm-con-caja_caja.stl",
+   "size": 20784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-P-15x10cm-con-caja_tapa.stl",
+   "size": 31084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/02 Placa horizontal/02-placa-horizontal-P-15x10cm-sin-caja.stl",
+   "size": 22384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-G-15x15cm-con-caja_caja.stl",
+   "size": 20784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-G-15x15cm-con-caja_tapa.stl",
+   "size": 33884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-G-15x15cm-sin-caja.stl",
+   "size": 22384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-M-13x13cm-con-caja_caja.stl",
+   "size": 20484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-M-13x13cm-con-caja_tapa.stl",
+   "size": 32484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-M-13x13cm-sin-caja.stl",
+   "size": 22084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-P-10x10cm-con-caja_caja.stl",
+   "size": 20784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-P-10x10cm-con-caja_tapa.stl",
+   "size": 28284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/03 Placa cuadrada/03-placa-cuadrada-P-10x10cm-sin-caja.stl",
+   "size": 22384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-G-16cm-con-caja_caja.stl",
+   "size": 815384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-G-16cm-con-caja_tapa.stl",
+   "size": 240284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-G-16cm-sin-caja.stl",
+   "size": 712684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-M-13cm-con-caja_caja.stl",
+   "size": 803684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-M-13cm-con-caja_tapa.stl",
+   "size": 233084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-M-13cm-sin-caja_marco.stl",
+   "size": 700584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-M-13cm-sin-caja_pies.stl",
+   "size": 2884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-P-10cm-con-caja_caja.stl",
+   "size": 783184,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-P-10cm-con-caja_tapa.stl",
+   "size": 212284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-P-10cm-sin-caja_marco.stl",
+   "size": 687484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/04 Corazon/04-corazon-P-10cm-sin-caja_pies.stl",
+   "size": 2884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-G-15x20cm-con-caja_caja.stl",
+   "size": 566184,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-G-15x20cm-con-caja_tapa.stl",
+   "size": 220884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-G-15x20cm-sin-caja.stl",
+   "size": 474384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-M-13x18cm-con-caja_caja.stl",
+   "size": 565384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-M-13x18cm-con-caja_tapa.stl",
+   "size": 220684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-M-13x18cm-sin-caja.stl",
+   "size": 472384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-P-10x13cm-con-caja_caja.stl",
+   "size": 563484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-P-10x13cm-con-caja_tapa.stl",
+   "size": 210484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/05 Ovalo/05-ovalo-P-10x13cm-sin-caja.stl",
+   "size": 470084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-G-d16cm-con-caja_caja.stl",
+   "size": 798284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-G-d16cm-con-caja_tapa.stl",
+   "size": 294084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-G-d16cm-sin-caja.stl",
+   "size": 668484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-M-d13cm-con-caja_caja.stl",
+   "size": 799584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-M-d13cm-con-caja_tapa.stl",
+   "size": 291284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-M-d13cm-sin-caja.stl",
+   "size": 669184,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-P-d10cm-con-caja_caja.stl",
+   "size": 796784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-P-d10cm-con-caja_tapa.stl",
+   "size": 285484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-P-d10cm-sin-caja_marco.stl",
+   "size": 662584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/06 Circulo/06-circulo-P-d10cm-sin-caja_pies.stl",
+   "size": 2884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-G-15x20cm-con-caja_caja.stl",
+   "size": 456084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-G-15x20cm-con-caja_tapa.stl",
+   "size": 217684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-G-15x20cm-sin-caja.stl",
+   "size": 366484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-M-13x18cm-con-caja_caja.stl",
+   "size": 456384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-M-13x18cm-con-caja_tapa.stl",
+   "size": 215284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-M-13x18cm-sin-caja.stl",
+   "size": 366784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-P-10x13cm-con-caja_caja.stl",
+   "size": 449884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-P-10x13cm-con-caja_tapa.stl",
+   "size": 210684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/07 Arco/07-arco-P-10x13cm-sin-caja.stl",
+   "size": 360284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-G-15x20cm-con-base-led.stl",
+   "size": 194284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-G-15x20cm-sin-base.stl",
+   "size": 127884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-M-13x18cm-con-base-led.stl",
+   "size": 194284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-M-13x18cm-sin-base.stl",
+   "size": 127884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-P-10x15cm-con-base-led.stl",
+   "size": 194284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/08 Placa curva/08-placa-curva-P-10x15cm-sin-base.stl",
+   "size": 127884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-G-16cm-con-caja_caja.stl",
+   "size": 68484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-G-16cm-con-caja_tapa.stl",
+   "size": 78484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-G-16cm-sin-caja.stl",
+   "size": 46484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-M-13cm-con-caja_caja.stl",
+   "size": 71284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-M-13cm-con-caja_tapa.stl",
+   "size": 76884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-M-13cm-sin-caja.stl",
+   "size": 47684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-P-10cm-con-caja_caja.stl",
+   "size": 75284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-P-10cm-con-caja_tapa.stl",
+   "size": 73484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-P-10cm-sin-caja_marco.stl",
+   "size": 46484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/09 Hexagono/09-hexagono-P-10cm-sin-caja_pies.stl",
+   "size": 2884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-G-alto20cm-d11cm-con-base-led_base.stl",
+   "size": 131084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-G-alto20cm-d11cm-con-base-led_tapa.stl",
+   "size": 97084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-G-alto20cm-d11cm-sin-base.stl",
+   "size": 102484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-M-alto15cm-d9cm-con-base-led_base.stl",
+   "size": 131484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-M-alto15cm-d9cm-con-base-led_tapa.stl",
+   "size": 97084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-M-alto15cm-d9cm-sin-base.stl",
+   "size": 102484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-P-alto10cm-d7cm-con-base-led_base.stl",
+   "size": 131884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-P-alto10cm-d7cm-con-base-led_tapa.stl",
+   "size": 97684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/10 Cilindro/10-cilindro-P-alto10cm-d7cm-sin-base.stl",
+   "size": 102484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-G-d15cm-con-base-led_base.stl",
+   "size": 119584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-G-d15cm-con-base-led_tapa.stl",
+   "size": 97184,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-G-d15cm-sin-base.stl",
+   "size": 52784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-M-d13cm-con-base-led_base.stl",
+   "size": 122384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-M-d13cm-con-base-led_tapa.stl",
+   "size": 97084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-M-d13cm-sin-base.stl",
+   "size": 56784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-P-d10cm-con-base-led_base.stl",
+   "size": 125184,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-P-d10cm-con-base-led_tapa.stl",
+   "size": 96084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/11 Luna/11-luna-P-d10cm-sin-base.stl",
+   "size": 62784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-G-d12cm-con-base-led_base.stl",
+   "size": 123184,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-G-d12cm-con-base-led_tapa.stl",
+   "size": 96684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-G-d12cm-sin-base.stl",
+   "size": 57984,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-M-d10cm-con-base-led_base.stl",
+   "size": 125584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-M-d10cm-con-base-led_tapa.stl",
+   "size": 96384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-M-d10cm-sin-base.stl",
+   "size": 62784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-P-d8cm-con-base-led_base.stl",
+   "size": 129184,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-P-d8cm-con-base-led_tapa.stl",
+   "size": 96584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/1 - FORMATOS (72)/12 Esfera/12-esfera-P-d8cm-sin-base.stl",
+   "size": 70784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Amor/T05-amor-marco-de-corazones.stl",
+   "size": 917284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Amor/T06-amor-marco-de-boda.stl",
+   "size": 1063384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Amor/T07-amor-marco-de-aniversario.stl",
+   "size": 222584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Amor/T08-amor-marco-san-valentin.stl",
+   "size": 674284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Bebe/T12-bebe-marco-para-bebe.stl",
+   "size": 91584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Bebe/T13-bebe-marco-de-nacimiento.stl",
+   "size": 612084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Bebe/T14-bebe-caja-de-luz-bebe_caja.stl",
+   "size": 90384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Bebe/T14-bebe-caja-de-luz-bebe_tapa.stl",
+   "size": 35284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Cumpleanos/T15-cumpleanos-marco-de-cumpleanos.stl",
+   "size": 136984,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Cumpleanos/T16-cumpleanos-marco-de-globos.stl",
+   "size": 336984,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Cumpleanos/T17-cumpleanos-cilindro-de-cumpleanos_base.stl",
+   "size": 338284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Cumpleanos/T17-cumpleanos-cilindro-de-cumpleanos_tapa.stl",
+   "size": 97184,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Familia/T09-familia-marco-familiar.stl",
+   "size": 325484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Familia/T10-familia-caja-de-luz-familiar_caja.stl",
+   "size": 235584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Familia/T10-familia-caja-de-luz-familiar_tapa.stl",
+   "size": 35284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Familia/T11-familia-arco-familiar.stl",
+   "size": 725684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Graduacion/T22-graduacion-marco-de-graduacion.stl",
+   "size": 845384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Graduacion/T23-graduacion-marco-con-birrete.stl",
+   "size": 84984,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Mama/T18-mama-marco-de-flores.stl",
+   "size": 1638684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Mama/T19-mama-corazon-para-mama_marco.stl",
+   "size": 1918184,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Mama/T19-mama-corazon-para-mama_pies.stl",
+   "size": 2884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T01-navidad-esfera-navidena_base.stl",
+   "size": 122584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T01-navidad-esfera-navidena_tapa.stl",
+   "size": 96084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T02-navidad-caja-de-luz-navidena_caja.stl",
+   "size": 3049884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T02-navidad-caja-de-luz-navidena_tapa.stl",
+   "size": 35284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T03-navidad-marco-navideno-con-soporte.stl",
+   "size": 3121284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Navidad/T04-navidad-marco-de-copos-de-nieve.stl",
+   "size": 3297384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Papa/T20-papa-marco-clasico.stl",
+   "size": 35084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/2 - MARCOS TEMATICOS (23)/Papa/T21-papa-marco-de-herramientas.stl",
+   "size": 228784,
+   "ext": "stl"
+  },
+  {
    "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/Bambu Studio - Litofania 0.12mm.json",
    "size": 845,
    "ext": "json"
@@ -1933,6 +3969,11 @@
    "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/Creality Print - Litofania 0.12mm.json",
    "size": 845,
    "ext": "json"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/Cura - Litofania 0.12mm.curaprofile",
+   "size": 690,
+   "ext": "curaprofile"
   },
   {
    "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/3 - PERFILES (5)/OrcaSlicer - Litofania 0.12mm.json",
@@ -1945,6 +3986,136 @@
    "ext": "ini"
   },
   {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA01-mascotas-marco-con-huellas.stl",
+   "size": 780684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA02-mascotas-caja-de-luz-con-huellas_caja.stl",
+   "size": 628484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA02-mascotas-caja-de-luz-con-huellas_tapa.stl",
+   "size": 35284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA03-mascotas-corazon-con-huella_marco.stl",
+   "size": 1293284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA03-mascotas-corazon-con-huella_pies.stl",
+   "size": 2884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA04-mascotas-marco-con-huesitos.stl",
+   "size": 730784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA05-mascotas-circulo-con-orejas-de-gato.stl",
+   "size": 876584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA06-mascotas-circulo-con-orejas-de-perro.stl",
+   "size": 1089684,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA07-mascotas-casita-de-mascota.stl",
+   "size": 748184,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA08-mascotas-arco-memorial-arcoiris.stl",
+   "size": 810884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA09-mascotas-marco-memorial-con-alas.stl",
+   "size": 738884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA10-mascotas-luna-memorial-con-huella_base.stl",
+   "size": 241584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/4 - BONO MASCOTAS (10)/MA10-mascotas-luna-memorial-con-huella_tapa.stl",
+   "size": 97084,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE01-fe-marco-guadalupe-con-rayos.stl",
+   "size": 1168784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE02-fe-caja-de-luz-guadalupe_caja.stl",
+   "size": 1299784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE02-fe-caja-de-luz-guadalupe_tapa.stl",
+   "size": 224484,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE03-fe-marco-con-cruz.stl",
+   "size": 105384,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE04-fe-arco-de-capilla.stl",
+   "size": 371584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE05-fe-marco-de-pesebre.stl",
+   "size": 44884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE06-fe-caja-de-luz-pesebre_caja.stl",
+   "size": 43784,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE06-fe-caja-de-luz-pesebre_tapa.stl",
+   "size": 35284,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE07-fe-marco-de-bautizo.stl",
+   "size": 224984,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE08-fe-marco-de-primera-comunion.stl",
+   "size": 213184,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE09-fe-corazon-con-cruz_marco.stl",
+   "size": 720584,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE09-fe-corazon-con-cruz_pies.stl",
+   "size": 2884,
+   "ext": "stl"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/5 - BONO FE (10)/FE10-fe-marco-con-rosario.stl",
+   "size": 675584,
+   "ext": "stl"
+  },
+  {
    "path": "Litofanías/Kit Litofanias/02 - ARCHIVOS DEL KIT/LEEME - COMO USAR LOS ARCHIVOS.txt",
    "size": 6269,
    "ext": "txt"
@@ -1953,6 +4124,31 @@
    "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 1 - GENERADOR DE PANELES (abre el link).html",
    "size": 1030,
    "ext": "html"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 2 - +30 Mensajes y Precios Listos para Vender por WhatsApp.pdf",
+   "size": 3608050,
+   "ext": "pdf"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 3 - +20 Pasos para tu Primera Litofania en 1 Tarde.pdf",
+   "size": 2033741,
+   "ext": "pdf"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 4 - +10 Formatos Listos de Mascotas.pdf",
+   "size": 1490899,
+   "ext": "pdf"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 5 - +10 Formatos Listos de Fe.pdf",
+   "size": 1540470,
+   "ext": "pdf"
+  },
+  {
+   "path": "Litofanías/Kit Litofanias/03 - BONOS/BONO 6 - +10 Guiones Listos para Grabar Videos Apaga y Enciende.pdf",
+   "size": 1466465,
+   "ext": "pdf"
   },
   {
    "path": "Litofanías/Kit Litofanias/EMPIEZA AQUI.txt",
@@ -2136,7 +4332,7 @@
   },
   {
    "path": "apps/ideas/fe/vx-header.js",
-   "size": 4094,
+   "size": 4536,
    "ext": "js"
   },
   {
@@ -2166,7 +4362,7 @@
   },
   {
    "path": "apps/merger/vx-header.js",
-   "size": 4079,
+   "size": 4516,
    "ext": "js"
   },
   {

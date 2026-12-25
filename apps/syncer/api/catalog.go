@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"strconv"
 	"strings"
@@ -160,7 +161,24 @@ func (a *App) catalog(w http.ResponseWriter, r *http.Request) {
 			out = append(out, pc)
 		}
 	}
-	writeJSON(w, 200, map[string]any{"categories": out})
+	// Sides de la tienda: "any" (cualquier modelo) o una categoría. Seller lo lee junto con el catálogo.
+	sides := map[string]any{"mode": "any"}
+	var raw []byte
+	if a.pool.QueryRow(r.Context(), `SELECT value FROM setting WHERE key='sides'`).Scan(&raw) == nil {
+		var s struct {
+			Mode     string `json:"mode"`
+			Category int    `json:"category"`
+		}
+		if json.Unmarshal(raw, &s) == nil && s.Mode == "category" {
+			for _, c := range out {
+				if c.Code == s.Category {
+					sides = map[string]any{"mode": "category", "category": map[string]any{"code": c.Code, "title": c.Title}}
+					break
+				}
+			}
+		}
+	}
+	writeJSON(w, 200, map[string]any{"categories": out, "sides": sides})
 }
 
 // GET /api/catalog/models/{id} (public): detail of a visible model, with image URLs. No STL link: STLs need a session.

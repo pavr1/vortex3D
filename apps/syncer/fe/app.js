@@ -298,7 +298,22 @@ async function renderTree(root) {
   let data;
   try { data = await api('GET', '/api/admin/tree'); } catch (err) { root.replaceChildren(h('p', { class: 'err' }, err.message)); return; }
   const toggle = (path, id, cur) => async (e) => { e.target.disabled = true; await api('PATCH', `/api/admin/${path}/${id}`, { enabled: !cur }); renderTree(root); };
-  root.replaceChildren(...(data.categories.length ? data.categories.map((c) => h('div', { class: 'card cat' },
+  let st = {};
+  try { st = await api('GET', '/api/admin/settings'); } catch { /* keep default */ }
+  const sd = st.sides || { mode: 'any' };
+  const sideMsg = h('span', { class: 'dim' });
+  const sideSel = h('select', { id: 'sidesSel' }, h('option', { value: 'any', selected: sd.mode !== 'category' }, 'Any (random from the whole catalog)'),
+    data.categories.filter((c) => c.models.some((m) => m.visible)).map((c) => h('option', { value: String(c.code), selected: sd.mode === 'category' && sd.category === c.code }, `${String(c.code).padStart(3, '0')} · ${c.title}`)));
+  sideSel.onchange = async () => {
+    try {
+      await api('PUT', '/api/admin/settings', { sides: sideSel.value === 'any' ? { mode: 'any' } : { mode: 'category', category: Number(sideSel.value) } });
+      sideMsg.textContent = 'Saved. The store picks it up within about 30 seconds.';
+    } catch (err) { sideMsg.textContent = 'Error: ' + err.message; }
+  };
+  const sidesCard = h('div', { class: 'card' }, h('h3', {}, 'Sides in the store'),
+    h('p', { class: 'dim' }, 'The two side panels on wide screens show random models. Choose "Any" for the whole catalog, or one category.'),
+    h('div', { class: 'row' }, sideSel, sideMsg));
+  root.replaceChildren(sidesCard, ...(data.categories.length ? data.categories.map((c) => h('div', { class: 'card cat' },
     h('h3', { class: c.enabled ? '' : 'off' }, `${String(c.code).padStart(3, '0')} · ${c.title}`, h('span', { class: 'dim' }, c.slug),
       h('button', { onclick: toggle('categories', c.id, c.enabled) }, c.enabled ? 'Disable category' : 'Enable category')),
     c.models.map((m) => h('div', { class: 'model' + (m.enabled ? '' : ' off') },
